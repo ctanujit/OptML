@@ -1,0 +1,58 @@
+/* Teaching figures and controls used by the regression and optimization chapters. */
+:is(.demo,.interactive) {
+  min-width:0;
+  margin:1.5rem 0;
+  padding:clamp(.85rem,2.2vw,1.5rem);
+  border:1px solid #b9cdc4;
+  border-top:3px solid #257464;
+  border-radius:3px;
+  background:#fffefa;
+}
+:is(.demo,.interactive) > h3:first-child,
+.widget-head > h3:first-child {margin-top:0}
+.widget-head {display:flex;align-items:baseline;flex-wrap:wrap;gap:.15rem .85rem}
+.widget-head .mini,.figure-card .small,.mm-chart-note,.mm-legend-inline {font-size:.86rem;color:#445950}
+:is(.demo,.interactive) .controls {
+  display:flex;align-items:end;flex-wrap:wrap;gap:.65rem .9rem;
+  margin:1rem 0 1.15rem;
+}
+.controls label {display:flex;flex-direction:column;max-width:100%;gap:.2rem;font-size:.87rem;font-weight:650}
+.controls label.checklabel {flex-direction:row;align-items:center}
+.controls :is(select,input[type="number"],input[type="text"]) {font:inherit;color:#1d3632;background:#fff;border:1px solid #98ada5;border-radius:3px;padding:.35rem .5rem;min-height:2.3rem;max-width:100%}
+.controls select {width:auto}
+.controls input[type="number"] {width:7.25rem}
+.controls input[type="range"] {max-width:100%;width:9.5rem;accent-color:#216a5d}
+.controls output,.rate-readout {color:#1b6255;font-variant-numeric:tabular-nums}
+.controls button,.mm-small-button {
+  border:1px solid #93ada3;border-radius:3px;background:#fff;color:#193f37;
+  padding:.4rem .7rem;min-height:2.3rem;font:inherit;font-weight:600;font-size:.87rem;cursor:pointer;
+}
+.controls button.primary {background:#205b50;color:white;border-color:#205b50}
+.controls button:hover {background:#e6f0e9;color:#173b32}
+.controls button:disabled {opacity:.55;cursor:default}
+:is(.demo,.interactive) :is(.plot-grid,.grid-2) {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;
+  align-items:start;margin:.8rem 0;
+}
+:is(.demo,.interactive) :is(.grid-2,.plot-grid) > *,
+:is(.demo,.interactive) :is(.figure-card,.oneplot) {min-width:0;margin:0}
+:is(.demo,.interactive) .grid-2 > .callout {margin:0}
+:is(.demo,.interactive) canvas {display:block;max-width:100%;width:100%;background:#fff;border:1px solid #d3ded6;border-radius:2px}
+.interactive canvas {height:auto}
+.figure-card > svg {width:100%;height:auto;display:block}
+:is(.demo,.interactive) :is(.metrics,.metric-grid,.mm-chain) {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.4rem;margin:.7rem 0 1rem;
+}
+:is(.metrics,.metric-grid,.mm-chain) > div {background:#eff4ee;border:1px solid #d9e2da;padding:.45rem .55rem;border-radius:2px;min-width:0}
+:is(.metrics,.metric-grid,.mm-chain) :is(small,span) {display:block;color:#465f51;font-size:.78rem;line-height:1.35}
+:is(.metrics,.metric-grid,.mm-chain) :is(b,strong,output) {display:block;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.38;overflow-wrap:anywhere}
+:is(.demo,.interactive) :is(.status,.mm-status) {padding:.6rem .8rem;border-left:3px solid #40876c;background:#eaf2ea}
+.table-wrap,.table-scroll {overflow-x:auto;max-width:100%}
+.iter-table,.mm-table,.mm-results {font-variant-numeric:tabular-nums}
+.companion-downloads {display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin:.75rem 0}
+.companion-downloads a {font-size:.88rem;font-weight:650}
+details.code-details pre {overflow:auto;max-height:34rem}
+@media print {
+  .controls,.companion-downloads {display:none}
+  :is(.demo,.interactive) {box-shadow:none;padding:.5rem}
+}

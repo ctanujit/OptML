@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Convex sets, convex functions, and Jensen’s inequality.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Convex Sets and Convex Functions · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <link rel="stylesheet" href="../assets/early/labs.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 4</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 4 <span>· Foundations</span></p>
+          <h1>Convex Sets and Convex Functions</h1>
+          <p class="lead">A line segment between two feasible points gives a test for convexity. Apply that test to sets, functions and the geometry of a minimum.</p>
+          
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#convex-combinations">Convex Combinations and Convex Sets</a></li><li><a href="#linear-sets">Basic Convex Sets Defined by Linear Equalities and Inequalities</a></li><li><a href="#norm-balls">Sets Defined by Norms</a></li><li><a href="#operations">Operations That Preserve Convexity of Sets</a></li><li><a href="#hull">Convex Hull</a></li><li><a href="#combinations">Combination Types and Cones</a></li><li><a href="#convex-functions">Convex Functions</a></li><li><a href="#convex-examples">Two Useful Examples of Convex Functions</a></li><li><a href="#special-convexity">Strict Convexity, Strong Convexity, and Concavity</a></li><li><a href="#jensen">Jensen’s Inequality</a></li><li><a href="#why-convexity">Why Convexity Matters in Optimization</a></li><li><a href="#summary">Summary and Concept Checks</a></li></ol></details>
+        <article class="reading chapter-prose"><div class="callout key lecture-note">
+  <div class="label note-title">Big picture</div>
+  Convex analysis gives us a geometric language for optimization. The central idea is simple:
+  if we take two feasible points and move along the straight line segment joining them, do we remain feasible?
+  From this one idea come convex sets, norm balls, polyhedra, convex hulls,
+  cones, and the definition of a convex function.
+</div>
+
+<h2 id="convex-combinations">1. Convex Combinations and Convex Sets</h2>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Definition 1 — Convex combination</div>
+  Given points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_1,\ldots,\mathbf{x}_k\in\mathbb{R}^n</annotation></semantics></math>, a point
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>𝐱</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>λ</mi><mi>k</mi></msub><msub><mi>𝐱</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}=\lambda_1\mathbf{x}_1+\cdots+\lambda_k\mathbf{x}_k</annotation></semantics></math></span>
+  is called a <strong>convex combination</strong> if
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for all </mtext><mspace width="0.333em"></mspace></mrow><mi>i</mi><mo>,</mo><mspace width="2.0em"></mspace><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\lambda_i\ge 0\quad\text{for all }i,
+    \qquad
+    \sum_{i=1}^{k}\lambda_i=1.</annotation></semantics></math></span>
+</div>
+
+<p>The coefficients <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\lambda_i</annotation></semantics></math> can be interpreted as nonnegative weights that add up to one.</p>
+
+<h3>Two-point form</h3>
+
+<p>For two points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}</annotation></semantics></math>, write</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><mi>𝐱</mi><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mi>𝐲</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}
+=
+\lambda_1\mathbf{x}+\lambda_2\mathbf{y},
+\qquad
+\lambda_1+\lambda_2=1.</annotation></semantics></math></span>
+
+<p>Set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\lambda=\lambda_1</annotation></semantics></math>. Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda_2=1-\lambda</annotation></semantics></math>. Since both coefficients are nonnegative,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mn>1</mn><mo>−</mo><mi>λ</mi><mo>≥</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\lambda\ge0,
+\qquad
+1-\lambda\ge0,</annotation></semantics></math></span>
+
+<p>and therefore</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mn>0</mn><mo>≤</mo><mi>λ</mi><mo>≤</mo><mn>1</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{0\le\lambda\le1.}</annotation></semantics></math></span>
+
+<p>Hence every convex combination of two points has the form</p>
+
+<div class="math-result">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>𝐳</mi><mo>=</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\mathbf{z}
+=
+\lambda\mathbf{x}+(1-\lambda)\mathbf{y},
+\qquad
+\lambda\in[0,1].
+}</annotation></semantics></math></span>
+</div>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Geometric interpretation</div>
+  As <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> varies from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, the point
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\lambda\mathbf{x}+(1-\lambda)\mathbf{y}</annotation></semantics></math> traces the line segment joining
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>.
+</div>
+
+<div class="figure-grid early-figures">
+  <figure class="figure-card early-plate">
+    <img src="../assets/early/lecture-04-figure-01.svg" alt="convex combination of two points" width="440" height="280" loading="lazy">
+    <figcaption class="caption">All two-point convex combinations lie on the segment between the points.</figcaption>
+  </figure>
+  <figure class="figure-card early-plate">
+    <img src="../assets/early/lecture-04-figure-02.svg" alt="example between (1,0) and (0,1)" width="440" height="280" loading="lazy">
+    <figcaption class="caption">
+      If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}=(1,0)^\top</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{y}=(0,1)^\top</annotation></semantics></math>, then
+      <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>λ</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{z}=(\lambda,1-\lambda)^\top</annotation></semantics></math>.
+    </figcaption>
+  </figure>
+</div>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Definition 2 — Convex set</div>
+  A set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">X\subseteq\mathbb{R}^n</annotation></semantics></math> is <strong>convex</strong> if, for every
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>∈</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}\in X</annotation></semantics></math> and every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo>∈</mo><mi>X</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+    \lambda\mathbf{x}+(1-\lambda)\mathbf{y}\in X.
+  }</annotation></semantics></math></span>
+</div>
+
+<p>Equivalently, a convex set contains every line segment joining any two of its points.</p>
+
+<div class="callout warn caution lecture-note">
+  <div class="label note-title">Proof strategy</div>
+  To <strong>prove</strong> convexity, start with arbitrary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>∈</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}\in X</annotation></semantics></math> and arbitrary
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>, then verify that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\lambda\mathbf{x}+(1-\lambda)\mathbf{y}</annotation></semantics></math> still satisfies
+  the defining constraints of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. To <strong>disprove</strong> convexity, one counterexample is enough.
+</div>
+
+<h3>Example 1: the first quadrant</h3>
+
+<p>Consider</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>:</mo><msub><mi>x</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X_1=
+\left\{
+\mathbf{x}\in\mathbb{R}^2:
+x_1\ge0,\;x_2\ge0
+\right\}.</annotation></semantics></math></span>
+
+<p>Take arbitrary</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐲</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><msub><mi>X</mi><mn>1</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}=
+\begin{pmatrix}x_1\\x_2\end{pmatrix},
+\qquad
+\mathbf{y}=
+\begin{pmatrix}y_1\\y_2\end{pmatrix}
+\in X_1.</annotation></semantics></math></span>
+
+<p>Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1,x_2,y_1,y_2\ge0</annotation></semantics></math>. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>λ</mi><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>λ</mi><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>y</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}
+=
+\lambda\mathbf{x}+(1-\lambda)\mathbf{y}
+=
+\begin{pmatrix}
+\lambda x_1+(1-\lambda)y_1\\
+\lambda x_2+(1-\lambda)y_2
+\end{pmatrix}.</annotation></semantics></math></span>
+
+<p>Every coefficient and every coordinate is nonnegative, so both coordinates of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf{z}</annotation></semantics></math> are nonnegative. Thus</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>𝐳</mi><mo>∈</mo><msub><mi>X</mi><mn>1</mn></msub></mrow></menclose><mo>,</mo></mrow><annotation encoding="application/x-tex">\boxed{\mathbf{z}\in X_1},</annotation></semantics></math></span>
+
+<p>and therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>1</mn></msub><annotation encoding="application/x-tex">X_1</annotation></semantics></math> is convex.</p>
+
+<h3>Example 2: a nonconvex set</h3>
+
+<p>Consider</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>:</mo><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X_2=
+\left\{
+\mathbf{x}\in\mathbb{R}^2:
+x_1x_2\ge0
+\right\}.</annotation></semantics></math></span>
+
+<p>This set consists of the first and third quadrants, including the axes. Choose</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐲</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}=
+\begin{pmatrix}2\\1\end{pmatrix},
+\qquad
+\mathbf{y}=
+\begin{pmatrix}-1\\-2\end{pmatrix}.</annotation></semantics></math></span>
+
+<p>Both points belong to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>2</mn></msub><annotation encoding="application/x-tex">X_2</annotation></semantics></math>, but their midpoint is</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>𝐱</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>𝐲</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac12\mathbf{x}+\frac12\mathbf{y}
+=
+\begin{pmatrix}
+1/2\\
+-1/2
+\end{pmatrix},</annotation></semantics></math></span>
+
+<p>whose coordinate product is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-1/4&lt;0</annotation></semantics></math>. Hence the midpoint is not in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>2</mn></msub><annotation encoding="application/x-tex">X_2</annotation></semantics></math>, and</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>X</mi><mn>2</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is not convex</mtext></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{X_2\text{ is not convex}.}</annotation></semantics></math></span>
+
+<div class="figure-grid early-figures">
+  <figure class="figure-card early-plate">
+    <img src="../assets/early/lecture-04-figure-03.svg" alt="convex first quadrant" width="440" height="300" loading="lazy">
+    <figcaption class="caption">The first quadrant is convex.</figcaption>
+  </figure>
+  <figure class="figure-card early-plate">
+    <img src="../assets/early/lecture-04-figure-04.svg" alt="nonconvex first and third quadrants" width="440" height="300" loading="lazy">
+    <figcaption class="caption">A single line segment leaving the set is enough to show nonconvexity.</figcaption>
+  </figure>
+</div>
+
+<h2 id="linear-sets">2. Basic Convex Sets Defined by Linear Equalities and Inequalities</h2>
+
+<h3>2.1 Hyperplanes</h3>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Hyperplane</div>
+  For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{a}\in\mathbb{R}^n</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">b\in\mathbb{R}</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>:</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>=</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">H=\{\mathbf{x}\in\mathbb{R}^n:\mathbf{a}^\top\mathbf{x}=b\}.</annotation></semantics></math></span>
+  For a genuine hyperplane, one normally assumes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{a}\neq0</annotation></semantics></math>.
+</div>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Proposition — A hyperplane is convex</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>∈</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}\in H</annotation></semantics></math>. Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>=</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>=</mo><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{a}^\top\mathbf{x}=b,
+  \qquad
+  \mathbf{a}^\top\mathbf{y}=b.</annotation></semantics></math></span>
+  For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>, define
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}=\lambda\mathbf{x}+(1-\lambda)\mathbf{y}.</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐳</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐲</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><mi>b</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>b</mi><mo>=</mo><mi>b</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+  \mathbf{a}^\top\mathbf{z}
+  &amp;=
+  \mathbf{a}^\top\bigl(\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\bigr)\\
+  &amp;=
+  \lambda\mathbf{a}^\top\mathbf{x}
+  +(1-\lambda)\mathbf{a}^\top\mathbf{y}\\
+  &amp;=
+  \lambda b+(1-\lambda)b=b.
+  \end{aligned}</annotation></semantics></math></span>
+  Hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>∈</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}\in H</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> is convex.
+</div>
+
+<h3>2.2 Halfspaces</h3>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Halfspace</div>
+  A closed halfspace has the form
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mo>−</mo></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>:</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>≤</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">H_-=\{\mathbf{x}\in\mathbb{R}^n:\mathbf{a}^\top\mathbf{x}\le b\}.</annotation></semantics></math></span>
+</div>
+
+<p>Take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>∈</mo><msub><mi>H</mi><mo>−</mo></msub></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}\in H_-</annotation></semantics></math>. Then</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>≤</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>≤</mo><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{a}^\top\mathbf{x}\le b,
+\qquad
+\mathbf{a}^\top\mathbf{y}\le b.</annotation></semantics></math></span>
+
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}=\lambda\mathbf{x}+(1-\lambda)\mathbf{y}</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐳</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐲</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>≤</mo><mi>λ</mi><mi>b</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>b</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>b</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\mathbf{a}^\top\mathbf{z}
+&amp;=
+\lambda\mathbf{a}^\top\mathbf{x}
++
+(1-\lambda)\mathbf{a}^\top\mathbf{y}\\
+&amp;\le
+\lambda b+(1-\lambda)b\\
+&amp;=b.
+\end{aligned}</annotation></semantics></math></span>
+
+<p>Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>∈</mo><msub><mi>H</mi><mo>−</mo></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}\in H_-</annotation></semantics></math>, so every halfspace is convex.</p>
+
+<figure class="figure-card early-plate">
+  <img src="../assets/early/lecture-04-figure-05.svg" alt="halfspace" width="660" height="330" loading="lazy">
+  <figcaption class="caption">Any segment joining two points in the same halfspace remains in the halfspace.</figcaption>
+</figure>
+
+<h3>2.3 A useful <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>ℓ</mo><mi>∞</mi></msub><annotation encoding="application/x-tex">\ell_\infty</annotation></semantics></math>-ball example</h3>
+
+<p>The set</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>∞</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>:</mo><munder><mo>max</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>1</mn><mo stretchy="true" form="postfix">}</mo></mrow></mrow><annotation encoding="application/x-tex">B_\infty
+\left(
+\begin{pmatrix}1\\1\end{pmatrix},
+1
+\right)
+=
+\left\{
+\mathbf{x}\in\mathbb{R}^2:
+\max_{i=1,2}|x_i-1|\le1
+\right\}</annotation></semantics></math></span>
+
+<p>is exactly the square</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{[0,2]\times[0,2].}</annotation></semantics></math></span>
+
+<p>For instance, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math> belongs to the set because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\max(|2-1|,|1-1|)=1</annotation></semantics></math>, while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,1)</annotation></semantics></math> does not.</p>
+
+<h2 id="norm-balls">3. Sets Defined by Norms</h2>
+
+<div class="definition lecture-note">
+  <div class="label note-title">The <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-norm</div>
+  For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}\in\mathbb{R}^n</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>p</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>1</mn><mo>≤</mo><mi>p</mi><mo>&lt;</mo><mi>∞</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><munder><mo>max</mo><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>p</mi><mo>=</mo><mi>∞</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\|\mathbf{x}\|_p
+  =
+  \begin{cases}
+  \left(\displaystyle\sum_{i=1}^{n}|x_i|^p\right)^{1/p},
+  &amp;1\le p&lt;\infty,\\[1.2ex]
+  \displaystyle\max_{1\le i\le n}|x_i|,
+  &amp;p=\infty.
+  \end{cases}</annotation></semantics></math></span>
+</div>
+
+<p>Two norm properties will be used repeatedly:</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐮</mi><mo>+</mo><mi>𝐯</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mo>≤</mo><mo stretchy="false" form="postfix">∥</mo><mi>𝐮</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐯</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub></mrow></menclose><mspace width="2.0em"></mspace><mtext mathvariant="normal">(triangle inequality)</mtext></mrow><annotation encoding="application/x-tex">\boxed{
+\|\mathbf{u}+\mathbf{v}\|_p
+\le
+\|\mathbf{u}\|_p+\|\mathbf{v}\|_p
+}
+\qquad\text{(triangle inequality)}</annotation></semantics></math></span>
+
+<p>and</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>α</mi><mi>𝐮</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>α</mi><mo stretchy="true" form="postfix">|</mo></mrow><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>𝐮</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub></mrow></menclose><mspace width="2.0em"></mspace><mtext mathvariant="normal">(positive homogeneity).</mtext></mrow><annotation encoding="application/x-tex">\boxed{
+\|\alpha\mathbf{u}\|_p
+=
+|\alpha|\,\|\mathbf{u}\|_p
+}
+\qquad\text{(positive homogeneity).}</annotation></semantics></math></span>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Norm ball</div>
+  For center <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐜</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{c}\in\mathbb{R}^n</annotation></semantics></math> and radius <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">R\ge0</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐜</mi><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>:</mo><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo>−</mo><mi>𝐜</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mo>≤</mo><mi>R</mi><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B_p(\mathbf{c},R)
+  =
+  \left\{
+  \mathbf{x}\in\mathbb{R}^n:
+  \|\mathbf{x}-\mathbf{c}\|_p\le R
+  \right\}.</annotation></semantics></math></span>
+</div>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Proposition 1 — Every norm ball is convex</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>∈</mo><msub><mi>B</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐜</mi><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}\in B_p(\mathbf{c},R)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>.
+  Put
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}=\lambda\mathbf{x}+(1-\lambda)\mathbf{y}.</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo stretchy="false" form="postfix">∥</mo><mi>𝐳</mi><mo>−</mo><mi>𝐜</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">∥</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>−</mo><mi>𝐜</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>𝐜</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">∥</mo></mrow><mi>p</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>≤</mo><msub><mrow><mo stretchy="true" form="prefix">∥</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>−</mo><mi>𝐜</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">∥</mo></mrow><mi>p</mi></msub><mo>+</mo><msub><mrow><mo stretchy="true" form="prefix">∥</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>𝐜</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">∥</mo></mrow><mi>p</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo>−</mo><mi>𝐜</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>𝐜</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>≤</mo><mi>λ</mi><mi>R</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>R</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>R</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+  \|\mathbf{z}-\mathbf{c}\|_p
+  &amp;=
+  \left\|
+  \lambda(\mathbf{x}-\mathbf{c})
+  +(1-\lambda)(\mathbf{y}-\mathbf{c})
+  \right\|_p\\
+  &amp;\le
+  \left\|\lambda(\mathbf{x}-\mathbf{c})\right\|_p
+  +
+  \left\|(1-\lambda)(\mathbf{y}-\mathbf{c})\right\|_p\\
+  &amp;=
+  \lambda\|\mathbf{x}-\mathbf{c}\|_p
+  +(1-\lambda)\|\mathbf{y}-\mathbf{c}\|_p\\
+  &amp;\le
+  \lambda R+(1-\lambda)R\\
+  &amp;=R.
+  \end{aligned}</annotation></semantics></math></span>
+  Therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>∈</mo><msub><mi>B</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐜</mi><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{z}\in B_p(\mathbf{c},R)</annotation></semantics></math>.
+</div>
+
+<div class="figure-grid early-figures">
+  <figure class="figure-card early-plate">
+    <img src="../assets/early/lecture-04-figure-06.svg" alt="p norm balls" width="430" height="280" loading="lazy">
+    <figcaption class="caption">In <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\mathbb{R}^2</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>ℓ</mo><mn>1</mn></msub><annotation encoding="application/x-tex">\ell_1</annotation></semantics></math>-ball (diamond), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>ℓ</mo><mn>2</mn></msub><annotation encoding="application/x-tex">\ell_2</annotation></semantics></math>-ball (circle), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>ℓ</mo><mi>∞</mi></msub><annotation encoding="application/x-tex">\ell_\infty</annotation></semantics></math>-ball (square).</figcaption>
+  </figure>
+  <figure class="figure-card early-plate">
+    <img src="../assets/early/lecture-04-figure-07.svg" alt="convexity of ball" width="430" height="280" loading="lazy">
+    <figcaption class="caption">The proof works for every norm because it uses only norm axioms.</figcaption>
+  </figure>
+</div>
+
+
+<h2 id="operations">4. Operations That Preserve Convexity of Sets</h2>
+
+<p>
+Once we know a few basic convex sets, we can build many new ones using operations
+that preserve convexity. For this course, the most useful operations are
+<strong>intersection</strong>, <strong>affine images</strong>, and
+<strong>inverse affine images</strong>.
+</p>
+
+<h3>4.1 Intersections</h3>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Proposition — Intersection</div>
+  If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_m</annotation></semantics></math> are convex sets, then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munderover><mo>⋂</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>X</mi><mi>i</mi></msub></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \bigcap_{i=1}^{m}X_i
+  }</annotation></semantics></math></span>
+  is convex.
+</div>
+
+<p><strong>Proof.</strong> Let</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐳</mi><mn>2</mn></msub><mo>∈</mo><munderover><mo>⋂</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}_1,\mathbf{z}_2
+\in
+\bigcap_{i=1}^{m}X_i</annotation></semantics></math></span>
+
+<p>and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>. Then, for every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐳</mi><mn>2</mn></msub><mo>∈</mo><msub><mi>X</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}_1,\mathbf{z}_2\in X_i.</annotation></semantics></math></span>
+
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> is convex,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msub><mi>𝐳</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐳</mi><mn>2</mn></msub><mo>∈</mo><msub><mi>X</mi><mi>i</mi></msub><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">for every </mtext><mspace width="0.333em"></mspace></mrow><mi>i</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\lambda\mathbf{z}_1+(1-\lambda)\mathbf{z}_2\in X_i
+\qquad
+\text{for every }i.</annotation></semantics></math></span>
+
+<p>Therefore</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>λ</mi><msub><mi>𝐳</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐳</mi><mn>2</mn></msub><mo>∈</mo><munderover><mo>⋂</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>X</mi><mi>i</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\lambda\mathbf{z}_1+(1-\lambda)\mathbf{z}_2
+\in
+\bigcap_{i=1}^{m}X_i.
+}</annotation></semantics></math></span>
+
+<div class="example lecture-note">
+  <div class="label note-title">Important example — Polyhedra</div>
+  A polyhedron
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>:</mo><mi>A</mi><mi>𝐱</mi><mo>≤</mo><mi>𝐛</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">P=\{\mathbf{x}\in\mathbb{R}^n:A\mathbf{x}\le\mathbf{b}\}</annotation></semantics></math></span>
+  is an intersection of halfspaces. If the rows of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> are
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝐚</mi><mn>1</mn><mi>⊤</mi></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>𝐚</mi><mi>m</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\mathbf{a}_1^\top,\ldots,\mathbf{a}_m^\top</annotation></semantics></math>, then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><munderover><mo>⋂</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo stretchy="false" form="prefix">{</mo><mi>𝐱</mi><mo>:</mo><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝐱</mi><mo>≤</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P
+  =
+  \bigcap_{i=1}^{m}
+  \{\mathbf{x}:\mathbf{a}_i^\top\mathbf{x}\le b_i\}.</annotation></semantics></math></span>
+  Since every halfspace is convex, every polyhedron is convex.
+</div>
+
+<h3>4.2 Affine images</h3>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Proposition — Affine image</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">X\subseteq\mathbb{R}^n</annotation></semantics></math> be convex and
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>+</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf{x})=A\mathbf{x}+\mathbf{b}.</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mi>𝐱</mi><mo>+</mo><mi>𝐛</mi><mo>:</mo><mi>𝐱</mi><mo>∈</mo><mi>X</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">f(X)=\{A\mathbf{x}+\mathbf{b}:\mathbf{x}\in X\}</annotation></semantics></math></span>
+  is convex.
+</div>
+
+<p><strong>Proof.</strong> Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐲</mi><mn>2</mn></msub><mo>∈</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{y}_1,\mathbf{y}_2\in f(X)</annotation></semantics></math>. Then there exist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐱</mi><mn>2</mn></msub><mo>∈</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}_1,\mathbf{x}_2\in X</annotation></semantics></math> such that</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mn>1</mn></msub><mo>=</mo><mi>A</mi><msub><mi>𝐱</mi><mn>1</mn></msub><mo>+</mo><mi>𝐛</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐲</mi><mn>2</mn></msub><mo>=</mo><mi>A</mi><msub><mi>𝐱</mi><mn>2</mn></msub><mo>+</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{y}_1=A\mathbf{x}_1+\mathbf{b},
+\qquad
+\mathbf{y}_2=A\mathbf{x}_2+\mathbf{b}.</annotation></semantics></math></span>
+
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>, convexity of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> gives</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐱</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>λ</mi><msub><mi>𝐱</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐱</mi><mn>2</mn></msub><mo>∈</mo><mi>X</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar{\mathbf{x}}
+=
+\lambda\mathbf{x}_1+(1-\lambda)\mathbf{x}_2
+\in X.</annotation></semantics></math></span>
+
+<p>Moreover,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>A</mi><mover><mi>𝐱</mi><mo accent="true">‾</mo></mover><mo>+</mo><mi>𝐛</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>A</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><msub><mi>𝐱</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐱</mi><mn>2</mn></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>+</mo><mi>𝐛</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>𝐱</mi><mn>1</mn></msub><mo>+</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>𝐱</mi><mn>2</mn></msub><mo>+</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><msub><mi>𝐲</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐲</mi><mn>2</mn></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A\bar{\mathbf{x}}+\mathbf{b}
+&amp;=
+A\bigl(\lambda\mathbf{x}_1+(1-\lambda)\mathbf{x}_2\bigr)+\mathbf{b}\\
+&amp;=
+\lambda(A\mathbf{x}_1+\mathbf{b})
++
+(1-\lambda)(A\mathbf{x}_2+\mathbf{b})\\
+&amp;=
+\lambda\mathbf{y}_1+(1-\lambda)\mathbf{y}_2.
+\end{aligned}</annotation></semantics></math></span>
+
+<p>Hence the convex combination belongs to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(X)</annotation></semantics></math>.</p>
+
+<h3>4.3 Inverse affine images</h3>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Proposition — Inverse affine image</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">X\subseteq\mathbb{R}^n</annotation></semantics></math> be convex and define
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒜</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>𝐲</mi><mo>+</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal{A}(\mathbf{y})=A\mathbf{y}+\mathbf{b}.</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝒜</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>𝐲</mi><mo>:</mo><mi>A</mi><mi>𝐲</mi><mo>+</mo><mi>𝐛</mi><mo>∈</mo><mi>X</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{A}^{-1}(X)
+  =
+  \{\mathbf{y}:A\mathbf{y}+\mathbf{b}\in X\}</annotation></semantics></math></span>
+  is convex.
+</div>
+
+<p><strong>Proof.</strong> If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐲</mi><mn>2</mn></msub><mo>∈</mo><msup><mi>𝒜</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{y}_1,\mathbf{y}_2\in\mathcal{A}^{-1}(X)</annotation></semantics></math>, then</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>𝐲</mi><mn>1</mn></msub><mo>+</mo><mi>𝐛</mi><mo>∈</mo><mi>X</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><msub><mi>𝐲</mi><mn>2</mn></msub><mo>+</mo><mi>𝐛</mi><mo>∈</mo><mi>X</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A\mathbf{y}_1+\mathbf{b}\in X,
+\qquad
+A\mathbf{y}_2+\mathbf{b}\in X.</annotation></semantics></math></span>
+
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐲</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>λ</mi><msub><mi>𝐲</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐲</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\bar{\mathbf{y}}=\lambda\mathbf{y}_1+(1-\lambda)\mathbf{y}_2</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mover><mi>𝐲</mi><mo accent="true">‾</mo></mover><mo>+</mo><mi>𝐛</mi><mo>=</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>𝐲</mi><mn>1</mn></msub><mo>+</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>𝐲</mi><mn>2</mn></msub><mo>+</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A\bar{\mathbf{y}}+\mathbf{b}
+=
+\lambda(A\mathbf{y}_1+\mathbf{b})
++
+(1-\lambda)(A\mathbf{y}_2+\mathbf{b}).</annotation></semantics></math></span>
+
+<p>The right-hand side is a convex combination of two points in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>, hence belongs
+to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. Therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐲</mi><mo accent="true">‾</mo></mover><mo>∈</mo><msup><mi>𝒜</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\bar{\mathbf{y}}\in\mathcal{A}^{-1}(X)</annotation></semantics></math>.</p>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">Other useful facts — no proof required here</div>
+  Cartesian products of convex sets are convex, and weighted sums of convex sets
+  are convex. These facts follow from the same idea: form a convex combination
+  and check it component by component.
+</div>
+
+<div class="callout danger caution lecture-note">
+  <div class="label note-title">Not every set operation preserves convexity</div>
+  Set difference does not preserve convexity. For example,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℝ</mi><mo>\</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>∞</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>∪</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>∞</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbb{R}\setminus[0,1]
+  =
+  (-\infty,0)\cup(1,\infty)</annotation></semantics></math></span>
+  is not convex.
+</div>
+
+<h2 id="hull">5. Convex Hull</h2>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Definition 3 — Convex hull</div>
+  The convex hull of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">X\subseteq\mathbb{R}^n</annotation></semantics></math> is the set of all finite convex combinations of points in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>:
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>𝐲</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>:</mo><mi>𝐲</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>λ</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>𝐱</mi><mi>i</mi></msub><mo>∈</mo><mi>X</mi><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \operatorname{conv}(X)
+  =
+  \left\{
+  \mathbf{y}\in\mathbb{R}^n:
+  \mathbf{y}=\sum_{i=1}^{k}\lambda_i\mathbf{x}_i,\;
+  \lambda_i\ge0,\;
+  \sum_{i=1}^{k}\lambda_i=1,\;
+  \mathbf{x}_i\in X
+  \right\}.
+  }</annotation></semantics></math></span>
+</div>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Fundamental properties of the convex hull</div>
+  <ol>
+    <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{conv}(X)</annotation></semantics></math> is convex, even when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is not.</li>
+    <li>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is convex, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">\operatorname{conv}(X)=X</annotation></semantics></math>.</li>
+    <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{conv}(X)</annotation></semantics></math> is the smallest convex set containing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.</li>
+  </ol>
+</div>
+
+<h3>Why is it the smallest convex superset?</h3>
+
+<p>First, every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>∈</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}\in X</annotation></semantics></math> is itself a convex combination with one point, so</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊆</mo><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X\subseteq\operatorname{conv}(X).</annotation></semantics></math></span>
+
+<p>Now suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> is any convex set with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>⊆</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">X\subseteq C</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> contains all convex combinations of its elements, it contains every convex combination of points of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. Therefore</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⊆</mo><mi>C</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{conv}(X)\subseteq C.</annotation></semantics></math></span>
+
+<p>Thus no smaller convex set can contain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.</p>
+
+<div class="example lecture-note">
+  <div class="label note-title">Example</div>
+  Let
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>∪</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X=[0,1]\cup[2,3].</annotation></semantics></math></span>
+  The original set has a gap between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>, so it is not convex. Filling in all line segments gives
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>conv</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \operatorname{conv}(X)=[0,3].
+  }</annotation></semantics></math></span>
+</div>
+
+<figure class="figure-card early-plate">
+  <img src="../assets/early/lecture-04-figure-08.svg" alt="convex hull of two intervals" width="720" height="200" loading="lazy">
+  <figcaption class="caption">The convex hull fills the missing interval.</figcaption>
+</figure>
+
+
+<h2 id="combinations">6. Combination Types and Cones</h2>
+
+<p>
+It is useful to distinguish several kinds of combinations of points
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐱</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_1,\ldots,\mathbf{x}_k</annotation></semantics></math>:
+</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{i=1}^{k}\lambda_i\mathbf{x}_i.</annotation></semantics></math></span>
+
+<table>
+<thead>
+<tr>
+  <th>Combination</th>
+  <th>Conditions on coefficients</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Convex</strong></td>
+  <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i\ge0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i\lambda_i=1</annotation></semantics></math></td>
+</tr>
+<tr>
+  <td><strong>Conic</strong></td>
+  <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i\ge0</annotation></semantics></math></td>
+</tr>
+<tr>
+  <td><strong>Affine</strong></td>
+  <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i\lambda_i=1</annotation></semantics></math>, coefficients may be negative</td>
+</tr>
+<tr>
+  <td><strong>Linear</strong></td>
+  <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>∈</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">\lambda_i\in\mathbb{R}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Cone</div>
+  A set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K\subseteq\mathbb{R}^n</annotation></semantics></math> is a <strong>cone</strong> if
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>∈</mo><mi>K</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>α</mi><mo>≥</mo><mn>0</mn><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>α</mi><mi>𝐱</mi><mo>∈</mo><mi>K</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}\in K,\ \alpha\ge0
+  \quad\Longrightarrow\quad
+  \alpha\mathbf{x}\in K.</annotation></semantics></math></span>
+</div>
+
+<p>
+A set that is both a cone and a convex set is called a
+<strong>convex cone</strong>.
+</p>
+
+<div class="example lecture-note">
+  <div class="label note-title">Examples</div>
+  The first quadrant
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><msub><mi>x</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">K_1=\{(x_1,x_2):x_1\ge0,\ x_2\ge0\}</annotation></semantics></math></span>
+  is a convex cone. By contrast,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">K_2=\{(x_1,x_2):x_1x_2\ge0\}</annotation></semantics></math></span>
+  is a cone but is not convex.
+</div>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">Why only a brief introduction?</div>
+  For this course, the main concept is <strong>convexity</strong>. Cones become
+  especially important later in more advanced topics such as conic and
+  semidefinite optimization.
+</div>
+
+<h2 id="convex-functions">7. Convex Functions</h2>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Definition 5 — Convex function</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>→</mo><mover><mi>ℝ</mi><mo accent="true">¯</mo></mover></mrow><annotation encoding="application/x-tex">f:\mathbb{R}^n\to\overline{\mathbb{R}}</annotation></semantics></math>, where
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ℝ</mi><mo accent="true">¯</mo></mover><mo>=</mo><mi>ℝ</mi><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>+</mi><mi>∞</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\overline{\mathbb{R}}=\mathbb{R}\cup\{+\infty\}</annotation></semantics></math>.
+  The function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is <strong>convex</strong> if:
+  <ol>
+    <li>its effective domain
+      <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>dom</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>𝐱</mi><mo>:</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>+</mi><mi>∞</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\operatorname{dom}(f)
+      =
+      \{\mathbf{x}:f(\mathbf{x})&lt;+\infty\}</annotation></semantics></math></span>
+      is a convex set; and
+    </li>
+    <li>for every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>∈</mo><mo>dom</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{x},\mathbf{y}\in\operatorname{dom}(f)</annotation></semantics></math> and
+      <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>,
+      <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>λ</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+      f\bigl(\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\bigr)
+      \le
+      \lambda f(\mathbf{x})+(1-\lambda)f(\mathbf{y}).
+      }</annotation></semantics></math></span>
+    </li>
+  </ol>
+</div>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Geometric meaning</div>
+  Pick two points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{x},f(\mathbf{x}))</annotation></semantics></math> and
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{y},f(\mathbf{y}))</annotation></semantics></math> on the graph. For a convex function, the
+  straight chord joining these points lies <strong>on or above</strong> the graph.
+</div>
+
+<figure class="figure-card early-plate">
+  <img src="../assets/early/lecture-04-figure-09.svg" alt="convex function chord" width="700" height="350" loading="lazy">
+  <figcaption class="caption">
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\lambda\mathbf{x}+(1-\lambda)\mathbf{y})</annotation></semantics></math> is no larger than the
+    corresponding weighted average of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf{x})</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf{y})</annotation></semantics></math>.
+  </figcaption>
+</figure>
+
+<h3>7.1 Example: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^2</annotation></semantics></math></h3>
+
+<p>The domain is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℝ</mi><annotation encoding="application/x-tex">\mathbb{R}</annotation></semantics></math>, which is convex. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>∈</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">x,y\in\mathbb{R}</annotation></semantics></math> and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mi>λ</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>x</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi><msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mspace width="2.0em"></mspace><mo>=</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+&amp;\lambda x^2+(1-\lambda)y^2
+-\bigl(\lambda x+(1-\lambda)y\bigr)^2\\
+&amp;\qquad
+=\lambda(1-\lambda)(x-y)^2
+\ge0.
+\end{aligned}</annotation></semantics></math></span>
+
+<p>Therefore</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>x</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi><msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>≤</mo><mi>λ</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>y</mi><mn>2</mn></msup><mo>,</mo></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\bigl(\lambda x+(1-\lambda)y\bigr)^2
+\le
+\lambda x^2+(1-\lambda)y^2,
+}</annotation></semantics></math></span>
+
+<p>so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^2</annotation></semantics></math> is convex. In fact, the inequality is strict whenever
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≠</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x\neq y</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in(0,1)</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">x^2</annotation></semantics></math> is strictly convex.</p>
+
+<h3>7.2 Example: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup></mrow><annotation encoding="application/x-tex">f(x)=e^x</annotation></semantics></math></h3>
+
+<p>Since</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>&gt;</mo><mn>0</mn><mspace width="2.0em"></mspace><mo>∀</mo><mi>x</mi><mo>∈</mo><mi>ℝ</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">f''(x)=e^x&gt;0
+\qquad\forall x\in\mathbb{R},</annotation></semantics></math></span>
+
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>x</mi></msup><annotation encoding="application/x-tex">e^x</annotation></semantics></math> is strictly convex on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℝ</mi><annotation encoding="application/x-tex">\mathbb{R}</annotation></semantics></math>.</p>
+
+<div class="exercise lecture-note">
+  <div class="label note-title">Exercise</div>
+  Verify directly that
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>λ</mi><mi>x</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>y</mi></mrow></msup><mo>≤</mo><mi>λ</mi><msup><mi>e</mi><mi>x</mi></msup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mi>y</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">e^{\lambda x+(1-\lambda)y}
+  \le
+  \lambda e^x+(1-\lambda)e^y.</annotation></semantics></math></span>
+  Later this follows immediately from Jensen’s inequality.
+</div>
+
+<h3>7.3 Example: affine functions</h3>
+
+<p>Let</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf{x})=\mathbf{a}^{\top}\mathbf{x}+b.</annotation></semantics></math></span>
+
+<p>Then</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>f</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>+</mo><mi>b</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+f\bigl(\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\bigr)
+&amp;=
+\mathbf{a}^{\top}
+\bigl(\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\bigr)+b\\
+&amp;=
+\lambda(\mathbf{a}^{\top}\mathbf{x}+b)
++(1-\lambda)(\mathbf{a}^{\top}\mathbf{y}+b)\\
+&amp;=
+\lambda f(\mathbf{x})+(1-\lambda)f(\mathbf{y}).
+\end{aligned}</annotation></semantics></math></span>
+
+<p>Thus every affine function satisfies the convexity inequality with equality.
+It is therefore both convex and concave.</p>
+
+<div class="callout key lecture-note">
+  <div class="label note-title">Connection to optimization</div>
+  Convex sets describe the geometry of feasible regions, while convex functions
+  describe the geometry of objectives. Minimizing a convex function over a
+  convex feasible set is the basic setting of convex optimization.
+</div>
+
+
+
+<h2 id="convex-examples">8. Two Useful Examples of Convex Functions</h2>
+
+<h3>8.1 Norms are convex functions</h3>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Recall — Norm</div>
+  A norm <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>⋅</mi><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">\|\cdot\|</annotation></semantics></math> satisfies, among other properties,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>α</mi><mi>𝐱</mi><mo stretchy="false" form="postfix">∥</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>α</mi><mo stretchy="true" form="postfix">|</mo></mrow><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">\|\alpha\mathbf{x}\|=|\alpha|\,\|\mathbf{x}\|</annotation></semantics></math></span>
+  and
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo>+</mo><mi>𝐲</mi><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">∥</mo><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo stretchy="false" form="postfix">∥</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\mathbf{x}+\mathbf{y}\|
+  \le
+  \|\mathbf{x}\|+\|\mathbf{y}\|.</annotation></semantics></math></span>
+</div>
+
+<div class="proposition lecture-note">
+  <div class="label note-title">Proposition — Every norm is convex</div>
+  For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in[0,1]</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mo stretchy="false" form="postfix">∥</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo stretchy="false" form="postfix">∥</mo></mtd><mtd columnalign="left" style="text-align: left"><mo>≤</mo><mo stretchy="false" form="postfix">∥</mo><mi>λ</mi><mi>𝐱</mi><mo stretchy="false" form="postfix">∥</mo><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo stretchy="false" form="postfix">∥</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">∥</mo><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo stretchy="false" form="postfix">∥</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+  \|\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\|
+  &amp;\le
+  \|\lambda\mathbf{x}\|
+  +
+  \|(1-\lambda)\mathbf{y}\|\\
+  &amp;=
+  \lambda\|\mathbf{x}\|
+  +(1-\lambda)\|\mathbf{y}\|.
+  \end{aligned}</annotation></semantics></math></span>
+  Thus every norm satisfies the convexity inequality.
+</div>
+
+<p>Examples include the familiar <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-norms</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>p</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>p</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>p</mi><mo>≥</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\mathbf{x}\|_p
+=
+\left(
+\sum_{i=1}^{n}|x_i|^p
+\right)^{1/p},
+\qquad p\ge1.</annotation></semantics></math></span>
+
+<h3>8.2 Indicator functions: encoding constraints in the objective</h3>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Indicator function</div>
+  For a set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">C\subseteq\mathbb{R}^n</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>𝐱</mi><mo>∈</mo><mi>C</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>+</mi><mi>∞</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>𝐱</mi><mo>∉</mo><mi>C</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">I_C(\mathbf{x})
+  =
+  \begin{cases}
+  0, &amp; \mathbf{x}\in C,\\
+  +\infty, &amp; \mathbf{x}\notin C.
+  \end{cases}</annotation></semantics></math></span>
+</div>
+
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> is convex, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>C</mi></msub><annotation encoding="application/x-tex">I_C</annotation></semantics></math> is a convex extended-valued function.</p>
+
+<div class="callout key lecture-note">
+  <div class="label note-title">Why keep this concept?</div>
+  It lets us rewrite a constrained problem
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mi>𝐱</mi><mo>∈</mo><mi>C</mi></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min_{\mathbf{x}\in C}f(\mathbf{x})</annotation></semantics></math></span>
+  as
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munder><mo>min</mo><mi>𝐱</mi></munder><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>I</mi><mi>C</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \min_{\mathbf{x}}
+  \bigl[f(\mathbf{x})+I_C(\mathbf{x})\bigr].
+  }</annotation></semantics></math></span>
+  This viewpoint will become useful later when we study proximal methods.
+</div>
+
+
+<h2 id="special-convexity">9. Strict Convexity, Strong Convexity, and Concavity</h2>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Strict convexity</div>
+  A convex function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is <strong>strictly convex</strong> if, for
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>≠</mo><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}\neq\mathbf{y}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda\in(0,1)</annotation></semantics></math>,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>&lt;</mo><mi>λ</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f\bigl(\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\bigr)
+  &lt;
+  \lambda f(\mathbf{x})+(1-\lambda)f(\mathbf{y}).</annotation></semantics></math></span>
+</div>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Intuition</div>
+  For a strictly convex function, the chord lies <em>strictly above</em> the graph
+  between two distinct points.
+</div>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Strong convexity</div>
+  For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu&gt;0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>-strongly convex if
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>𝐱</mi><mo>↦</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \mathbf{x}\mapsto
+  f(\mathbf{x})-\frac{\mu}{2}\|\mathbf{x}\|_2^2
+  }</annotation></semantics></math></span>
+  is convex.
+</div>
+
+<p>
+Strong convexity means that the function has a definite amount of upward
+curvature. We will return to this idea when studying convergence of gradient
+methods.
+</p>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Concavity</div>
+  A function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> is <strong>concave</strong> if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">-g</annotation></semantics></math> is convex. Equivalently,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>λ</mi><mi>𝐱</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐲</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>λ</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">g\bigl(\lambda\mathbf{x}+(1-\lambda)\mathbf{y}\bigr)
+  \ge
+  \lambda g(\mathbf{x})+(1-\lambda)g(\mathbf{y}).</annotation></semantics></math></span>
+</div>
+
+<p>Typical examples are</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msqrt><mi>x</mi></msqrt><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>≥</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>log</mo><mi>x</mi><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">-x^2,
+\qquad
+\sqrt{x}\ (x\ge0),
+\qquad
+\log x\ (x&gt;0).</annotation></semantics></math></span>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">Affine functions</div>
+  Affine functions are both convex and concave because the defining inequality
+  holds with equality.
+</div>
+
+<h3>9.1 Sums</h3>
+
+<ul>
+  <li>The sum of convex functions is convex.</li>
+  <li>The sum of strictly convex functions is strictly convex.</li>
+  <li>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is strongly convex and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> is convex, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>+</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">f+g</annotation></semantics></math> is strongly convex.</li>
+</ul>
+
+<h2 id="jensen">10. Jensen’s Inequality</h2>
+
+<div class="theorem lecture-note">
+  <div class="label note-title">Jensen’s inequality</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>→</mo><mover><mi>ℝ</mi><mo accent="true">¯</mo></mover></mrow><annotation encoding="application/x-tex">f:\mathbb{R}^n\to\overline{\mathbb{R}}</annotation></semantics></math> be convex. For points
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐱</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_1,\ldots,\mathbf{x}_k</annotation></semantics></math> in its domain and weights
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i\ge0</annotation></semantics></math> satisfying
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\sum_{i=1}^{k}\lambda_i=1,</annotation></semantics></math></span>
+  we have
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  f\left(\sum_{i=1}^{k}\lambda_i\mathbf{x}_i\right)
+  \le
+  \sum_{i=1}^{k}\lambda_i f(\mathbf{x}_i).
+  }</annotation></semantics></math></span>
+</div>
+
+<p>The two-point definition of convexity is exactly the case <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math>.
+The general finite form follows by induction.</p>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">For concave functions</div>
+  If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> is concave, the inequality reverses:
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">g\left(\sum_i\lambda_i\mathbf{x}_i\right)
+  \ge
+  \sum_i\lambda_i g(\mathbf{x}_i).</annotation></semantics></math></span>
+</div>
+
+<h3>10.1 Arithmetic Mean–Geometric Mean Inequality</h3>
+
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1,\ldots,x_n&gt;0</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">\log x</annotation></semantics></math> is concave, Jensen’s inequality
+with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\lambda_i=1/n</annotation></semantics></math> gives</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>≤</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac1n\sum_{i=1}^{n}\log x_i
+\le
+\log\left(\frac1n\sum_{i=1}^{n}x_i\right).</annotation></semantics></math></span>
+
+<p>Using</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mo>log</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac1n\sum_{i=1}^{n}\log x_i
+=
+\log\left(
+\prod_{i=1}^{n}x_i
+\right)^{1/n},</annotation></semantics></math></span>
+
+<p>and the fact that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>log</mo><annotation encoding="application/x-tex">\log</annotation></semantics></math> is increasing,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></msup><mo>≤</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\left(
+\prod_{i=1}^{n}x_i
+\right)^{1/n}
+\le
+\frac1n\sum_{i=1}^{n}x_i.
+}</annotation></semantics></math></span>
+
+<div class="callout key lecture-note">
+  <div class="label note-title">Interpretation</div>
+  The geometric mean never exceeds the arithmetic mean.
+</div>
+
+
+
+<h2 id="why-convexity">11. Why Convexity Matters in Optimization</h2>
+
+<div class="theorem lecture-note">
+  <div class="label note-title">Key result — Local minimum = global minimum</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> be convex on a convex set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>. If
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo>∈</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}^\star\in C</annotation></semantics></math> is a local minimum of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>, then
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\mathbf{x}^\star</annotation></semantics></math> is also a global minimum.
+</div>
+
+<p><strong>Proof idea.</strong> Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\mathbf{x}^\star</annotation></semantics></math> were only locally
+optimal and not globally optimal. Then there would exist
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>∈</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\mathbf{y}\in C</annotation></semantics></math> such that</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf{y})
+&lt;
+f(\mathbf{x}^\star).</annotation></semantics></math></span>
+
+<p>Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> is convex, for every sufficiently small <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>λ</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo>+</mo><mi>λ</mi><mi>𝐲</mi><mo>∈</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\mathbf{z}_\lambda
+=
+(1-\lambda)\mathbf{x}^\star+\lambda\mathbf{y}
+\in C</annotation></semantics></math></span>
+
+<p>and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐳</mi><mi>λ</mi></msub><annotation encoding="application/x-tex">\mathbf{z}_\lambda</annotation></semantics></math> can be made arbitrarily close to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\mathbf{x}^\star</annotation></semantics></math>. Convexity gives</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐳</mi><mi>λ</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>&lt;</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+f(\mathbf{z}_\lambda)
+&amp;\le
+(1-\lambda)f(\mathbf{x}^\star)
++
+\lambda f(\mathbf{y})\\
+&amp;&lt;
+f(\mathbf{x}^\star),
+\end{aligned}</annotation></semantics></math></span>
+
+<p>which contradicts local optimality. Therefore every local minimum is global.</p>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Another important consequence</div>
+  If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is <strong>strictly convex</strong> on a convex feasible set, then it
+  can have at most one global minimizer.
+</div>
+
+<div class="callout key lecture-note">
+  <div class="label note-title">This is the main reason convexity is so valuable</div>
+  For a general nonconvex problem, an algorithm may stop at a poor local minimum.
+  In a convex optimization problem, local optimality is enough to guarantee
+  global optimality.
+</div>
+
+<h2 id="summary">12. Summary and Concept Checks</h2>
+
+<table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>Main fact to remember</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Convex set</td>
+  <td>Contains the line segment between any two of its points</td>
+</tr>
+<tr>
+  <td>Hyperplane / halfspace</td>
+  <td>Convex</td>
+</tr>
+<tr>
+  <td>Norm ball</td>
+  <td>Convex</td>
+</tr>
+<tr>
+  <td>Intersection</td>
+  <td>Intersection of convex sets is convex</td>
+</tr>
+<tr>
+  <td>Affine image / inverse affine image</td>
+  <td>Convexity is preserved</td>
+</tr>
+<tr>
+  <td>Convex hull</td>
+  <td>Smallest convex set containing the original set</td>
+</tr>
+<tr>
+  <td>Convex function</td>
+  <td>The graph lies below its chords</td>
+</tr>
+<tr>
+  <td>Norm</td>
+  <td>A convex function</td>
+</tr>
+<tr>
+  <td>Strict convexity</td>
+  <td>Useful for uniqueness of a minimizer</td>
+</tr>
+<tr>
+  <td>Strong convexity</td>
+  <td>Convexity with a definite amount of curvature</td>
+</tr>
+<tr>
+  <td>Jensen’s inequality</td>
+  <td>Extends the two-point convexity inequality to many points</td>
+</tr>
+<tr>
+  <td>Convex optimization</td>
+  <td>Every local minimum is a global minimum</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-1.html#problem-5" class="">Tutorial 1, problem 5 · Proving convexity</a><a href="../tutorials/tutorial-2.html#problem-5" class="">Tutorial 2, problem 5 · Convex sets, functions, and models</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-03.html" class="page-turn previous"><small>← Previous</small><strong>Mathematical programming</strong></a><a href="lecture-05.html" class="page-turn next"><small>Next →</small><strong>Likelihood and estimation</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#convex-combinations">Convex Combinations and Convex Sets</a></li><li><a href="#linear-sets">Basic Convex Sets Defined by Linear Equalities and Inequalities</a></li><li><a href="#norm-balls">Sets Defined by Norms</a></li><li><a href="#operations">Operations That Preserve Convexity of Sets</a></li><li><a href="#hull">Convex Hull</a></li><li><a href="#combinations">Combination Types and Cones</a></li><li><a href="#convex-functions">Convex Functions</a></li><li><a href="#convex-examples">Two Useful Examples of Convex Functions</a></li><li><a href="#special-convexity">Strict Convexity, Strong Convexity, and Concavity</a></li><li><a href="#jensen">Jensen’s Inequality</a></li><li><a href="#why-convexity">Why Convexity Matters in Optimization</a></li><li><a href="#summary">Summary and Concept Checks</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" aria-label="convex hull of two intervals">
+    <line x1="80" y1="100" x2="650" y2="100" stroke="#111827" stroke-width="3"/>
+    <line x1="140" y1="85" x2="260" y2="85" stroke="#1d4ed8" stroke-width="9"/>
+    <line x1="380" y1="85" x2="500" y2="85" stroke="#1d4ed8" stroke-width="9"/>
+    <line x1="140" y1="125" x2="500" y2="125" stroke="#166534" stroke-width="8"/>
+    <text x="135" y="70" font-size="17">[0,1]</text>
+    <text x="375" y="70" font-size="17">[2,3]</text>
+    <text x="278" y="155" font-size="18">conv(X) = [0,3]</text>
+  </svg>

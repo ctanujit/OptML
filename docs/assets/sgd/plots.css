@@ -1,0 +1,16 @@
+.sgd-demo { display: grid; gap: 1rem; padding: clamp(.8rem, 2vw, 1.5rem); margin: 1rem 0 1.5rem; min-width: 0; border: 1px solid #cbd4c8; border-top: 3px solid #296854; background: #fffefa; }
+.sgd-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: .25rem; color: #233b32; }
+.sgd-controls label, .sgd-controls .label { font-weight: 700; }
+.sgd-controls select, .sgd-controls input { max-width: 100%; width: 100%; margin-bottom: .45rem; }
+.sgd-controls select { color: #18372b; border: 1px solid #aab8aa; background: #fff; padding: .4rem; font: inherit; border-radius: .15rem; }
+.sgd-controls input[type="range"] { accent-color: #146358; }
+.sgd-controls button { border: 1px solid #296854; color: #154c42; border-radius: .2rem; background: #eef5ee; padding: .5rem .8rem; font: inherit; font-weight: 700; cursor: pointer; justify-self: start; }
+.sgd-controls .small, .sgd-plot .small { color: #40544b; font-size: .88rem; line-height: 1.5; }
+.sgd-legend { display: inline-flex; align-items: center; gap: .35rem; margin-right: .8rem; font-size: .84rem; white-space: nowrap; }
+.sgd-legend .sw { width: 1.1rem; height: .18rem; }
+.sgd-plot { min-width: 0; }
+.sgd-plot canvas, .sgd-static { display: block; width: 100%; height: auto; }
+.sgd-plot [hidden] { display: none !important; }
+@media(min-width: 1120px) {
+  .sgd-demo { grid-template-columns: minmax(10rem,.42fr) minmax(0,1fr); align-items: start; }
+}

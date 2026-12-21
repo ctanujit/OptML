@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="An undergraduate optimization course with fourteen lectures, interactive experiments and two worked tutorials.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Introduction to Optimization · MATH-224</title>
+    <link rel="icon" href="assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/book/reader.css">
+    <link rel="stylesheet" href="assets/book/book.css">
+    <script src="assets/book/search-index.js" defer></script>
+    <script src="assets/book/book.js" defer></script>
+  </head>
+  <body data-root="./">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="index.html#chapters" class="">Chapters</a><a href="index.html#tutorials" class="">Tutorials</a><a href="references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <main id="main-content" class="home-main">
+      <div class="home-hero">
+        <div class="hero-copy">
+          <p class="kicker">Sorbonne University Abu Dhabi · MATH-224</p>
+          <h1>Introduction to<br><em>Optimization</em></h1>
+          <p class="hero-lead">How do we find the best decision a model allows?
+            From feasible sets to stochastic gradients, explore the mathematics behind
+            statistical estimation and machine learning.</p>
+          <p class="home-byline"><strong>Tanujit Chakraborty</strong><span>L2 Mathematics, Statistics and AI · 3 credits</span></p>
+          <div class="home-actions"><a href="chapters/lecture-01.html" class="primary-cta">Start Lecture 1 <span aria-hidden="true">→</span></a><a href="#chapters">Browse chapters ↓</a></div>
+        </div>
+        <figure class="cover-plate">
+          <div class="cover-head"><span>Gradient descent</span><span>Quadratic objective</span></div>
+          <img src="assets/book/descent-contours.png" width="976" height="616"
+               alt="A gradient descent path zigzags across nested elliptical contours toward their common minimum.">
+          <figcaption>Each step follows the negative gradient. The ellipses join points with the same objective value. <a href="chapters/lecture-11-companion.html" class="">Explore this geometry →</a></figcaption>
+        </figure>
+      </div>
+
+      <div class="home-contents" id="chapters">
+        <aside class="home-guide">
+          <p class="kicker">Course contents</p><h2>The chapters</h2>
+          <p>Read in order, or choose a topic. Lecture 0 reviews the probability used in the estimation chapters.</p>
+          <nav aria-label="Course resources"><a href="#tutorials">Tutorials and solutions ↓</a><a href="references.html" class="">References →</a></nav>
+        </aside>
+        <div>
+          <section class="contents-group">
+            <h3>Foundations</h3>
+            <ol><li><a href="chapters/lecture-00.html" class="row-link"><span class="item-number">00</span><span><strong>Probability refresher</strong><small>Probability models, expectation, and Gaussian maximum likelihood.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-01.html" class="row-link"><span class="item-number">01</span><span><strong>Introduction to optimization</strong><small>Objectives, feasible sets, ridge regression, and curvature.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-02.html" class="row-link"><span class="item-number">02</span><span><strong>Multivariable optimization</strong><small>Classify stationary points and impose equality constraints with Lagrange multipliers.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-03.html" class="row-link"><span class="item-number">03</span><span><strong>Mathematical programming</strong><small>Model continuous and integer decisions with linear and quadratic objectives.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-04.html" class="row-link"><span class="item-number">04</span><span><strong>Convex analysis</strong><small>Convex sets, convex functions, and Jensen’s inequality.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li></ol>
+          </section>
+
+          <section class="contents-group">
+            <h3>Estimation and algorithms</h3>
+            <ol><li><a href="chapters/lecture-05.html" class="row-link"><span class="item-number">05</span><span><strong>Likelihood and estimation</strong><small>Derive estimators for Bernoulli, exponential, and regression models.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-06.html" class="row-link"><span class="item-number">06</span><span><strong>Newton–Raphson</strong><small>Use curvature to estimate parameters in Gamma and Cauchy models.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-07.html" class="row-link"><span class="item-number">07</span><span><strong>Gradient ascent and descent</strong><small>Trace first-order updates and test how step size changes convergence.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-08.html" class="row-link"><span class="item-number">08</span><span><strong>Regression as optimization</strong><small>Fit linear, logistic, and Poisson regressions from their objectives.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-09.html" class="row-link"><span class="item-number">09</span><span><strong>The MM algorithm</strong><small>Construct surrogate objectives for Cauchy location and bridge regression.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-10.html" class="row-link"><span class="item-number">10</span><span><strong>Stochastic gradient descent</strong><small>Compare full-batch, mini-batch, and single-observation updates.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li></ol>
+          </section>
+
+          <section class="contents-group">
+            <h3>Advanced methods and synthesis</h3>
+            <ol><li><a href="chapters/lecture-11.html" class="row-link"><span class="item-number">11</span><span><strong>Smooth optimization</strong><small>Quadratic models, quasi-Newton methods, and constrained optimality.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-11-companion.html" class="row-link"><span class="item-number">↳</span><span><strong>Quadratic optimization lab</strong><small>Compare fixed steps, exact line search, and Newton steps on a quadratic.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-12.html" class="row-link"><span class="item-number">12</span><span><strong>Nonsmooth and proximal methods</strong><small>Subgradients, soft-thresholding, and proximal descent for LASSO.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li><li><a href="chapters/lecture-13.html" class="row-link"><span class="item-number">13</span><span><strong>Optimization for machine learning</strong><small>Review optimization methods through the objectives used in machine learning.</small></span><span class="row-arrow" aria-hidden="true">↗</span></a></li></ol>
+          </section></div>
+      </div>
+
+      <section id="tutorials" class="home-tutorials">
+        <p class="kicker">Practice</p><h2>Tutorials and solutions</h2>
+        <div class="cards"><a href="tutorials/tutorial-1.html" class="tutorial-card"><small>Tutorial 1</small><strong>Extrema and convexity</strong><span>Stationary points, Lagrange multipliers, and convexity proofs.</span><b>Exercises and solutions →</b></a>
+<a href="tutorials/tutorial-2.html" class="tutorial-card"><small>Tutorial 2</small><strong>Estimation and numerical methods</strong><span>Likelihood, Newton–Raphson, gradient methods, and MM.</span><b>Exercises and solutions →</b></a></div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div><a href="index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

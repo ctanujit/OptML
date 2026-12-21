@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 280" aria-label="p norm balls">
+      <line x1="45" y1="140" x2="395" y2="140" stroke="#111827" stroke-width="2"/>
+      <line x1="220" y1="255" x2="220" y2="25" stroke="#111827" stroke-width="2"/>
+      <polygon points="220,55 340,140 220,225 100,140" fill="#eef6ff" stroke="#1d4ed8" stroke-width="3"/>
+      <circle cx="220" cy="140" r="80" fill="none" stroke="#166534" stroke-width="3"/>
+      <rect x="140" y="60" width="160" height="160" fill="none" stroke="#991b1b" stroke-width="3"/>
+    </svg>

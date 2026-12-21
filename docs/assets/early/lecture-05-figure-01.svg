@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" aria-label="Normal likelihood as a function of theta">
+    <line x1="70" y1="265" x2="670" y2="265" stroke="#111827" stroke-width="2"/>
+    <line x1="95" y1="290" x2="95" y2="35" stroke="#111827" stroke-width="2"/>
+    <path d="M110,258 C175,252 220,225 270,165 C315,112 345,72 380,62 C415,72 445,112 490,165 C540,225 585,252 650,258"
+          fill="none" stroke="#1d4ed8" stroke-width="4"/>
+    <line x1="380" y1="62" x2="380" y2="265" stroke="#991b1b" stroke-width="2" stroke-dasharray="7,7"/>
+    <circle cx="380" cy="62" r="7" fill="#991b1b"/>
+    <text x="365" y="292" font-size="18">2.5</text>
+    <text x="635" y="292" font-size="18">θ</text>
+    <text x="18" y="54" font-size="18">L(θ)</text>
+    <text x="398" y="72" font-size="17">maximum</text>
+  </svg>

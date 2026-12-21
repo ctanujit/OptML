@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 330" aria-label="halfspace">
+    <defs>
+      <pattern id="halfhat" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(55)">
+        <line x1="0" y1="0" x2="0" y2="14" stroke="#93c5fd" stroke-width="6"/>
+      </pattern>
+    </defs>
+    <polygon points="60,260 180,60 590,230 590,300 60,300" fill="url(#halfhat)"/>
+    <line x1="180" y1="60" x2="590" y2="230" stroke="#1d4ed8" stroke-width="4"/>
+    <line x1="60" y1="240" x2="610" y2="240" stroke="#111827" stroke-width="2"/>
+    <line x1="325" y1="300" x2="325" y2="30" stroke="#111827" stroke-width="2"/>
+    <circle cx="230" cy="210" r="7" fill="#166534"/>
+    <circle cx="465" cy="220" r="7" fill="#166534"/>
+    <line x1="230" y1="210" x2="465" y2="220" stroke="#991b1b" stroke-width="4"/>
+  </svg>

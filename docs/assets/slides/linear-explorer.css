@@ -1,0 +1,10 @@
+.lp-explorer fieldset{border:1px solid #bacfc6;background:#fffefa;border-radius:.25rem;padding:1rem;min-width:0}
+.lp-explorer legend{font-weight:700;color:#164f45;padding:0 .4rem}
+.lp-explorer input[type=radio]{width:1em;height:1em;accent-color:#126955;vertical-align:middle}
+.lp-explorer label{display:inline-block;margin:0 .85rem .35rem .1rem;cursor:pointer}
+.lp-explorer input:checked+label{font-weight:700;color:#11634f}
+.lp-explorer .lp-panel{display:none;margin:.8rem 0 .3rem}
+.lp-explorer .lp-panel img{display:block;max-width:100%;width:36rem;height:auto;margin:0 auto}
+.lp-explorer #lp-cont:checked~.lp-cont,.lp-explorer #lp-int:checked~.lp-int,.lp-explorer #lp-binint:checked~.lp-binint,.lp-explorer #lp-binreal:checked~.lp-binreal{display:block}
+.lp-explorer figcaption{margin-top:.55rem}
+@media print{.lp-explorer .lp-panel{display:block;break-inside:avoid}.lp-explorer input,.lp-explorer label{display:none}}

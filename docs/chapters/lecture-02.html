@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Classify stationary points and impose equality constraints with Lagrange multipliers.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Functions of Several Variables and Lagrange Multipliers · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 2</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 2 <span>· Foundations</span></p>
+          <h1>Functions of Several Variables and Lagrange Multipliers</h1>
+          <p class="lead">Can a function reach its maximum at a point where the gradient is nonzero?</p>
+          
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#extrema">Local and Global Extrema</a></li><li><a href="#firstorder">First-Order Necessary Condition</a></li><li><a href="#twovar">Functions of Two Variables</a></li><li><a href="#proof">Why Does the Hessian Determine the Local Shape?</a></li><li><a href="#worked-example">Worked Example: Visualizing a Function, Its Gradient, and Its Hessian</a></li><li><a href="#nvar">Extension to n Variables</a></li><li><a href="#lagrange">Constrained Optimization and Lagrange Multipliers</a></li><li><a href="#matrix">Matrix Calculus for Optimization</a></li><li><a href="#summary">Compact Summary</a></li></ol></details>
+        <article class="first-chapter lecture-two reading chapter-prose"><p>Use the Hessian to classify interior stationary points, then follow the feasible directions to see what changes at a boundary or along a constraint.</p><figure class="lab  hero-plate"><p><span class="figure-number">Worked example</span></p><h2 class="lab-title">A maximum at the boundary</h2><img alt="Equal-scale contours with gradient arrows pointing uphill. A filled circle marks the interior minimum and an open square marks the boundary maximum examined below." src="../assets/first/figure-48edc3e1bb8b.png" class="opening-image">
+<figcaption>The open square marks a maximum on the lower edge. The filled circle marks the minimum. <a href="#worked-example">See Section 2.5.</a></figcaption></figure><h2 id="extrema"><span class="sec-no">2.1</span> Local and Global Extrema</h2>
+<div class="lecture-note">
+<div class="note-title">Main idea</div>
+  Many optimization problems have the form
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mi>𝐱</mi></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="2.0em"></mspace><mtext mathvariant="normal">or</mtext><mspace width="2.0em"></mspace><munder><mo>max</mo><mi>𝐱</mi></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\min_{\mathbf{x}} f(\mathbf{x})
+  \qquad\text{or}\qquad
+  \max_{\mathbf{x}} f(\mathbf{x}),</annotation></semantics></math></span>
+  where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}=(x_1,\ldots,x_n)^\top\in\mathbb R^n</annotation></semantics></math>.
+  Derivatives help us identify candidate solutions and determine whether they are minima, maxima, or saddle points.
+</div>
+<p>Let</p>
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><mi>D</mi><mo>⊆</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>→</mo><mi>ℝ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f:D\subseteq\mathbb R^n\rightarrow \mathbb R.</annotation></semantics></math></span>
+
+<p>A point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>0</mn></msub><mo>∈</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}_0\in D</annotation></semantics></math> is a <strong>local minimum</strong> if there exists <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta&gt;0</annotation></semantics></math> such that</p>
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf{x})\geq f(\mathbf{x}_0)</annotation></semantics></math></span>
+<p>for every feasible <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math> satisfying</p>
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">∥</mo><mo>&lt;</mo><mi>δ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\mathbf{x}-\mathbf{x}_0\|&lt;\delta.</annotation></semantics></math></span>
+
+<p>Similarly, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> is a <strong>local maximum</strong> if</p>
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf{x})\leq f(\mathbf{x}_0)</annotation></semantics></math></span>
+<p>for every feasible <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math> sufficiently close to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math>.</p>
+<h3>Global extrema</h3>
+<p>A point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> is a <strong>global minimum</strong> if</p>
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="2.0em"></mspace><mo>∀</mo><mi>𝐱</mi><mo>∈</mo><mi>D</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf{x}_0)\leq f(\mathbf{x})
+\qquad
+\forall \mathbf{x}\in D.</annotation></semantics></math></span>
+
+<div class="lecture-note">
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">global minimum</mtext><mo>⇒</mo><mtext mathvariant="normal">local minimum</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{global minimum} \Longrightarrow \text{local minimum}}</annotation></semantics></math></span>
+  but the converse need not be true.
+</div>
+<h2 id="firstorder"><span class="sec-no">2.2</span> First-Order Necessary Condition</h2>
+<p>Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is differentiable and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> is an <strong>interior point</strong> of the domain. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> is a local maximum or local minimum, then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>𝟎</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla f(\mathbf{x}_0)=\mathbf 0.}</annotation></semantics></math></span>
+
+<p>Equivalently,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mi>i</mi></msub></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial f}{\partial x_i}(\mathbf{x}_0)=0,
+\qquad i=1,\ldots,n.</annotation></semantics></math></span>
+
+<p>A point satisfying <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf{x}_0)=0</annotation></semantics></math> is called a <strong>stationary point</strong> or <strong>critical point</strong>.</p>
+<div class="lecture-note caution">
+<div class="note-title">Important warning</div>
+  The condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf{x}_0)=0</annotation></semantics></math> is necessary for an unconstrained interior extremum, but it is not sufficient.
+  For example, for
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">f(x)=x^3,</annotation></semantics></math></span>
+  we have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(0)=0</annotation></semantics></math>, but <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> is neither a local minimum nor a local maximum.
+</div>
+<h3>Why must the gradient vanish?</h3>
+<p>Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> is a local minimum. Choose any direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐝</mi><annotation encoding="application/x-tex">\mathbf d</annotation></semantics></math> and define</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><mi>𝐝</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi(t)=f(\mathbf{x}_0+t\mathbf d).</annotation></semantics></math></span>
+
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> is a local minimum of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math> is a local minimum of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>. Hence</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi'(0)=0.</annotation></semantics></math></span>
+
+<p>By the chain rule,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐝</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi'(0)
+=
+\nabla f(\mathbf{x}_0)^\top\mathbf d.</annotation></semantics></math></span>
+
+<p>Therefore</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐝</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf{x}_0)^\top\mathbf d=0</annotation></semantics></math></span>
+
+<p>for every direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐝</mi><annotation encoding="application/x-tex">\mathbf d</annotation></semantics></math>. The only vector orthogonal to every direction is the zero vector, hence</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla f(\mathbf{x}_0)=0.}</annotation></semantics></math></span>
+
+<h2 id="twovar"><span class="sec-no">2.3</span> Functions of Two Variables</h2>
+<p>Consider</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mn>2</mn></msup><mo>→</mo><mi>ℝ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f:\mathbb R^2\to\mathbb R.</annotation></semantics></math></span>
+
+<p>Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_0,y_0)</annotation></semantics></math> is a stationary point:</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>x</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>f</mi><mi>y</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">f_x(x_0,y_0)=0,
+\qquad
+f_y(x_0,y_0)=0.</annotation></semantics></math></span>
+
+<p>The Hessian matrix is</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">H_f(x_0,y_0)
+=
+\begin{pmatrix}
+f_{xx} &amp; f_{xy}\\
+f_{yx} &amp; f_{yy}
+\end{pmatrix}_{(x_0,y_0)}.</annotation></semantics></math></span>
+
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>∈</mo><msup><mi>C</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f\in C^2</annotation></semantics></math>, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{xy}=f_{yx}</annotation></semantics></math>, so the Hessian is symmetric.</p>
+<p>Define</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Δ</mi><mo>=</mo><mo>det</mo><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><msub><mi>f</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo>−</mo><msubsup><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow><mrow><mspace width="0.167em"></mspace><mn>2</mn></mrow></msubsup><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\Delta
+=
+\det H_f(x_0,y_0)
+=
+f_{xx}f_{yy}-f_{xy}^{\,2}.
+}</annotation></semantics></math></span>
+
+<h3>Second-Derivative Test</h3>
+<table>
+<thead>
+<tr>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">f_{xx}</annotation></semantics></math></th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&gt;0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&gt;0</annotation></semantics></math></td>
+<td>Strict local minimum</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&gt;0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&lt;0</annotation></semantics></math></td>
+<td>Strict local maximum</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&lt;0</annotation></semantics></math></td>
+<td>—</td>
+<td>Saddle point</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">=0</annotation></semantics></math></td>
+<td>—</td>
+<td>Test inconclusive</td>
+</tr>
+</tbody>
+</table>
+<p>Equivalently, in terms of the Hessian,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>H</mi><mi>f</mi></msub><mo>≻</mo><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><mtext mathvariant="normal">strict local minimum</mtext><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>H</mi><mi>f</mi></msub><mo>≺</mo><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><mtext mathvariant="normal">strict local maximum</mtext><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>H</mi><mi>f</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> indefinite</mtext></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><mtext mathvariant="normal">saddle point</mtext><mi>.</mi></mtd></mtr></mtable></menclose><annotation encoding="application/x-tex">\boxed{
+\begin{aligned}
+H_f\succ0
+&amp;\Longrightarrow \text{strict local minimum},\\
+H_f\prec0
+&amp;\Longrightarrow \text{strict local maximum},\\
+H_f\text{ indefinite}
+&amp;\Longrightarrow \text{saddle point}.
+\end{aligned}}</annotation></semantics></math></span>
+
+<h2 id="proof"><span class="sec-no">2.4</span> Why Does the Hessian Determine the Local Shape?</h2>
+<p>Let</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>h</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>k</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf z=
+\begin{pmatrix}
+h\\
+k
+\end{pmatrix}.</annotation></semantics></math></span>
+
+<p>A second-order Taylor expansion around a stationary point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf x_0</annotation></semantics></math> gives</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>+</mo><mi>𝐳</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐳</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi><mo>+</mo><mi>o</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>𝐳</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf x_0+\mathbf z)
+=
+f(\mathbf x_0)
++
+\nabla f(\mathbf x_0)^\top\mathbf z
++
+\frac12
+\mathbf z^\top H_f(\mathbf x_0)\mathbf z
++
+o(\|\mathbf z\|^2).</annotation></semantics></math></span>
+
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x_0)=0</annotation></semantics></math>,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>+</mo><mi>𝐳</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi><mo>+</mo><mi>o</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>𝐳</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+f(\mathbf x_0+\mathbf z)-f(\mathbf x_0)
+=
+\frac12\mathbf z^\top H_f(\mathbf x_0)\mathbf z
++
+o(\|\mathbf z\|^2).
+}</annotation></semantics></math></span>
+
+<p>Along any fixed direction in which the quadratic term is nonzero, the sign of the change in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> for sufficiently small steps is determined by the quadratic form</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf z^\top H_f(\mathbf x_0)\mathbf z.</annotation></semantics></math></span>
+
+<p>In directions where this term vanishes, higher-order terms can determine the sign.</p>
+<h3>Positive definite Hessian</h3>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_f(\mathbf x_0)\succ0</annotation></semantics></math>, then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi><mo>&gt;</mo><mn>0</mn><mspace width="2.0em"></mspace><mo>∀</mo><mi>𝐳</mi><mo>≠</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf z^\top H_f(\mathbf x_0)\mathbf z&gt;0
+\qquad\forall \mathbf z\neq0.</annotation></semantics></math></span>
+
+<p>In fact, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi><mo>≥</mo><msub><mi>λ</mi><mo>min</mo></msub><mo stretchy="false" form="postfix">∥</mo><mi>𝐳</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf z^\top H_f(\mathbf x_0)\mathbf z\geq \lambda_{\min}\|\mathbf z\|^2</annotation></semantics></math>, where the smallest eigenvalue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mo>min</mo></msub><annotation encoding="application/x-tex">\lambda_{\min}</annotation></semantics></math> is positive. This bound dominates the Taylor remainder for sufficiently small nonzero <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf z</annotation></semantics></math>, giving</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>+</mo><mi>𝐳</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">f(\mathbf x_0+\mathbf z)&gt;f(\mathbf x_0),</annotation></semantics></math></span>
+
+<p>so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf x_0</annotation></semantics></math> is a strict local minimum.</p>
+<h3>Negative definite Hessian</h3>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≺</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_f(\mathbf x_0)\prec0</annotation></semantics></math>, then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐳</mi><mo>&lt;</mo><mn>0</mn><mspace width="2.0em"></mspace><mo>∀</mo><mi>𝐳</mi><mo>≠</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf z^\top H_f(\mathbf x_0)\mathbf z&lt;0
+\qquad\forall \mathbf z\neq0.</annotation></semantics></math></span>
+
+<p>Hence nearby points have smaller function values, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf x_0</annotation></semantics></math> is a strict local maximum.</p>
+<h3>Indefinite Hessian</h3>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H_f(\mathbf x_0)</annotation></semantics></math> is indefinite, then there are directions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐝</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐝</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf d_1,\mathbf d_2</annotation></semantics></math> such that</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝐝</mi><mn>1</mn><mi>⊤</mi></msubsup><msub><mi>H</mi><mi>f</mi></msub><msub><mi>𝐝</mi><mn>1</mn></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>𝐝</mi><mn>2</mn><mi>⊤</mi></msubsup><msub><mi>H</mi><mi>f</mi></msub><msub><mi>𝐝</mi><mn>2</mn></msub><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf d_1^\top H_f\mathbf d_1&gt;0,
+\qquad
+\mathbf d_2^\top H_f\mathbf d_2&lt;0.</annotation></semantics></math></span>
+
+<p>The function increases in one direction and decreases in another. Hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf x_0</annotation></semantics></math> is a saddle point.</p>
+<h3>Example: a saddle point</h3>
+<p>Consider</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x,y)=x^2-y^2.</annotation></semantics></math></span>
+
+<p>Then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn><mi>y</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\nabla f(x,y)=
+\begin{pmatrix}
+2x\\
+-2y
+\end{pmatrix},</annotation></semantics></math></span>
+
+<p>so the only stationary point is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math>. The Hessian is</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">H_f=
+\begin{pmatrix}
+2&amp;0\\
+0&amp;-2
+\end{pmatrix},</annotation></semantics></math></span>
+
+<p>and</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>4</mn><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta=(2)(-2)=-4&lt;0.</annotation></semantics></math></span>
+
+<p>Therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>f</mi></msub><annotation encoding="application/x-tex">H_f</annotation></semantics></math> is indefinite and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> is a saddle point.</p>
+<p>Indeed, along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>&gt;</mo><mn>0</mn><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>≠</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">f(x,0)=x^2&gt;0\quad(x\ne0),</annotation></semantics></math></span>
+
+<p>while along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math>,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msup><mi>y</mi><mn>2</mn></msup><mo>&lt;</mo><mn>0</mn><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>≠</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(0,y)=-y^2&lt;0\quad(y\ne0).</annotation></semantics></math></span>
+
+<h3>Why does <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&lt;0</annotation></semantics></math> mean indefinite?</h3>
+<p>Let the eigenvalues of the symmetric Hessian be <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\lambda_1,\lambda_2</annotation></semantics></math>. Then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>H</mi><mi>f</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\det(H_f)=\lambda_1\lambda_2.</annotation></semantics></math></span>
+
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&lt;0</annotation></semantics></math>, then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>λ</mi><mn>2</mn></msub><mo>&lt;</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\lambda_1\lambda_2&lt;0,</annotation></semantics></math></span>
+
+<p>so one eigenvalue is positive and the other is negative. Therefore the Hessian is indefinite.</p>
+<h3>Why does <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&gt;0</annotation></semantics></math> also require <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">f_{xx}</annotation></semantics></math>?</h3>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&gt;0</annotation></semantics></math>, the eigenvalues have the same sign. To determine whether both are positive or both are negative, we use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><annotation encoding="application/x-tex">f_{xx}</annotation></semantics></math>:</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&gt;</mo><mn>0</mn><mo>⇒</mo><msub><mi>H</mi><mi>f</mi></msub><mo>≻</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\Delta&gt;0,\ f_{xx}&gt;0
+\Longrightarrow H_f\succ0,</annotation></semantics></math></span>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&lt;</mo><mn>0</mn><mo>⇒</mo><msub><mi>H</mi><mi>f</mi></msub><mo>≺</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta&gt;0,\ f_{xx}&lt;0
+\Longrightarrow H_f\prec0.</annotation></semantics></math></span>
+
+<h3>What if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta=0</annotation></semantics></math>?</h3>
+<p>The second-derivative test is inconclusive.</p>
+<p>For example,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><msup><mi>y</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">f(x,y)=x^4+y^4</annotation></semantics></math></span>
+
+<p>has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_f(0,0)=0</annotation></semantics></math>, but <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> is a strict local minimum.</p>
+<p>By contrast,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>4</mn></msup><mo>−</mo><msup><mi>y</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">f(x,y)=x^4-y^4</annotation></semantics></math></span>
+
+<p>also has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_f(0,0)=0</annotation></semantics></math>, but <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> is a saddle point.</p>
+<div class="lecture-note caution">
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Δ</mi><mo>=</mo><mn>0</mn><mo>⇒</mo><mtext mathvariant="normal">further investigation is needed</mtext><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\Delta=0\Longrightarrow \text{further investigation is needed}.}</annotation></semantics></math></span>
+</div>
+<p class="lecture-note">Before extending the Hessian test to <span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> variables, we now apply the gradient and Hessian ideas to a concrete two-variable function. The example also shows how these quantities can be visualized and computed in Python.</p><h2 id="worked-example"><span class="sec-no">2.5</span> Worked Example: Visualizing a Function, Its Gradient, and Its Hessian</h2>
+<p>
+To visualize functions and gradients, consider the function
+</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><mi>y</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{f(x,y)=1-e^{-(x-1)^2}\sin(\pi y)},
+\qquad
+x\in[0,2],\;y\in[0,1].</annotation></semantics></math></span>
+
+<figure class="source-plate math-plate"><div class="figure-grid">
+<img alt="Surface over the rectangle. The height drops to zero at (1, 0.5) and reaches one along the lower and upper horizontal edges." src="../assets/first/figure-a50ac5429b59.png">
+<img alt="Equal-scale contours with gradient arrows pointing uphill. A filled circle marks the interior minimum and an open square marks the boundary maximum examined below." src="../assets/first/figure-48edc3e1bb8b.png">
+</div>
+<figcaption>Figure 2.1. The surface and its gradient field on the rectangle. In the contour plot the filled circle marks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,\tfrac12)</annotation></semantics></math> and the open square marks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.1,0)</annotation></semantics></math>. Both axes use the same scale in this plot.</figcaption>
+</figure><h3>2.5.1 Gradient</h3>
+<p>The gradient collects the first partial derivatives:</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><mi>x</mi></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><mi>y</mi></mrow></mfrac></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(x,y)
+=
+\begin{pmatrix}
+\frac{\partial f}{\partial x}\\[4pt]
+\frac{\partial f}{\partial y}
+\end{pmatrix}.</annotation></semantics></math></span>
+
+<p>For this function,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{\partial f}{\partial x}
+=
+2(x-1)e^{-(x-1)^2}\sin(\pi y),</annotation></semantics></math></span>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><mi>y</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mi>π</mi><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial f}{\partial y}
+=
+-\pi e^{-(x-1)^2}\cos(\pi y).</annotation></semantics></math></span>
+
+<p>Hence</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>π</mi><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla f(x,y)
+=
+\begin{pmatrix}
+2(x-1)e^{-(x-1)^2}\sin(\pi y)\\[4pt]
+-\pi e^{-(x-1)^2}\cos(\pi y)
+\end{pmatrix}.
+}</annotation></semantics></math></span>
+
+<div class="lecture-note">
+<strong>Interpretation.</strong>
+Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f\neq0</annotation></semantics></math>, the gradient points in the direction of steepest local increase in the Euclidean plane. The steepest descent direction of unit length is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∇</mi><mi>f</mi><mi>/</mi><mo stretchy="false" form="postfix">∥</mo><mi>∇</mi><mi>f</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">-\nabla f/\|\nabla f\|_2</annotation></semantics></math>. A sufficiently short step in this direction decreases <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. At a boundary, also check whether the step is feasible.
+</div>
+<h3>2.5.2 What the Contour Plot Shows</h3>
+<ol>
+<li>
+    The gradient vectors are perpendicular to the level curves (contours) of the function.
+  </li>
+<li>
+    The negative gradient gives the direction of steepest <em>local</em> decrease.
+  </li>
+<li>
+    “Steepest locally” does not necessarily mean “best overall direction” toward the global minimizer.
+    Optimization algorithms must also choose an appropriate step size and may use curvature information.
+  </li>
+</ol>
+<h3>2.5.3 Hessian</h3>
+<p>The Hessian contains all second-order partial derivatives:</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>f</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">H_f(x,y)
+=
+\begin{pmatrix}
+f_{xx} &amp; f_{xy}\\
+f_{yx} &amp; f_{yy}
+\end{pmatrix}.</annotation></semantics></math></span>
+
+<p>For this function,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><mn>2</mn><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">f_{xx}
+=
+2e^{-(x-1)^2}\sin(\pi y)
+\left[1-2(x-1)^2\right],</annotation></semantics></math></span>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>y</mi><mi>x</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">f_{xy}=f_{yx}
+=
+2\pi(x-1)e^{-(x-1)^2}\cos(\pi y),</annotation></semantics></math></span>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo>=</mo><msup><mi>π</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f_{yy}
+=
+\pi^2e^{-(x-1)^2}\sin(\pi y).</annotation></semantics></math></span>
+
+<p>Therefore,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>π</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><msup><mi>π</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+H_f(x,y)=
+\begin{pmatrix}
+2e^{-(x-1)^2}\sin(\pi y)[1-2(x-1)^2]
+&amp;
+2\pi(x-1)e^{-(x-1)^2}\cos(\pi y)
+\\[6pt]
+2\pi(x-1)e^{-(x-1)^2}\cos(\pi y)
+&amp;
+\pi^2e^{-(x-1)^2}\sin(\pi y)
+\end{pmatrix}.
+}</annotation></semantics></math></span>
+
+<h3>2.5.4 Hessian at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.1,0)</annotation></semantics></math></h3>
+<div class="math-result">
+At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x,y)=(0.1,0)</annotation></semantics></math>,
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.000000</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2.515613</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2.515613</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.000000</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">H_f(0.1,0)
+\approx
+\begin{pmatrix}
+0.000000 &amp; -2.515613\\
+-2.515613 &amp; 0.000000
+\end{pmatrix}.</annotation></semantics></math></span>
+
+Its eigenvalues are approximately
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>≈</mo><mn>2.515613</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mn>2</mn></msub><mo>≈</mo><mi>−</mi><mn>2.515613</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\lambda_1\approx 2.515613,
+\qquad
+\lambda_2\approx -2.515613.}</annotation></semantics></math></span>
+
+Because one eigenvalue is positive and the other is negative, the Hessian is
+<strong>indefinite</strong> at this point.
+</div>
+<p>The gradient at the same point is</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.000000</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.397563</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(0.1,0)
+\approx
+\begin{pmatrix}
+0.000000\\
+-1.397563
+\end{pmatrix}.</annotation></semantics></math></span>
+
+<div class="lecture-note caution">
+<strong>Important distinction.</strong>
+For the function considered on the whole plane, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f(0.1,0)\neq0</annotation></semantics></math>. The indefinite Hessian indicates opposite curvatures in different directions. The stationary-point test does not apply here.
+<p><strong>On the stated rectangle, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.1,0)</annotation></semantics></math> is a global maximizer.</strong> We have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msup><mi>e</mi><mrow><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le e^{-(x-1)^2}\sin(\pi y)\le1</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le f(x,y)\le1</annotation></semantics></math>. Every point on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y=1</annotation></semantics></math> attains the maximum value 1. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.1,0)</annotation></semantics></math> the gradient points out of the feasible rectangle. The unique minimum value 0 occurs at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,\tfrac12)</annotation></semantics></math>, where both factors in the product equal 1.</p>
+</div>
+<h3 id="lecture-02-python">2.5.5 Python Code</h3>
+<p>
+The following Python code reproduces the 3D function plot, contour/gradient plot,
+symbolic gradient, Hessian, and Hessian eigenvalues.
+</p>
+<details class="reveal code-fold"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre><code>import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+x, y = sp.symbols("x y", real=True)
+f = 1 - sp.exp(-(x - 1)**2) * sp.sin(sp.pi * y)
+f_num = sp.lambdify((x, y), f, "numpy")
+x_grid = np.linspace(0, 2, 121)
+y_grid = np.linspace(0, 1, 81)
+X, Y = np.meshgrid(x_grid, y_grid)
+Z = f_num(X, Y)
+
+fig = plt.figure(figsize=(8, 6))
+ax = fig.add_subplot(111, projection="3d")
+ax.plot_surface(X, Y, Z, linewidth=0.25, antialiased=True)
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_zlabel("f(x,y)", labelpad=4)
+ax.set_title(r"$f(x,y)=1-e^{-(x-1)^2}\sin(\pi y)$")
+fig.subplots_adjust(left=0.02, right=0.90, bottom=0.06, top=0.92)
+plt.show()
+
+grad_f = sp.Matrix([
+    sp.diff(f, x),
+    sp.diff(f, y)
+])
+
+print("Gradient:")
+sp.pprint(grad_f)
+
+fx = sp.diff(f, x)
+fy = sp.diff(f, y)
+
+fx_num = sp.lambdify((x, y), fx, "numpy")
+fy_num = sp.lambdify((x, y), fy, "numpy")
+
+# ------------------------------------------------------------
+# Cartesian grid and contour + gradient vectors
+# ------------------------------------------------------------
+xq = np.arange(0, 2.0001, 0.1)
+yq = np.arange(0, 1.0001, 0.1)
+Xq, Yq = np.meshgrid(xq, yq)
+
+Gx = fx_num(Xq, Yq)
+Gy = fy_num(Xq, Yq)
+
+fig, ax = plt.subplots(figsize=(8, 6))
+ax.contour(X, Y, Z, levels=12)
+# Equal data units keep the normals perpendicular to the contours on screen.
+ax.set_aspect("equal", adjustable="box")
+ax.quiver(Xq, Yq, Gx, Gy, angles="xy", scale_units="xy", scale=36, minlength=0)
+ax.scatter(1, 0.5, marker="o", s=42, color="#a54026", edgecolor="white", zorder=4)
+ax.scatter(0.1, 0, marker="s", s=42, facecolor="white", edgecolor="#a54026",
+           linewidth=1.5, zorder=4, clip_on=False)
+ax.set_xlim(0, 2)
+ax.set_ylim(0, 1)
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_title("Contours with gradient vectors")
+plt.tight_layout()
+plt.show()
+
+# ------------------------------------------------------------
+# Hessian and eigenvalues at (0.1, 0)
+# ------------------------------------------------------------
+H = sp.hessian(f, (x, y))
+
+print("\nHessian:")
+sp.pprint(H)
+
+H_at_point = H.subs({x: 0.1, y: 0})
+print("\nHessian at (0.1, 0):")
+sp.pprint(sp.N(H_at_point))
+
+H_np = np.array(H_at_point.evalf(), dtype=float)
+eigenvalues = np.linalg.eigvals(H_np)
+
+print("\nEigenvalues at (0.1, 0):")
+print(eigenvalues)
+
+# Optional: gradient at the same point
+grad_at_point = grad_f.subs({x: 0.1, y: 0})
+print("\nGradient at (0.1, 0):")
+sp.pprint(sp.N(grad_at_point))
+
+# Note:
+# An indefinite Hessian at a point where grad f != 0 does NOT mean that
+# the point is a saddle point. Here it is a global maximizer on the rectangle.
+</code></pre>
+</details><p class="small">
+The Python version uses <strong>SymPy</strong> for symbolic differentiation,
+<strong>NumPy</strong> for numerical arrays/eigenvalues, and
+<strong>Matplotlib</strong> for plotting.
+</p>
+<h2 id="nvar"><span class="sec-no">2.6</span> Extension to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> Variables</h2>
+<p>Suppose</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mo>→</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">f:\mathbb R^n\to\mathbb R</annotation></semantics></math></span>
+
+<p>is twice continuously differentiable and</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x_0)=0.</annotation></semantics></math></span>
+
+<p>The Hessian is</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mi>i</mi></msub><mi>∂</mi><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">H_f(\mathbf x_0)
+=
+\left[
+\frac{\partial^2 f}{\partial x_i\partial x_j}
+\right]_{i,j=1}^n.</annotation></semantics></math></span>
+
+<p>Then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≻</mo><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is a strict local minimum</mtext></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≺</mo><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is a strict local maximum</mtext></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> indefinite</mtext></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is a saddle point</mtext></mrow><mi>.</mi></mtd></mtr></mtable></menclose><annotation encoding="application/x-tex">\boxed{
+\begin{aligned}
+H_f(\mathbf x_0)\succ0
+&amp;\Rightarrow \mathbf x_0\text{ is a strict local minimum},\\
+H_f(\mathbf x_0)\prec0
+&amp;\Rightarrow \mathbf x_0\text{ is a strict local maximum},\\
+H_f(\mathbf x_0)\text{ indefinite}
+&amp;\Rightarrow \mathbf x_0\text{ is a saddle point}.
+\end{aligned}}</annotation></semantics></math></span>
+
+<p>If the Hessian is only positive semidefinite or negative semidefinite, the test may be inconclusive.</p>
+<h3>Eigenvalue interpretation</h3>
+<p>Because a Hessian of a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mn>2</mn></msup><annotation encoding="application/x-tex">C^2</annotation></semantics></math> function is symmetric,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mo>=</mo><mi>Q</mi><mi>Λ</mi><msup><mi>Q</mi><mi>⊤</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">H_f=Q\Lambda Q^\top,</annotation></semantics></math></span>
+
+<p>where</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Λ</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>λ</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).</annotation></semantics></math></span>
+
+<p>Then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐳</mi><mi>⊤</mi></msup><msub><mi>H</mi><mi>f</mi></msub><mi>𝐳</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><msubsup><mi>u</mi><mi>i</mi><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐮</mi><mo>=</mo><msup><mi>Q</mi><mi>⊤</mi></msup><mi>𝐳</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf z^\top H_f\mathbf z
+=
+\sum_{i=1}^n \lambda_i u_i^2,
+\qquad
+\mathbf u=Q^\top\mathbf z.</annotation></semantics></math></span>
+
+<table>
+<thead>
+<tr>
+<th>Eigenvalues of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>f</mi></msub><annotation encoding="application/x-tex">H_f</annotation></semantics></math></th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i&gt;0</annotation></semantics></math> for all <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></td>
+<td>Positive definite</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i&lt;0</annotation></semantics></math> for all <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></td>
+<td>Negative definite</td>
+</tr>
+<tr>
+<td>Both positive and negative eigenvalues</td>
+<td>Indefinite</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lagrange"><span class="sec-no">2.7</span> Constrained Optimization and Lagrange Multipliers</h2>
+<p>Suppose we want to optimize</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x,y)</annotation></semantics></math></span>
+
+<p>subject to</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g(x,y)=0.</annotation></semantics></math></span>
+
+<p>Under a constraint, the optimum can occur at a point where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f\neq0</annotation></semantics></math>. We therefore use the geometry of the feasible set.</p>
+<h3>Geometric idea</h3>
+<p>Where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla g\neq0</annotation></semantics></math>, the equation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g(x,y)=0</annotation></semantics></math> locally defines a smooth feasible curve. The equation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">f(x,y)=c</annotation></semantics></math> describes an objective level set.</p>
+<p>At a constrained optimum, the derivative of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> along the feasible curve vanishes. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f\neq0</annotation></semantics></math> too, the two level curves are tangent. In general there is a scalar <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> such that</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>μ</mi><mi>∇</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(x^\star,y^\star)
+=
+\mu\nabla g(x^\star,y^\star).</annotation></semantics></math></span>
+
+<p>Equivalently, with a different sign convention,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mi>∇</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla f(x^\star,y^\star)
++
+\lambda\nabla g(x^\star,y^\star)
+=0.
+}</annotation></semantics></math></span>
+
+<h3>Lagrange Multiplier Theorem</h3>
+<p>Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> are continuously differentiable, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x^\star,y^\star)</annotation></semantics></math> is a local constrained optimum, and</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g(x^\star,y^\star)=0.</annotation></semantics></math></span>
+
+<p>Assume also the regularity condition</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla g(x^\star,y^\star)\neq0.}</annotation></semantics></math></span>
+
+<p>Then there exists a scalar <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> such that</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mi>∇</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo>,</mo><msup><mi>y</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla f(x^\star,y^\star)
++
+\lambda\nabla g(x^\star,y^\star)
+=0.
+}</annotation></semantics></math></span>
+
+<p>Together with the constraint, this yields</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>f</mi><mi>x</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>g</mi><mi>x</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>f</mi><mi>y</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>g</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable></mrow><annotation encoding="application/x-tex">\begin{cases}
+f_x+\lambda g_x=0,\\
+f_y+\lambda g_y=0,\\
+g(x,y)=0.
+\end{cases}</annotation></semantics></math></span>
+
+<h3>The Lagrangian</h3>
+<p>Define</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\mathcal L(x,y,\lambda)
+=
+f(x,y)+\lambda g(x,y).
+}</annotation></semantics></math></span>
+
+<p>The first-order conditions are</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>ℒ</mi></mrow><mrow><mi>∂</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>ℒ</mi></mrow><mrow><mi>∂</mi><mi>y</mi></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>ℒ</mi></mrow><mrow><mi>∂</mi><mi>λ</mi></mrow></mfrac><mo>=</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial\mathcal L}{\partial x}=0,
+\qquad
+\frac{\partial\mathcal L}{\partial y}=0,
+\qquad
+\frac{\partial\mathcal L}{\partial\lambda}=g(x,y)=0.</annotation></semantics></math></span>
+
+<h3>Why are the gradients parallel?</h3>
+<p>Take a smooth parametrization <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf x(t)</annotation></semantics></math> of the feasible curve with nonzero tangent at the point of interest. It satisfies</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g(\mathbf x(t))=0.</annotation></semantics></math></span>
+
+<p>Differentiating gives</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐱</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla g(\mathbf x(t))^\top\mathbf x'(t)=0.</annotation></semantics></math></span>
+
+<p>Thus the tangent vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf x'(t)</annotation></semantics></math> is orthogonal to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">\nabla g</annotation></semantics></math>.</p>
+<p>At a constrained optimum,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{d}{dt}f(\mathbf x(t))=0,</annotation></semantics></math></span>
+
+<p>so</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐱</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x(t))^\top\mathbf x'(t)=0.</annotation></semantics></math></span>
+
+<p>Both gradients lie in the one-dimensional space orthogonal to the tangent. Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla g\neq0</annotation></semantics></math>, it spans that space, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi></mrow><annotation encoding="application/x-tex">\nabla f</annotation></semantics></math> is a scalar multiple of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">\nabla g</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f=0</annotation></semantics></math>, the multiplier can be zero.</p>
+<h3>Example</h3>
+<p>Maximize</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">f(x,y)=xy</annotation></semantics></math></span>
+
+<p>subject to</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x^2+y^2=1.</annotation></semantics></math></span>
+
+<p>Write</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g(x,y)=x^2+y^2-1.</annotation></semantics></math></span>
+
+<p>The Lagrangian is</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mo>=</mo><mi>x</mi><mi>y</mi><mo>+</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L
+=
+xy+\lambda(x^2+y^2-1).</annotation></semantics></math></span>
+
+<p>The first-order conditions are</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>+</mo><mn>2</mn><mi>λ</mi><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">y+2\lambda x=0,</annotation></semantics></math></span>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>λ</mi><mi>y</mi><mo>=</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">x+2\lambda y=0,</annotation></semantics></math></span>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x^2+y^2=1.</annotation></semantics></math></span>
+
+<p>Solving gives candidate points with</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>±</mi><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mi>±</mi><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">x=\pm\frac1{\sqrt2},
+\qquad
+y=\pm\frac1{\sqrt2},</annotation></semantics></math></span>
+
+<p>with the signs either equal or opposite. Evaluating <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mo>max</mo></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>f</mi><mo>min</mo></msub><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f_{\max}=\frac12,
+\qquad
+f_{\min}=-\frac12.</annotation></semantics></math></span>
+
+<h3>Several equality constraints</h3>
+<p>Suppose</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mi>𝐱</mi></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min_{\mathbf x} f(\mathbf x)</annotation></semantics></math></span>
+
+<p>subject to</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>m</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">g_i(\mathbf x)=0,
+\qquad i=1,\ldots,m.</annotation></semantics></math></span>
+
+<p>Define</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>𝛌</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\mathcal L(\mathbf x,\boldsymbol\lambda)
+=
+f(\mathbf x)
++
+\sum_{i=1}^m
+\lambda_i g_i(\mathbf x).
+}</annotation></semantics></math></span>
+
+<p>The first-order conditions are</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mi>∇</mi><msub><mi>g</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla f(\mathbf x)
++
+\sum_{i=1}^m
+\lambda_i\nabla g_i(\mathbf x)
+=0
+}</annotation></semantics></math></span>
+
+<p>together with</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>g</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>m</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+g_i(\mathbf x)=0,
+\qquad i=1,\ldots,m.
+}</annotation></semantics></math></span>
+
+<p>Geometrically,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>∈</mo><mo>span</mo><mo stretchy="false" form="prefix">{</mo><mi>∇</mi><msub><mi>g</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><mi>∇</mi><msub><mi>g</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f
+\in
+\operatorname{span}
+\{
+\nabla g_1,\ldots,\nabla g_m
+\}.</annotation></semantics></math></span>
+
+<p>For continuously differentiable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>,</mo><msub><mi>g</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>g</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">f,g_1,\ldots,g_m</annotation></semantics></math>, the standard theorem assumes that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><msub><mi>g</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>…</mi><mo>,</mo><mi>∇</mi><msub><mi>g</mi><mi>m</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\nabla g_1(\mathbf x^\star),\ldots,\nabla g_m(\mathbf x^\star)</annotation></semantics></math> are linearly independent. Under this condition every local constrained extremum satisfies the equations above. Their solutions still need to be classified.</p>
+<h3>Existence of global extrema</h3>
+<p>By the Weierstrass theorem, if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is continuous and the feasible set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> is nonempty and compact, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> attains both a global minimum and a global maximum on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.</p>
+<p>In <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mi>n</mi></msup><annotation encoding="application/x-tex">\mathbb R^n</annotation></semantics></math>, compactness is equivalent to being closed and bounded.</p>
+<div class="lecture-note">
+  If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> is nonempty, closed, and bounded, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is continuous, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> attains an absolute minimum and maximum on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+</div>
+<h2 id="matrix"><span class="sec-no">2.8</span> Matrix Calculus for Optimization</h2>
+<p>Let</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>n</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf x=
+\begin{pmatrix}
+x_1\\
+\vdots\\
+x_n
+\end{pmatrix}.</annotation></semantics></math></span>
+
+<p>For a scalar-valued function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>𝐱</mi></msub><mi>f</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mn>1</mn></msub></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mi>n</mi></msub></mrow></mfrac></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla_{\mathbf x}f
+=
+\begin{pmatrix}
+\frac{\partial f}{\partial x_1}\\
+\vdots\\
+\frac{\partial f}{\partial x_n}
+\end{pmatrix}.
+}</annotation></semantics></math></span>
+
+<h3>Linear function</h3>
+<p>Let</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf x)=\mathbf a^\top\mathbf x.</annotation></semantics></math></span>
+
+<p>Then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>𝐱</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>𝐚</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla_{\mathbf x}(\mathbf a^\top\mathbf x)=\mathbf a.
+}</annotation></semantics></math></span>
+
+<p>Likewise,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>𝐱</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>𝐚</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>𝐚</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla_{\mathbf x}(\mathbf x^\top\mathbf a)=\mathbf a.
+}</annotation></semantics></math></span>
+
+<h3>Linear vector map</h3>
+<p>Let</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf y=A\mathbf x,
+\qquad
+A\in\mathbb R^{m\times n}.</annotation></semantics></math></span>
+
+<p>With the standard Jacobian convention,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>∂</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>∂</mi><msup><mi>𝐱</mi><mi>⊤</mi></msup></mrow></mfrac><mo>=</mo><mi>A</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\frac{\partial(A\mathbf x)}
+{\partial\mathbf x^\top}
+=A.
+}</annotation></semantics></math></span>
+
+<div class="lecture-note caution">
+  Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>∂</mi><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><mi>∂</mi><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">J_{ij}=\partial y_i/\partial x_j</annotation></semantics></math>. Row <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> corresponds to output <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>, column <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> to input <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m\times n</annotation></semantics></math>.
+</div>
+<h3>Quadratic form</h3>
+<p>Consider</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf x)=\mathbf x^\top A\mathbf x.</annotation></semantics></math></span>
+
+<p>The general identity is</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>𝐱</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐱</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla_{\mathbf x}
+(\mathbf x^\top A\mathbf x)
+=
+(A+A^\top)\mathbf x.
+}</annotation></semantics></math></span>
+
+<h3>Derivation</h3>
+<p>Write</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>i</mi></msub><msub><mi>x</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf x)
+=
+\sum_{i=1}^n
+\sum_{j=1}^n
+a_{ij}x_i x_j.</annotation></semantics></math></span>
+
+<p>Differentiating with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math>,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mi>k</mi></msub></mrow></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>a</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>a</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>x</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial f}{\partial x_k}
+=
+\sum_{j=1}^n a_{kj}x_j
++
+\sum_{i=1}^n a_{ik}x_i.</annotation></semantics></math></span>
+
+<p>The first term is the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-th component of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">A\mathbf x</annotation></semantics></math>, and the second is the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-th component of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">A^\top\mathbf x</annotation></semantics></math>. Hence</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐱</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla f
+=
+A\mathbf x+A^\top\mathbf x
+=
+(A+A^\top)\mathbf x.
+}</annotation></semantics></math></span>
+
+<h3>Symmetric case</h3>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mi>A</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">A=A^\top</annotation></semantics></math>, then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>∇</mi><mi>𝐱</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>A</mi><mi>𝐱</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla_{\mathbf x}
+(\mathbf x^\top A\mathbf x)
+=
+2A\mathbf x.
+}</annotation></semantics></math></span>
+
+<div class="lecture-note caution">
+<div class="note-title">Common mistake</div>
+  The formula
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>A</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\nabla(\mathbf x^\top A\mathbf x)=2A\mathbf x</annotation></semantics></math></span>
+  is valid only when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is symmetric. In general,
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐱</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla(\mathbf x^\top A\mathbf x)=(A+A^\top)\mathbf x.</annotation></semantics></math></span>
+</div>
+<h3>Hessian of a quadratic form</h3>
+<p>Since</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐱</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\nabla(\mathbf x^\top A\mathbf x)
+=
+(A+A^\top)\mathbf x,</annotation></semantics></math></span>
+
+<p>we obtain</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>∇</mi><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla^2(\mathbf x^\top A\mathbf x)
+=
+A+A^\top.
+}</annotation></semantics></math></span>
+
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is symmetric,</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>∇</mi><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>A</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\nabla^2(\mathbf x^\top A\mathbf x)
+=
+2A.
+}</annotation></semantics></math></span>
+
+<h3>Important optimization example</h3>
+<p>Consider</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo>−</mo><msup><mi>𝐛</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\mathbf x)
+=
+\frac12\mathbf x^\top A\mathbf x
+-
+\mathbf b^\top\mathbf x,
+\qquad A=A^\top.</annotation></semantics></math></span>
+
+<p>Then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>−</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x)
+=
+A\mathbf x-\mathbf b.</annotation></semantics></math></span>
+
+<p>A stationary point satisfies</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>𝐱</mi><mo>⋆</mo></msup><mo>=</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A\mathbf x^\star=\mathbf b.</annotation></semantics></math></span>
+
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math>, then</p>
+
+<span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mo>=</mo><mi>A</mi><mo>≻</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\nabla^2f=A\succ0,</annotation></semantics></math></span>
+
+<p>so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\mathbf x^\star</annotation></semantics></math> is the unique global minimizer.</p>
+<div class="lecture-note">
+  This example connects
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">calculus</mtext><mo>→</mo><mtext mathvariant="normal">linear algebra</mtext><mo>→</mo><mtext mathvariant="normal">optimization</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{calculus}
+  \longrightarrow
+  \text{linear algebra}
+  \longrightarrow
+  \text{optimization}.</annotation></semantics></math></span>
+</div>
+<h2 id="summary"><span class="sec-no">2.9</span> Compact Summary</h2>
+<div class="chapter-summary">
+<h3>Unconstrained optimization</h3>
+<p><strong>Step 1:</strong> Find stationary points:</p>
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x)=0.</annotation></semantics></math></span>
+
+  <p><strong>Step 2:</strong> Compute the Hessian:</p>
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>f</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">H_f(\mathbf x).</annotation></semantics></math></span>
+
+  <p><strong>Step 3:</strong> Classify:</p>
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>H</mi><mi>f</mi></msub><mo>≻</mo><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><mtext mathvariant="normal">local minimum</mtext><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>H</mi><mi>f</mi></msub><mo>≺</mo><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><mtext mathvariant="normal">local maximum</mtext><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>H</mi><mi>f</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> indefinite</mtext></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>⇒</mo><mtext mathvariant="normal">saddle point</mtext><mi>.</mi></mtd></mtr></mtable></mrow><annotation encoding="application/x-tex">\begin{cases}
+  H_f\succ0 &amp;\Rightarrow \text{local minimum},\\
+  H_f\prec0 &amp;\Rightarrow \text{local maximum},\\
+  H_f\text{ indefinite} &amp;\Rightarrow \text{saddle point}.
+  \end{cases}</annotation></semantics></math></span>
+
+  <h3>For two variables</h3>
+
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><msub><mi>f</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo>−</mo><msubsup><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta=f_{xx}f_{yy}-f_{xy}^2.</annotation></semantics></math></span>
+
+  <table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&gt;0,\ f_{xx}&gt;0</annotation></semantics></math></td><td>Local minimum</td></tr>
+<tr><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>f</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&gt;0,\ f_{xx}&lt;0</annotation></semantics></math></td><td>Local maximum</td></tr>
+<tr><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta&lt;0</annotation></semantics></math></td><td>Saddle point</td></tr>
+<tr><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta=0</annotation></semantics></math></td><td>Inconclusive</td></tr>
+</tbody>
+</table>
+<h3>Constrained optimization</h3>
+
+  <span class="math-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>λ</mi><mi>i</mi></msub><mi>∇</mi><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>g</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \nabla f+
+  \sum_{i=1}^m\lambda_i\nabla g_i=0,
+  \qquad
+  g_i(\mathbf x)=0.
+  }</annotation></semantics></math></span>
+</div>
+
+
+</article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-1.html#problem-2" class="">Tutorial 1, problem 2 · Extrema in several variables</a><a href="../tutorials/tutorial-1.html#problem-3" class="">Tutorial 1, problem 3 · Lagrange multipliers</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-01.html" class="page-turn previous"><small>← Previous</small><strong>Introduction to optimization</strong></a><a href="lecture-03.html" class="page-turn next"><small>Next →</small><strong>Mathematical programming</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#extrema">Local and Global Extrema</a></li><li><a href="#firstorder">First-Order Necessary Condition</a></li><li><a href="#twovar">Functions of Two Variables</a></li><li><a href="#proof">Why Does the Hessian Determine the Local Shape?</a></li><li><a href="#worked-example">Worked Example: Visualizing a Function, Its Gradient, and Its Hessian</a></li><li><a href="#nvar">Extension to n Variables</a></li><li><a href="#lagrange">Constrained Optimization and Lagrange Multipliers</a></li><li><a href="#matrix">Matrix Calculus for Optimization</a></li><li><a href="#summary">Compact Summary</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

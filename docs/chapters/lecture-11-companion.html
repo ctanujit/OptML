@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Compare fixed steps, exact line search, and Newton steps on a quadratic.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Quadratic Optimization · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <link rel="stylesheet" href="../assets/late/labs.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 11 companion</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 11 companion <span>· Advanced methods and synthesis</span></p>
+          <h1>Quadratic Optimization</h1>
+          <p class="lead">Solve a positive-definite linear system by minimizing a quadratic. Compare fixed steps, exact line search, and Newton updates, then apply all three to fitting a line.</p>
+          <div class="resource-links"><a href="lecture-11.html" class="">Return to Lecture 11 →</a></div>
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#question">From a Linear System to an Optimization Problem</a></li><li><a href="#derivatives">Matrix Derivatives and Convexity</a></li><li><a href="#fixed">Fixed-Step Gradient Descent</a></li><li><a href="#line-search">Steepest Descent with the Optimal Step Size</a></li><li><a href="#orthogonality">Why Are Consecutive Gradients Orthogonal?</a></li><li><a href="#newton">Newton&#x27;s Method in Matrix Form</a></li><li><a href="#matrix-lab">Interactive Experiment A — Three Algorithms, One Quadratic</a></li><li><a href="#geometry">Understanding Geometry: Round versus Elongated Contours</a></li><li><a href="#regression">Application — Fitting a Straight Line by Optimization</a></li><li><a href="#regression-demo">Interactive Experiment B — Least-Squares Line Fitting</a></li><li><a href="#python">Python Practical — Implement All Three Methods</a></li><li><a href="#summary">Summary and Looking Ahead</a></li></ol></details>
+        <article class="late-chapter reading chapter-prose"><div class="callout key"><div class="label">Why this lecture now?</div>
+Lectures 5–8 connected likelihood, regression, gradient descent, and Newton–Raphson. Here we <strong>hold the objective function fixed</strong> and compare the algorithms carefully. A quadratic function is ideal because we know its exact optimum, its Hessian is constant, and the effect of a step size can be seen explicitly.
+</div>
+<h2 id="question">1. From a Linear System to an Optimization Problem</h2>
+<p>Suppose we wish to solve the linear equations</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>𝐱</mi><mo>=</mo><mi>𝐛</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>𝐱</mi><mo>,</mo><mi>𝐛</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">A\mathbf x=\mathbf b,
+\qquad A\in\mathbb R^{n\times n},\quad
+\mathbf x,\mathbf b\in\mathbb R^n.</annotation></semantics></math></span>
+<p>If <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is symmetric and positive definite</strong>, the linear system is equivalent to the unconstrained minimization problem</p>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><munder><mo>min</mo><mrow><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>n</mi></msup></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo>−</mo><msup><mi>𝐛</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>+</mo><mi>c</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>≻</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\min_{\mathbf x\in\mathbb R^n}
+f(\mathbf x)=\frac12\mathbf x^\top A\mathbf x-\mathbf b^\top\mathbf x+c,\qquad A\succ0.}</annotation></semantics></math></span></div>
+<p>Here the decision variable is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math>. The matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>, the vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐛</mi><annotation encoding="application/x-tex">\mathbf b</annotation></semantics></math>, and the constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> are known. The constant does not change the minimizing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math>.</p>
+<div class="callout note"><div class="label">Connection to Lecture 3 and Lecture 8</div>
+A quadratic objective already appeared in your quadratic-programming lecture, and a squared-error objective appeared in linear and ridge regression. This lecture shows why solving these problems and solving certain linear systems are closely related.
+</div>
+<div class="example"><div class="label">A two-dimensional running example</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐛</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>0</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix},\qquad
+\mathbf b=\begin{pmatrix}1\\2\end{pmatrix},\qquad
+\mathbf x_0=\begin{pmatrix}0\\0\end{pmatrix}.</annotation></semantics></math></span>
+The system is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4x_1+x_2=1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x_1+3x_2=2</annotation></semantics></math>. All three methods will start from the same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf x_0</annotation></semantics></math>, allowing a fair comparison of the iteration paths.
+</div>
+
+<h2 id="derivatives">2. Matrix Derivatives and Convexity</h2>
+<h3>2.1 A short matrix-calculus recap</h3>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> be symmetric. The derivative identities are</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>𝐱</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>A</mi><mi>𝐱</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐛</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla(\mathbf x^\top\mathbf x)=2\mathbf x,\qquad
+\nabla(\mathbf x^\top A\mathbf x)=2A\mathbf x,\qquad
+\nabla(\mathbf b^\top\mathbf x)=\mathbf b.</annotation></semantics></math></span>
+<p>Why is the middle formula true? Write</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>i</mi></msub><msub><mi>x</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf x^\top A\mathbf x=\sum_{i=1}^n\sum_{j=1}^n A_{ij}x_i x_j.</annotation></semantics></math></span>
+<p>For the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>-th coordinate, the product rule gives</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>∂</mi><mrow><mi>∂</mi><msub><mi>x</mi><mi>h</mi></msub></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>A</mi><mrow><mi>h</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>A</mi><mrow><mi>i</mi><mi>h</mi></mrow></msub><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>h</mi></msub><mo>+</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>h</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial}{\partial x_h}(\mathbf x^\top A\mathbf x)
+=\sum_j A_{hj}x_j+\sum_i A_{ih}x_i
+=(A\mathbf x)_h+(A^\top\mathbf x)_h.</annotation></semantics></math></span>
+<p>Thus, in general, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\nabla(\mathbf x^\top A\mathbf x)=(A+A^\top)\mathbf x</annotation></semantics></math>; for symmetric <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> this becomes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>A</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">2A\mathbf x</annotation></semantics></math>.</p>
+<h3>2.2 Gradient and Hessian of our objective</h3>
+<div class="proposition"><div class="label">The two derivatives we will use in every algorithm</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>−</mo><mi>𝐛</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla f(\mathbf x)=A\mathbf x-\mathbf b,\qquad
+\nabla^2f(\mathbf x)=A.}</annotation></semantics></math></span>
+The Hessian is <strong>constant</strong>, which makes quadratic optimization special.
+</div>
+<p>Setting the gradient equal to zero gives the normal/linear equation</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>𝐱</mi><mo>*</mo></msup><mo>=</mo><mi>𝐛</mi><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><menclose notation="box"><mrow><msup><mi>𝐱</mi><mo>*</mo></msup><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐛</mi><mi>.</mi></mrow></menclose></mrow><annotation encoding="application/x-tex">A\mathbf x^*=\mathbf b
+\quad\Longrightarrow\quad
+\boxed{\mathbf x^*=A^{-1}\mathbf b.}</annotation></semantics></math></span>
+<p>The formula expresses the analytical answer, but in Python we solve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>𝐱</mi><mo>*</mo></msup><mo>=</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">A\mathbf x^*=\mathbf b</annotation></semantics></math> directly rather than explicitly computing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math>.</p>
+<div class="callout good"><div class="label">Why is this the unique <em>global</em> minimum?</div>
+Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math>, the Hessian is positive definite. Therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is strongly convex, and its stationary point is its unique global minimizer. This is an application of Lecture 4.
+</div>
+<h3>2.3 Verify the exact solution of the running example</h3>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>A</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\det A=11</annotation></semantics></math>, so</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐱</mi><mo>*</mo></msup><mo>=</mo><mfrac><mn>1</mn><mn>11</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>11</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn><mi>/</mi><mn>11</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.0909</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.6364</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf x^*=\frac1{11}
+\begin{pmatrix}3&amp;-1\\-1&amp;4\end{pmatrix}
+\begin{pmatrix}1\\2\end{pmatrix}
+=\boxed{\begin{pmatrix}1/11\\7/11\end{pmatrix}}
+\approx\begin{pmatrix}0.0909\\0.6364\end{pmatrix}.</annotation></semantics></math></span>
+<p>We will use this exact solution to measure how far each numerical iteration is from the answer.</p>
+
+<h2 id="fixed">3. Fixed-Step Gradient Descent</h2>
+<p>From Lecture 7, the gradient descent update is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf x_{k+1}=\mathbf x_k-\alpha\nabla f(\mathbf x_k)</annotation></semantics></math>. For the quadratic objective, define</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mi>k</mi></msub><mo>=</mo><mi>A</mi><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>𝐛</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf g_k=A\mathbf x_k-\mathbf b.</annotation></semantics></math></span>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>+</mo><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐛</mi><mo>−</mo><mi>A</mi><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\mathbf x_{k+1}=\mathbf x_k-\alpha\mathbf g_k
+=\mathbf x_k+\alpha(\mathbf b-A\mathbf x_k),\qquad\alpha&gt;0.}</annotation></semantics></math></span></div>
+<p>The vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mi>k</mi></msub><mo>=</mo><mi>𝐛</mi><mo>−</mo><mi>A</mi><msub><mi>𝐱</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf r_k=\mathbf b-A\mathbf x_k</annotation></semantics></math> is the <strong>linear-system residual</strong>. Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>𝐠</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf r_k=-\mathbf g_k</annotation></semantics></math>, so gradient descent moves in the residual direction.</p>
+<h3>3.1 Calculate the first three iterations by hand</h3>
+<p>Take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>4</mn></mfrac></mrow><annotation encoding="application/x-tex">\alpha=\tfrac14</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf x_0=(0,0)^\top</annotation></semantics></math>:</p>
+<div class="step"><strong>First iteration.</strong>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mn>0</mn></msub><mo>=</mo><mi>A</mi><msub><mi>𝐱</mi><mn>0</mn></msub><mo>−</mo><mi>𝐛</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>1</mn></msub><mo>=</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mi>𝐠</mi><mn>0</mn></msub><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf g_0=A\mathbf x_0-\mathbf b=\begin{pmatrix}-1\\-2\end{pmatrix},\qquad
+\mathbf x_1=\mathbf x_0-\frac14\mathbf g_0
+=\boxed{\begin{pmatrix}1/4\\1/2\end{pmatrix}}.</annotation></semantics></math></span></div>
+<div class="step"><strong>Second iteration.</strong>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>2</mn></msub><mo>=</mo><msub><mi>𝐱</mi><mn>1</mn></msub><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mi>𝐠</mi><mn>1</mn></msub><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>8</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>9</mn><mi>/</mi><mn>16</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf g_1=\begin{pmatrix}1/2\\-1/4\end{pmatrix},\qquad
+\mathbf x_2=\mathbf x_1-\frac14\mathbf g_1
+=\boxed{\begin{pmatrix}1/8\\9/16\end{pmatrix}}.</annotation></semantics></math></span></div>
+<div class="step"><strong>Third iteration.</strong>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mn>2</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>16</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn><mi>/</mi><mn>16</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>3</mn></msub><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn><mi>/</mi><mn>64</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>39</mn><mi>/</mi><mn>64</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf g_2=\begin{pmatrix}1/16\\-3/16\end{pmatrix},\qquad
+\mathbf x_3=\boxed{\begin{pmatrix}7/64\\39/64\end{pmatrix}}.</annotation></semantics></math></span></div>
+<p>These iterates approach <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>11</mn><mo>,</mo><mn>7</mn><mi>/</mi><mn>11</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><annotation encoding="application/x-tex">(1/11,7/11)^\top</annotation></semantics></math>, but the step size determines the speed and stability.</p>
+<h3>3.2 How small does the step size need to be?</h3>
+<p>Subtract the exact optimizer from the update. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>𝐱</mi><mo>*</mo></msup><mo>=</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">A\mathbf x^*=\mathbf b</annotation></semantics></math>,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msup><mi>𝐱</mi><mo>*</mo></msup></mrow><mo accent="true">⏟</mo></munder><msub><mi>𝐞</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></munder><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>α</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><msup><mi>𝐱</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><msub><mi>𝐞</mi><mi>k</mi></msub></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">\underbrace{\mathbf x_{k+1}-\mathbf x^*}_{\mathbf e_{k+1}}
+=(I-\alpha A)\underbrace{(\mathbf x_k-\mathbf x^*)}_{\mathbf e_k}.</annotation></semantics></math></span>
+<p>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is positive definite, a sufficient-and-necessary condition for convergence from <em>every</em> starting point is</p>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mfrac><mn>2</mn><mrow><msub><mi>λ</mi><mo>max</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{0\lt\alpha\lt\frac{2}{\lambda_{\max}(A)}.}</annotation></semantics></math></span></div>
+<p>For our matrix, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mo>max</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>7</mn><mo>+</mo><msqrt><mn>5</mn></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>≈</mo><mn>4.618</mn></mrow><annotation encoding="application/x-tex">\lambda_{\max}(A)=(7+\sqrt5)/2\approx4.618</annotation></semantics></math>, so we need <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>0.4331</mn></mrow><annotation encoding="application/x-tex">0\lt\alpha\lt0.4331</annotation></semantics></math>. The choice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha=1/4</annotation></semantics></math> is stable. A larger step, such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\alpha=0.5</annotation></semantics></math>, will generally make the iterates diverge.</p>
+<div class="callout warn"><div class="label">An important restriction</div>We are not claiming gradient descent solves <em>every</em> linear system using the update above. This derivation assumes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is <strong>symmetric positive definite</strong>, so it is the Hessian of a strictly convex quadratic objective.</div>
+
+<h2 id="line-search">4. Steepest Descent with the Optimal Step Size</h2>
+<p>In ordinary gradient descent, we choose a fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>. But what if we choose the best step <em>at each iteration</em> along the negative-gradient direction?</p>
+<div class="definition"><div class="label">Exact line search</div>
+For a given <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf x_k</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mi>k</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf g_k\ne0</annotation></semantics></math>, choose
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mo>arg</mo><munder><mo>min</mo><mrow><mi>α</mi><mo>≥</mo><mn>0</mn></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha_k=\arg\min_{\alpha\ge0}
+f(\mathbf x_k-\alpha\mathbf g_k).</annotation></semantics></math></span>
+Here the direction remains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>𝐠</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">-\mathbf g_k</annotation></semantics></math>; only the step length changes. This is gradient descent with <strong>exact line search</strong> along the direction of steepest descent.
+</div>
+<h3>4.1 Derive the formula rather than memorizing it</h3>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\phi_k(\alpha)=f(\mathbf x_k-\alpha\mathbf g_k)</annotation></semantics></math>. Expand the quadratic:</p>
+<div class="math-small"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>ϕ</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mi>𝐛</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>c</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>α</mi><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub><mo>+</mo><mfrac><msup><mi>α</mi><mn>2</mn></msup><mn>2</mn></mfrac><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\phi_k(\alpha)
+&amp;=\frac12(\mathbf x_k-\alpha\mathbf g_k)^\top
+A(\mathbf x_k-\alpha\mathbf g_k)-\mathbf b^\top(\mathbf x_k-\alpha\mathbf g_k)+c\\
+&amp;=f(\mathbf x_k)-\alpha\mathbf g_k^\top\mathbf g_k
++\frac{\alpha^2}{2}\mathbf g_k^\top A\mathbf g_k.
+\end{aligned}</annotation></semantics></math></span></div>
+<p>Differentiate this <strong>one-dimensional</strong> function with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>k</mi></msub><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub><mo>+</mo><mi>α</mi><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi_k'(\alpha)=-\mathbf g_k^\top\mathbf g_k
++\alpha\mathbf g_k^\top A\mathbf g_k.</annotation></semantics></math></span>
+<p>Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mi>k</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf g_k\ne0</annotation></semantics></math>, the second derivative <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>k</mi></msub><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\phi_k''(\alpha)=\mathbf g_k^\top A\mathbf g_k</annotation></semantics></math> is positive. Setting the first derivative to zero therefore produces its unique minimum:</p>
+<div class="proposition"><div class="label">Optimal step size for a positive-definite quadratic</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub></mrow><mrow><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><msub><mi>𝐠</mi><mi>k</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\alpha_k=\frac{\mathbf g_k^\top\mathbf g_k}{\mathbf g_k^\top A\mathbf g_k},\qquad
+\mathbf x_{k+1}=\mathbf x_k-\alpha_k\mathbf g_k.}</annotation></semantics></math></span>
+If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf g_k=0</annotation></semantics></math>, the optimum has already been reached and we stop.
+</div>
+<h3>4.2 First two steps for the running example</h3>
+<p>At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf x_0=(0,0)^\top</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf g_0=(-1,-2)^\top</annotation></semantics></math>. Hence</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>A</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow></mfrac><mo>=</mo><mfrac><mn>5</mn><mn>20</mn></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha_0=\frac{1^2+2^2}{(-1,-2)A(-1,-2)^\top}
+=\frac5{20}=\frac14,
+\qquad \mathbf x_1=\begin{pmatrix}1/4\\1/2\end{pmatrix}.</annotation></semantics></math></span>
+<p>Next <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf g_1=(1/2,-1/4)^\top</annotation></semantics></math>, so</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>5</mn><mi>/</mi><mn>16</mn></mrow><mrow><mn>15</mn><mi>/</mi><mn>16</mn></mrow></mfrac><mo>=</mo><menclose notation="box"><mfrac><mn>1</mn><mn>3</mn></mfrac></menclose><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mn>2</mn></msub><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>12</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn><mi>/</mi><mn>12</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\alpha_1=\frac{5/16}{15/16}=\boxed{\frac13},
+\qquad
+\mathbf x_2=\boxed{\begin{pmatrix}1/12\\7/12\end{pmatrix}}.</annotation></semantics></math></span>
+<p>Unlike fixed-step gradient descent, the optimal step can change from one iteration to the next.</p>
+
+<h2 id="orthogonality">5. Why Are Consecutive Gradients Orthogonal?</h2>
+<p>Exact line search gives a geometric relationship between consecutive gradients. From <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">\mathbf g_{k+1}=A\mathbf x_{k+1}-\mathbf b</annotation></semantics></math>,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐠</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐠</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf g_{k+1}=\mathbf g_k-\alpha_k A\mathbf g_k.</annotation></semantics></math></span>
+<p>Take the inner product with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐠</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf g_k</annotation></semantics></math>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub><mo>−</mo><mfrac><mrow><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub></mrow><mrow><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub></mrow></mfrac><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\mathbf g_k^\top\mathbf g_{k+1}
+&amp;=\mathbf g_k^\top\mathbf g_k-\alpha_k\mathbf g_k^\top A\mathbf g_k\\
+&amp;=\mathbf g_k^\top\mathbf g_k-
+\frac{\mathbf g_k^\top\mathbf g_k}{\mathbf g_k^\top A\mathbf g_k}
+\mathbf g_k^\top A\mathbf g_k=0.
+\end{aligned}</annotation></semantics></math></span>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\mathbf g_k^\top\mathbf g_{k+1}=0.}</annotation></semantics></math></span></div>
+<div class="callout good"><div class="label">Geometric meaning</div>At the new point, the gradient is perpendicular to the previous gradient. In two dimensions, the method may appear to <strong>zig-zag</strong> across elongated elliptical contours. The gradients need not be orthogonal when the step size is fixed instead of chosen by exact line search.</div>
+
+<h2 id="newton">6. Newton's Method in Matrix Form</h2>
+<p>In Lecture 6 we derived the multivariate Newton equation. We use it here on a quadratic where the curvature is particularly simple.</p>
+<h3>6.1 From Taylor expansion to a linear system</h3>
+<p>Near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf x_k</annotation></semantics></math>, approximate the next gradient using a first-order expansion:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>+</mo><mi>𝐝</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐝</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x_k+\mathbf d)
+\approx\nabla f(\mathbf x_k)+\nabla^2f(\mathbf x_k)\mathbf d.</annotation></semantics></math></span>
+<p>To make this approximation zero, solve</p>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>H</mi><mi>k</mi></msub><msub><mi>𝐝</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>+</mo><msub><mi>𝐝</mi><mi>k</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{H_k\mathbf d_k=-\mathbf g_k,
+\qquad \mathbf x_{k+1}=\mathbf x_k+\mathbf d_k.}</annotation></semantics></math></span></div>
+<p>For our quadratic, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>k</mi></msub><mo>=</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">H_k=A</annotation></semantics></math> at every iteration. Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>𝐝</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A\mathbf d_k=-(A\mathbf x_k-\mathbf b)</annotation></semantics></math>.</p>
+<h3>6.2 Why one full Newton step is exact</h3>
+<p>Rearrange the Newton equation:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>A</mi><msub><mi>𝐝</mi><mi>k</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>𝐛</mi><mo>−</mo><mi>A</mi><msub><mi>𝐱</mi><mi>k</mi></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>+</mo><msub><mi>𝐝</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>𝐛</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><menclose notation="box"><mrow><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐛</mi><mo>=</mo><msup><mi>𝐱</mi><mo>*</mo></msup><mi>.</mi></mrow></menclose></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A\mathbf d_k&amp;=\mathbf b-A\mathbf x_k,\\
+A(\mathbf x_k+\mathbf d_k)&amp;=\mathbf b,\\
+\mathbf x_{k+1}&amp;=\boxed{A^{-1}\mathbf b=\mathbf x^*.}
+\end{aligned}</annotation></semantics></math></span>
+<p>This holds for <strong>any starting point</strong>, provided <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math>, the Newton linear system is solved exactly, and we take the <strong>full</strong> step.</p>
+<div class="example"><div class="label">The same numerical example, now with Newton</div>
+From <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf x_0=0</annotation></semantics></math>, solve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>𝐝</mi><mn>0</mn></msub><mo>=</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">A\mathbf d_0=\mathbf b</annotation></semantics></math>. Then
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>1</mn></msub><mo>=</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>+</mo><msub><mi>𝐝</mi><mn>0</mn></msub><mo>=</mo><menclose notation="box"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>11</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn><mi>/</mi><mn>11</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf x_1=\mathbf x_0+\mathbf d_0
+=\boxed{\begin{pmatrix}1/11\\7/11\end{pmatrix}}.</annotation></semantics></math></span>
+This is the exact solution of the linear system.
+</div>
+<div class="callout warn"><div class="label">Do not confuse Newton for roots with Newton for optimization</div>
+For a scalar root equation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h(x)=0</annotation></semantics></math>, Newton uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>h</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x_{k+1}=x_k-h(x_k)/h'(x_k)</annotation></semantics></math>. For optimizing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>, we solve the <em>stationary equation</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f=0</annotation></semantics></math>, hence the Hessian appears. And in Python, use <code>np.linalg.solve(H, -gradient)</code> instead of building an explicit inverse.
+</div>
+
+<h2 id="matrix-lab">7. Interactive Experiment A — Three Algorithms, One Quadratic</h2>
+<p>Use the running 2D matrix example to compare <strong>fixed-step GD</strong>, <strong>exact-line-search GD</strong>, and <strong>Newton</strong>. Change the matrix to see how elongated contours affect the path. The plots show the actual optimizer and objective gap, and the third plot shows the one-dimensional line-search function at the current iterate.</p>
+<div class="interactive" id="quadratic-lab">
+<div class="widget-head"><strong>Quadratic optimizer explorer</strong><span class="mini">A symmetric positive-definite matrix · all computations run in the browser</span></div>
+<div class="controls">
+<label>Matrix and geometry<select id="q-preset"><option value="handout">Running example A = [[4,1],[1,3]]</option><option value="elongated">Elongated A = [[10,9],[9,10]]</option><option value="round">Round A = 3I</option></select></label>
+<label>Algorithm<select id="q-method"><option value="fixed">GD: fixed step</option><option value="exact">GD: exact line search</option><option value="newton">Newton (full step)</option></select></label>
+<label>Fixed step α<input type="number" id="q-alpha" value="0.25" min="0.005" max="1.2" step="0.025"></label>
+<label>Initial x₁<input type="number" id="q-x1" value="0" min="-4" max="4" step="0.25"></label>
+<label>Initial x₂<input type="number" id="q-x2" value="0" min="-4" max="4" step="0.25"></label>
+<button class="ghost" id="q-reset">Reset</button><button id="q-step">One iteration</button><button class="primary" id="q-run">Run 15 iterations</button>
+</div>
+<div class="small" id="q-model">Matrix details loading...</div>
+<div class="metrics"><div><small>Current xₖ</small><b id="q-current">—</b></div><div><small>f(xₖ) − f(x*)</small><b id="q-gap">—</b></div><div><small>||gradient||₂</small><b id="q-grad">—</b></div><div><small>Steps taken</small><b id="q-count">0</b></div></div>
+<div class="plot-grid"><div><canvas id="q-contour" width="720" height="450" aria-label="Elliptical contours of a quadratic with iteration path" role="img"></canvas><div class="caption">Elliptical level curves of the quadratic objective; points and arrows track the iterate. The star is the exact minimizer.</div></div><div><canvas id="q-history" width="720" height="450" aria-label="Objective gap versus iteration" role="img"></canvas><div class="caption">Objective gap relative to the exact optimum. A smaller gap means a better result.</div></div></div>
+<div class="plot-grid below"><div><canvas id="q-slice" width="720" height="390" aria-label="One-dimensional objective along current negative gradient" role="img"></canvas><div class="caption">One-dimensional slice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\phi_k(\alpha)=f(x_k-\alpha g_k)</annotation></semantics></math>. Orange indicates the exact minimizer of the slice.</div></div><div class="callout note inner"><div class="label">Questions to ask during class</div><p>Is the method getting closer to the optimum? Does the objective always decrease? What happens when the fixed step is too large? Why does Newton reach the solution immediately for a quadratic? Try the elongated matrix and look for zig-zagging.</p><p><strong>Reminder:</strong> the exact-line-search option changes the step size at each iteration; the descent direction is still the negative gradient.</p></div></div>
+<p class="status" id="q-status" aria-live="polite">Choose a matrix, method, and step size.</p>
+<div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>x₁</th><th>x₂</th><th>Objective gap</th><th>||gₖ||</th><th>Step αₖ</th></tr></thead><tbody id="q-rows"></tbody></table></div>
+</div>
+
+<h2 id="geometry">8. Understanding Geometry: Round versus Elongated Contours</h2>
+<p>Positive-definite quadratic contours are ellipses centered at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\mathbf x^*</annotation></semantics></math>, since</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐱</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>−</mo><msup><mi>𝐱</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>−</mo><msup><mi>𝐱</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{f(\mathbf x)-f(\mathbf x^*)=
+\frac12(\mathbf x-\mathbf x^*)^\top A(\mathbf x-\mathbf x^*).}</annotation></semantics></math></span>
+<p>The eigenvalues of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> measure how sharply the objective curves along its principal directions. When the eigenvalues are similar, contours look nearly circular. When they differ greatly, the contours become narrow and elongated.</p>
+<div class="figure-card">
+<svg viewbox="0 0 760 250" role="img" aria-label="Round contours versus elongated contours">
+<g transform="translate(170 122)"><circle r="32" fill="none" stroke="#9db9f2" stroke-width="2"></circle><circle r="58" fill="none" stroke="#3b82f6" stroke-width="2"></circle><circle r="84" fill="none" stroke="#1d4ed8" stroke-width="2"></circle><circle r="4" fill="#b91c1c"></circle><text x="-60" y="115" fill="#374151" font-size="19">Similar eigenvalues</text></g>
+<g transform="translate(542 122) rotate(-35)"><ellipse rx="15" ry="36" fill="none" stroke="#9db9f2" stroke-width="2"></ellipse><ellipse rx="30" ry="67" fill="none" stroke="#3b82f6" stroke-width="2"></ellipse><ellipse rx="45" ry="93" fill="none" stroke="#1d4ed8" stroke-width="2"></ellipse><circle r="4" fill="#b91c1c"></circle></g>
+<text x="465" y="237" fill="#374151" font-size="19">Unequal eigenvalues</text>
+</svg>
+<div class="caption">The contours depend on the eigenvalues and eigenvectors of the Hessian <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>. Elongated contours can make steepest descent advance in a zig-zag pattern.</div>
+</div>
+<div class="callout warn"><div class="label">Iteration counts and computational cost</div>
+For a strictly convex quadratic, Newton takes one full step in exact arithmetic. But one Newton iteration solves a linear system, while one gradient step uses a matrix–vector multiplication. In large problems, fewer iterations need <em>not</em> mean less total computation. We compare <strong>cost per iteration</strong> and <strong>number of iterations</strong> separately.
+</div>
+
+<h2 id="regression">9. Application — Fitting a Straight Line by Optimization</h2>
+<p>Consider the following ten observed predictor–response pairs. This connects the previous quadratic formulas directly to the regression models in Lecture 8.</p>
+<h3>9.1 Write the regression problem in matrix form</h3>
+<p>Suppose we fit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>≈</mo><mi>a</mi><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y_i\approx ax_i+b</annotation></semantics></math>. Define</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐰</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>𝐳</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>Z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>n</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf w=\begin{pmatrix}a\\b\end{pmatrix},\quad
+\mathbf z_i=\begin{pmatrix}x_i\\1\end{pmatrix},\quad
+Z=\begin{pmatrix}x_1&amp;1\\\vdots&amp;\vdots\\x_n&amp;1\end{pmatrix}.</annotation></semantics></math></span>
+<p>The least-squares objective can be written</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>Z</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{F(\mathbf w)=\frac{1}{2n}\|Z\mathbf w-\mathbf y\|_2^2.}</annotation></semantics></math></span>
+<p>Its derivatives are</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mi>Z</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Z</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>F</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mi>Z</mi><mi>⊤</mi></msup><mi>Z</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla F(\mathbf w)=\frac1n Z^\top(Z\mathbf w-\mathbf y),\qquad
+\nabla^2 F=\frac1n Z^\top Z.}</annotation></semantics></math></span>
+<p>This is precisely the quadratic form from Section 1 with</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mi>Z</mi><mi>⊤</mi></msup><mi>Z</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>𝐛</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mi>Z</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>c</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><msup><mi>𝐲</mi><mi>⊤</mi></msup><mi>𝐲</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A=\frac1n Z^\top Z,\quad \mathbf b=\frac1n Z^\top\mathbf y,
+\quad c=\frac1{2n}\mathbf y^\top\mathbf y.</annotation></semantics></math></span>
+<p>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math> has full column rank, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math> and the least-squares coefficients are the unique minimizer of this quadratic objective.</p>
+<h3>9.2 A ten-point example</h3>
+<div class="example"><div class="label">The observed data</div>
+The predictor and response vectors are
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>𝐱</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.2</mn><mo>,</mo><mn>1.9</mn><mo>,</mo><mn>2.4</mn><mo>,</mo><mn>3.7</mn><mo>,</mo><mn>3.3</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>2.4</mn><mo>,</mo><mn>1.3</mn><mo>,</mo><mn>1.4</mn><mo>,</mo><mn>1.9</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>𝐲</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.6</mn><mo>,</mo><mn>2.0</mn><mo>,</mo><mn>2.2</mn><mo>,</mo><mn>2.8</mn><mo>,</mo><mn>2.6</mn><mo>,</mo><mn>1.2</mn><mo>,</mo><mn>2.3</mn><mo>,</mo><mn>1.6</mn><mo>,</mo><mn>1.6</mn><mo>,</mo><mn>1.8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\mathbf x&amp;=(3.2,1.9,2.4,3.7,3.3,0.5,2.4,1.3,1.4,1.9),\\
+\mathbf y&amp;=(2.6,2.0,2.2,2.8,2.6,1.2,2.3,1.6,1.6,1.8).
+\end{aligned}</annotation></semantics></math></span>
+These yield <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Z</mi><mi>⊤</mi></msup><mi>Z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>57.46</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>22</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>22</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Z^\top Z=\begin{pmatrix}57.46&amp;22\\22&amp;10\end{pmatrix}</annotation></semantics></math> and approximately
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0.51435</mn><mi>x</mi><mo>+</mo><mn>0.93843</mn><mo>≈</mo><mn>0.51</mn><mi>x</mi><mo>+</mo><mn>0.94</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\widehat y=0.51435x+0.93843\approx0.51x+0.94.}</annotation></semantics></math></span>
+We will now fit the same line with all three numerical methods.
+</div>
+<h3>9.3 Why Newton reaches the fitted line in one step</h3>
+<p>The Hessian <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Z</mi><mi>⊤</mi></msup><mi>Z</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">Z^\top Z/n</annotation></semantics></math> is independent of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐰</mi><annotation encoding="application/x-tex">\mathbf w</annotation></semantics></math>. Exactly as before, for any <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐰</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf w_0</annotation></semantics></math>, one full Newton step solves the normal equations and obtains the least-squares coefficients.</p>
+<p>Fixed-step GD and exact-line-search GD instead move repeatedly until the slope and intercept are sufficiently close to their optimal values.</p>
+
+<h2 id="regression-demo">10. Interactive Experiment B — Least-Squares Line Fitting</h2>
+<p>The plot uses the ten observations from the worked example. Change the algorithm, initialization, and learning rate. The left plot shows the fitted regression line; the right plot tracks its mean squared objective.</p>
+<div class="interactive" id="regression-lab">
+<div class="widget-head"><strong>Regression coefficients from scratch</strong><span class="mini">10 observed points · coefficient vector (slope, intercept)</span></div>
+<div class="controls">
+<label>Algorithm<select id="r-method"><option value="fixed">GD: fixed step</option><option value="exact">GD: exact line search</option><option value="newton">Newton (full step)</option></select></label>
+<label>Fixed step α<input id="r-alpha" type="number" min="0.005" max="0.6" step="0.025" value="0.15"></label>
+<label>Initial slope<input id="r-slope" type="number" value="0" min="-3" max="3" step="0.25"></label>
+<label>Initial intercept<input id="r-intercept" type="number" value="0" min="-3" max="3" step="0.25"></label>
+<button class="ghost" id="r-reset">Reset</button><button id="r-step">One iteration</button><button class="primary" id="r-run">Run 30 iterations</button>
+</div>
+<div class="small" id="r-model">Reference coefficients: slope 0.51435, intercept 0.93843.</div>
+<div class="metrics"><div><small>Current slope</small><b id="r-b1">—</b></div><div><small>Current intercept</small><b id="r-b0">—</b></div><div><small>Loss F(w)</small><b id="r-loss">—</b></div><div><small>Iterations</small><b id="r-count">0</b></div></div>
+<div class="plot-grid"><div><canvas id="r-fit" width="720" height="440" aria-label="Linear regression observed values and fitted line" role="img"></canvas><div class="caption">The blue line changes as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐰</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf w=(a,b)</annotation></semantics></math> is updated. The dashed line is the analytical least-squares fit.</div></div><div><canvas id="r-history" width="720" height="440" aria-label="Regression objective by iteration" role="img"></canvas><div class="caption">Regression objective <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>Z</mi><mi>w</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(w)=\|Zw-y\|^2/(2n)</annotation></semantics></math>, displayed at each iteration.</div></div></div>
+<p class="status" id="r-status" aria-live="polite">Choose the method, then take one step.</p>
+<div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>Slope a</th><th>Intercept b</th><th>Loss</th><th>||g||</th><th>Step αₖ</th></tr></thead><tbody id="r-rows"></tbody></table></div>
+</div>
+
+<h2 id="python">11. Python Practical — Implement All Three Methods</h2>
+<p>The companion Python file demonstrates the following, without requiring external data files:</p>
+<ul>
+<li>the running matrix example <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix}</annotation></semantics></math>, its first few iterations, and the orthogonality check;</li>
+<li>an elongated quadratic with a more difficult geometry;</li>
+<li>the ten-point regression dataset and a comparison with <code>np.linalg.lstsq</code>.</li>
+</ul>
+<h3>11.1 Core Python updates</h3>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="code-short"><code>g = A @ x - b                    # gradient
+x = x - alpha * g                # fixed-step gradient descent
+
+alpha = (g @ g) / (g @ A @ g)    # exact line search, if g != 0
+x = x - alpha * g
+
+step = np.linalg.solve(A, -g)    # full Newton step
+x = x + step</code></pre>
+</details><div class="callout note"><div class="label">Numerical implementation</div>
+Use <code>np.linalg.solve</code> for Newton and <code>np.linalg.lstsq</code> as a stable least-squares reference. Avoid forming an explicit inverse just to solve a linear system. The code includes checks that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is symmetric positive definite and stops when the gradient is small.
+</div>
+<div class="companion-downloads"><a href="../assets/late/quadratic-optimization.py" download="quadratic-optimization.py">Download Python script</a></div>
+<details class="code-details code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre id="py-source">"""MATH-224 Quadratic optimization, exact line search, and Newton.
+
+Examples adapted from Xinyu Chen’s optimization and curve-fitting teaching materials.
+
+Requirements: numpy, matplotlib.
+Run: python quadratic-optimization.py
+"""
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+def quadratic_value(x, A, b):
+    """f(x)=0.5*x.T @ A @ x - b.T @ x (constant omitted)."""
+    return 0.5 * x @ A @ x - b @ x
+
+
+def quadratic_gradient(x, A, b):
+    return A @ x - b
+
+
+def quadratic_optimum(A, b):
+    return np.linalg.solve(A, b)  # never form A^{-1} numerically
+
+
+def solve_quadratic(A, b, x0, method="fixed", step_size=0.25, n_steps=40,
+                    tolerance=1e-10):
+    """Run fixed-step GD, exact-line-search steepest descent, or full Newton.
+
+    Requires A to be symmetric positive definite. Each iteration records
+    x, f(x), ||gradient||, and the step size used to reach the next point.
+    """
+    A, b, x0 = (np.asarray(v, dtype=float) for v in (A, b, x0))
+    assert np.allclose(A, A.T), "A must be symmetric"
+    assert np.linalg.eigvalsh(A).min() &gt; 0, "A must be positive definite"
+    assert method in ("fixed", "exact", "newton")
+
+    x = x0.copy()
+    history = []
+    for k in range(n_steps + 1):
+        g = quadratic_gradient(x, A, b)
+        item = {"k": k, "x": x.copy(), "f": quadratic_value(x, A, b),
+                "gradient_norm": np.linalg.norm(g), "step": None}
+        history.append(item)
+        if k == n_steps or item["gradient_norm"] &lt; tolerance:
+            break
+        if method == "fixed":
+            alpha = float(step_size)
+            d = -alpha * g
+        elif method == "exact":
+            # The line-search minimizer along x-alpha*g is analytic for SPD A.
+            alpha = float((g @ g) / (g @ A @ g))
+            d = -alpha * g
+        else:
+            alpha = 1.0
+            d = np.linalg.solve(A, -g)
+        history[-1]["step"] = alpha
+        x = x + d
+        if not np.all(np.isfinite(x)) or np.linalg.norm(x) &gt; 1e10:
+            print("Warning: method diverged. Try a smaller fixed step.")
+            break
+    return history
+
+
+def summarize_quad(A, b):
+    eig = np.linalg.eigvalsh(A)
+    print("A =\n", A)
+    print("Eigenvalues(A):", eig)
+    print("Condition number: %.3f" % (eig.max() / eig.min()))
+    print("Unique minimizer:", quadratic_optimum(A, b))
+    print("For fixed-step GD, choose 0 &lt; alpha &lt; %.6f" % (2 / eig.max()))
+
+
+def plot_quadratic_paths(A, b, paths, figure_title):
+    xstar = quadratic_optimum(A, b)
+    fstar = quadratic_value(xstar, A, b)
+    # The ellipses are level curves because f(x)-f(xstar) = 0.5*(x-xstar)^T A (x-xstar).
+    all_pts = np.vstack([np.vstack([row["x"] for row in h]) for h in paths.values()])
+    all_pts = np.vstack([all_pts, xstar])
+    d = np.max(np.abs(all_pts - xstar), axis=0) + 0.65
+    xlim = (xstar[0] - max(1.5, d[0]), xstar[0] + max(1.5, d[0]))
+    ylim = (xstar[1] - max(1.5, d[1]), xstar[1] + max(1.5, d[1]))
+    xg = np.linspace(*xlim, 250)
+    yg = np.linspace(*ylim, 250)
+    X1, X2 = np.meshgrid(xg, yg)
+    DX, DY = X1 - xstar[0], X2 - xstar[1]
+    levels = 0.5 * (A[0, 0] * DX**2 + 2*A[0, 1]*DX*DY + A[1, 1]*DY**2)
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.9))
+    chosen = [0.05, 0.15, 0.35, 0.75, 1.5, 3, 6, 12, 24]
+    axes[0].contour(X1, X2, levels, levels=chosen, linewidths=0.8)
+    for name, h in paths.items():
+        p = np.vstack([row["x"] for row in h])
+        axes[0].plot(p[:, 0], p[:, 1], "-o", label=name, markersize=3.5)
+        f_gap = [max(1e-15, row["f"]-fstar) for row in h]
+        axes[1].semilogy(range(len(f_gap)), f_gap, "-o", label=name, markersize=3.2)
+    axes[0].scatter(*xstar, marker="*", s=140, zorder=10, label="Exact optimum")
+    axes[0].set(xlabel=r"$x_1$", ylabel=r"$x_2$", title="Contours and optimization paths")
+    axes[0].set_aspect("equal", adjustable="box")
+    axes[0].legend(fontsize=8)
+    axes[1].set(xlabel="Iteration", ylabel=r"$f(x_k)-f(x^*)$ (log scale)", title="Convergence to optimal objective")
+    axes[1].legend(fontsize=8)
+    axes[1].grid(alpha=0.25)
+    fig.suptitle(figure_title)
+    fig.tight_layout()
+    return fig
+
+
+def demonstrate_source_matrix():
+    """Reproduce w13.pdf 2x2 numerical example on slides 15-16, 25-27, 41-42."""
+    A = np.array([[4.0, 1.0], [1.0, 3.0]])
+    b = np.array([1.0, 2.0])
+    x0 = np.zeros(2)
+    summarize_quad(A, b)
+    print("Exact optimum should be [1/11, 7/11] =", np.array([1/11, 7/11]))
+    paths = {
+        "Fixed-step GD (alpha=1/4)": solve_quadratic(A, b, x0, "fixed", 0.25, 35),
+        "Steepest descent + exact step": solve_quadratic(A, b, x0, "exact", n_steps=35),
+        "Newton": solve_quadratic(A, b, x0, "newton", n_steps=35),
+    }
+    for name, path in paths.items():
+        print("\n", name)
+        for entry in path[:4]:
+            print("k=%2d, x=%s, ||grad||=%.6g, alpha=%s" %
+                  (entry["k"], np.round(entry["x"], 7), entry["gradient_norm"], entry["step"]))
+    h = paths["Steepest descent + exact step"]
+    g0 = quadratic_gradient(h[0]["x"], A, b)
+    g1 = quadratic_gradient(h[1]["x"], A, b)
+    print("\nExact line-search property, g0^T g1 =", float(g0 @ g1))
+    return plot_quadratic_paths(A, b, paths, "w13 handout: quadratic optimization")
+
+
+def demonstrate_conditioning():
+    """An elongated objective illustrates zig-zagging and why step size matters."""
+    A = np.array([[10.0, 9.0], [9.0, 10.0]])
+    b = np.array([1.0, 2.0])
+    x0 = np.array([-1.0, -1.0])
+    summarize_quad(A, b)
+    paths = {
+        "Fixed-step GD (alpha=0.08)": solve_quadratic(A, b, x0, "fixed", 0.08, 70),
+        "Exact line search": solve_quadratic(A, b, x0, "exact", n_steps=70),
+        "Newton": solve_quadratic(A, b, x0, "newton", n_steps=70),
+    }
+    return plot_quadratic_paths(A, b, paths, "Ill-conditioning: elongated contours")
+
+
+# -----------------------------------------------------------------------------
+# Curve-fitting data from w14.pdf, page 9 (includes x=1.4 in the supplied code).
+# -----------------------------------------------------------------------------
+X_REG = np.array([3.2, 1.9, 2.4, 3.7, 3.3, 0.5, 2.4, 1.3, 1.4, 1.9])
+Y_REG = np.array([2.6, 2.0, 2.2, 2.8, 2.6, 1.2, 2.3, 1.6, 1.6, 1.8])
+
+
+def demonstrate_regression():
+    Z = np.column_stack([X_REG, np.ones_like(X_REG)])  # beta=(slope, intercept)
+    n = len(Y_REG)
+    # F(beta) = (1/(2n))*||Z beta-y||^2 = 0.5 beta.T A beta - b.T beta + const.
+    A = (Z.T @ Z) / n
+    b = (Z.T @ Y_REG) / n
+    beta_reference = np.linalg.lstsq(Z, Y_REG, rcond=None)[0]
+    print("\nLinear regression source data; (slope, intercept)")
+    print("Reference least-squares fit:", beta_reference)
+    print("A=Z.T@Z/n, b=Z.T@y/n")
+    summarize_quad(A, b)
+    methods = {
+        "Fixed-step GD": solve_quadratic(A, b, [0, 0], "fixed", 0.15, 250),
+        "Exact line search": solve_quadratic(A, b, [0, 0], "exact", n_steps=250),
+        "Newton": solve_quadratic(A, b, [0, 0], "newton", n_steps=250),
+    }
+    for name, path in methods.items():
+        print("%s: k=%d, coefficients=%s" %
+              (name, len(path)-1, np.round(path[-1]["x"], 6)))
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
+    axes[0].scatter(X_REG, Y_REG, color="black", label="Observed data")
+    grid = np.linspace(0.3, 4, 150)
+    for name, path in methods.items():
+        beta = path[-1]["x"]
+        axes[0].plot(grid, beta[0]*grid+beta[1], label=name)
+    axes[0].set(xlabel="Predictor x", ylabel="Response y", title="Least-squares fitted line")
+    axes[0].legend(fontsize=8)
+    for name, path in methods.items():
+        # true least squares loss, including constant, to display positive values
+        loss = [0.5*np.mean((Z@row["x"]-Y_REG)**2) for row in path]
+        axes[1].plot(loss, label=name)
+    axes[1].set(xlabel="Iteration", ylabel="Mean squared loss / 2", title="Regression convergence")
+    axes[1].legend(fontsize=8)
+    axes[1].grid(alpha=0.2)
+    fig.tight_layout()
+    return fig
+
+
+if __name__ == "__main__":
+    demonstrate_source_matrix()
+    demonstrate_conditioning()
+    demonstrate_regression()
+    plt.show()
+</pre></details>
+
+<h2 id="summary">12. Summary and Looking Ahead</h2>
+<table><thead><tr><th>Algorithm</th><th>Update for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>x</mi><mi>⊤</mi></msup><mi>A</mi><mi>x</mi><mo>−</mo><msup><mi>b</mi><mi>⊤</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=\tfrac12x^\top Ax-b^\top x</annotation></semantics></math></th><th>What it teaches us</th></tr></thead><tbody>
+<tr><td><strong>Fixed-step GD</strong></td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf x_{k+1}=\mathbf x_k-\alpha(A\mathbf x_k-\mathbf b)</annotation></semantics></math></td><td>Simple iterations; learning-rate choice controls speed and stability.</td></tr>
+<tr><td><strong>Exact-line-search GD</strong></td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha_k=\mathbf g_k^\top\mathbf g_k/(\mathbf g_k^\top A\mathbf g_k)</annotation></semantics></math></td><td>Best step on the current descent line; consecutive gradients are orthogonal.</td></tr>
+<tr><td><strong>Newton</strong></td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>𝐝</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>+</mo><msub><mi>𝐝</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">A\mathbf d_k=-\mathbf g_k,\quad\mathbf x_{k+1}=\mathbf x_k+\mathbf d_k</annotation></semantics></math></td><td>Curvature is used; a full step solves this strictly convex quadratic exactly.</td></tr>
+</tbody></table>
+<div class="summary"><div class="label">The central lesson</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Quadratic objective</mtext><mo>→</mo><mtext mathvariant="normal">Gradient/Hessian</mtext><mo>→</mo><mtext mathvariant="normal">GD or Newton</mtext><mo>→</mo><mtext mathvariant="normal">Convergence and geometry</mtext><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Quadratic objective}\longrightarrow\text{Gradient/Hessian}
+\longrightarrow\text{GD or Newton}\longrightarrow\text{Convergence and geometry}.}</annotation></semantics></math></span>
+</div>
+<div class="exercise"><div class="label">Short exercises</div>
+<ol>
+<li>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo>−</mo><msup><mi>𝐛</mi><mi>⊤</mi></msup><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">f(\mathbf x)=\frac12\mathbf x^\top A\mathbf x-\mathbf b^\top\mathbf x</annotation></semantics></math>, show that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>−</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">\nabla f=A\mathbf x-\mathbf b</annotation></semantics></math> when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is symmetric.</li>
+<li>Using the running matrix example and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf x_0=0</annotation></semantics></math>, compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf x_1</annotation></semantics></math> for fixed-step GD with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha=1/4</annotation></semantics></math>.</li>
+<li>Derive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝐠</mi><mi>k</mi><mi>⊤</mi></msubsup><mi>A</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha_k=(\mathbf g_k^\top\mathbf g_k)/(\mathbf g_k^\top A\mathbf g_k)</annotation></semantics></math> by minimizing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>𝐠</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf x_k-\alpha\mathbf g_k)</annotation></semantics></math>.</li>
+<li>Verify <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝐠</mi><mn>0</mn><mi>⊤</mi></msubsup><msub><mi>𝐠</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf g_0^\top\mathbf g_1=0</annotation></semantics></math> for the first exact-line-search step in our 2D example.</li>
+<li>Show algebraically why one full Newton step gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\mathbf x^*</annotation></semantics></math> for any SPD quadratic, regardless of the starting point.</li>
+<li>Using the ten-point regression dataset, compare fixed-step GD, exact-line-search GD, and Newton with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐰</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf w_0=0</annotation></semantics></math>. Explain the different iteration counts.</li>
+</ol></div>
+<div class="callout key"><div class="label">Beyond smooth objectives</div>
+For squared residuals, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>𝐳</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">F(\mathbf w)=\sum_i(y_i-\mathbf z_i^\top\mathbf w)^2</annotation></semantics></math>, we can use a gradient and Hessian. Another choice is to minimize <strong>absolute residuals</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>𝐳</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝐰</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i|y_i-\mathbf z_i^\top\mathbf w|</annotation></semantics></math>. But <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>u</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|u|</annotation></semantics></math> is not differentiable at zero. <strong>What can replace the gradient there?</strong> That is the motivation for subgradients and proximal methods.
+</div>
+
+
+<p>Examples of linear systems and curve fitting are adapted from <a href="https://xinychen.github.io/teaching.html">Xinyu Chen’s applied numerical methods course</a>.</p><script src="../assets/late/quadratic-optimization.js" defer></script></article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-2.html#problem-3" class="">Tutorial 2, problem 3 · Newton and gradient descent on quadratic objectives</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-11.html" class="page-turn previous"><small>← Previous</small><strong>Smooth optimization</strong></a><a href="lecture-12.html" class="page-turn next"><small>Next →</small><strong>Nonsmooth and proximal methods</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#question">From a Linear System to an Optimization Problem</a></li><li><a href="#derivatives">Matrix Derivatives and Convexity</a></li><li><a href="#fixed">Fixed-Step Gradient Descent</a></li><li><a href="#line-search">Steepest Descent with the Optimal Step Size</a></li><li><a href="#orthogonality">Why Are Consecutive Gradients Orthogonal?</a></li><li><a href="#newton">Newton&#x27;s Method in Matrix Form</a></li><li><a href="#matrix-lab">Interactive Experiment A — Three Algorithms, One Quadratic</a></li><li><a href="#geometry">Understanding Geometry: Round versus Elongated Contours</a></li><li><a href="#regression">Application — Fitting a Straight Line by Optimization</a></li><li><a href="#regression-demo">Interactive Experiment B — Least-Squares Line Fitting</a></li><li><a href="#python">Python Practical — Implement All Three Methods</a></li><li><a href="#summary">Summary and Looking Ahead</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

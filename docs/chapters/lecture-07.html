@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Trace first-order updates and test how step size changes convergence.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Gradient Ascent and Gradient Descent · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <link rel="stylesheet" href="../assets/early/labs.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 7</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 7 <span>· Estimation and algorithms</span></p>
+          <h1>Gradient Ascent and Gradient Descent</h1>
+          <p class="lead">Follow the gradient to optimize a likelihood or a loss. Explore the effects of the learning rate and the starting point before fitting logistic regression from scratch.</p>
+          
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#motivation">Why Do We Need Another Algorithm?</a></li><li><a href="#derivation">Deriving Gradient Ascent from a Local Model</a></li><li><a href="#descent">Gradient Descent and the Steepest Direction</a></li><li><a href="#steps">Step Size: When Does Gradient Descent Work?</a></li><li><a href="#quadratic-lab">Interactive Experiment A — Gradient Descent on a Quadratic</a></li><li><a href="#cauchy">Worked Example: Gradient Ascent for a Cauchy Likelihood</a></li><li><a href="#cauchy-lab">Interactive Experiment B — Cauchy Location and Starting Values</a></li><li><a href="#dimensions">Gradient Methods in Higher Dimensions</a></li><li><a href="#logistic">Logistic Regression: A Likelihood We Cannot Solve Explicitly</a></li><li><a href="#logistic-lab">Interactive Experiment C — Fit Logistic Regression</a></li><li><a href="#python">Python Practical</a></li><li><a href="#summary">Summary, Limitations, and Exercises</a></li></ol></details>
+        <article class="reading chapter-prose"><div class="callout key lecture-note"><div class="label note-title">Where we are in the course</div>
+In Lecture 5 we formulated maximum-likelihood estimation as optimization. In Lecture 6, Newton–Raphson used both the score and the curvature to find an optimum. <strong>What if the Hessian is expensive, singular, or difficult to compute?</strong> We now construct a first-order method that uses only the gradient. We will study a nonconcave Cauchy likelihood and finish with logistic regression, providing a direct bridge to the upcoming Regression course.</div>
+<div class="bridge early-bridge">
+<div class="box">Lectures 1–2<br><b>Calculus &amp; Hessians</b></div>
+<div class="box">Lectures 3–4<br><b>LP &amp; convexity</b></div>
+<div class="box">Lecture 5<br><b>Likelihood &amp; ridge</b></div>
+<div class="box">Lecture 6<br><b>Newton–Raphson</b></div>
+<div class="box now">Lecture 7<br><b>Gradient methods</b></div>
+</div>
+<h2 id="motivation">1. Why Do We Need Another Algorithm?</h2>
+<p>For a differentiable objective <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\theta)</annotation></semantics></math></span>, Newton's method (Lecture 6) uses a second-order Taylor approximation. Its one-dimensional update is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mfrac><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k-\frac{f'(\theta_k)}{f''(\theta_k)}.</annotation></semantics></math></span>
+<p>For a vector parameter, this becomes</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛉</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\boldsymbol\theta_{k+1}=\boldsymbol\theta_k-
+[\nabla^2 f(\boldsymbol\theta_k)]^{-1}\nabla f(\boldsymbol\theta_k).</annotation></semantics></math></span>
+<div class="callout warn caution lecture-note"><div class="label note-title">Newton–Raphson is powerful, but it has limitations</div>
+<ul><li>For high-dimensional problems, constructing the Hessian and solving a linear system can be expensive.</li><li>If the Hessian is singular or indefinite, the raw Newton direction may be undefined or may fail to improve the objective.</li><li>In nonconvex/nonconcave problems, the starting value can strongly influence the result. Even strict concavity does <em>not</em> guarantee convergence of undamped Newton from every start.</li></ul>
+</div>
+<p>This motivates <strong>gradient methods</strong>: use first derivatives only. The trade-off is that gradient methods may need more iterations, and their performance depends heavily on the <em>step size</em>.</p>
+<table><thead><tr><th>Method</th><th>Information per iteration</th><th>Typical update</th></tr></thead><tbody>
+<tr><td>Newton–Raphson</td><td>Gradient + Hessian</td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k-f'(\theta_k)/f''(\theta_k)</annotation></semantics></math></td></tr>
+<tr><td>Gradient ascent</td><td>Gradient only</td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k+t f'(\theta_k)</annotation></semantics></math></td></tr>
+<tr><td>Gradient descent</td><td>Gradient only</td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k-t f'(\theta_k)</annotation></semantics></math></td></tr>
+</tbody></table>
+
+<h2 id="derivation">2. Deriving Gradient Ascent from a Local Model</h2>
+<p>Suppose our aim is to <strong>maximize</strong> a differentiable function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\theta)</annotation></semantics></math>. Near the current point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math>, the second-order Taylor expansion is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\theta)\approx f(\theta_k)+f'(\theta_k)(\theta-\theta_k)
++\frac12 f''(\theta_k)(\theta-\theta_k)^2.</annotation></semantics></math></span>
+<p>Instead of computing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f''(\theta_k)</annotation></semantics></math>, we construct a <em>concave quadratic surrogate</em> with a chosen curvature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">-1/t</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>:</p>
+<div class="math-result">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>t</mi></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">q_k(\theta)=f(\theta_k)+f'(\theta_k)(\theta-\theta_k)
+-\frac{1}{2t}(\theta-\theta_k)^2.</annotation></semantics></math></span>
+</div>
+<div class="callout note lecture-note"><div class="label note-title">What is the approximation doing?</div>The linear term follows the local slope of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. The negative quadratic term prevents us from jumping infinitely far along that slope. The positive number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> controls how far the next step can move. This is a <em>model we choose</em>, not an assertion that the true Hessian is exactly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">-1/t</annotation></semantics></math>.</div>
+<p>Maximize the easy function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>k</mi></msub><annotation encoding="application/x-tex">q_k</annotation></semantics></math> by setting its derivative to zero:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msub><mi>q</mi><mi>k</mi></msub></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mfrac><mo>=</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mrow><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub></mrow><mi>t</mi></mfrac><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{dq_k}{d\theta}=f'(\theta_k)-\frac{\theta-\theta_k}{t}=0.</annotation></semantics></math></span>
+<p>Solving for its maximizer produces the next iterate:</p>
+<div class="proposition lecture-note"><div class="label note-title">Gradient-ascent update</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\theta_{k+1}=\theta_k+t f'(\theta_k),\qquad t&gt;0.}</annotation></semantics></math></span>
+The method moves in the direction of <strong>increasing</strong> the objective. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta_k)&gt;0</annotation></semantics></math>, move right; if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta_k)&lt;0</annotation></semantics></math>, move left.</div>
+<h3>2.1 The algorithm</h3>
+<ol><li>Choose an initial point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math> and step size <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>.</li><li>Compute the slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f'(\theta_k)</annotation></semantics></math>.</li><li>Update <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k+t f'(\theta_k)</annotation></semantics></math>.</li><li>Repeat until the gradient is sufficiently small, the step is sufficiently small, or a maximum iteration count is reached.</li></ol>
+<div class="callout warn caution lecture-note"><div class="label note-title">Stopping safely</div>A small change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|\theta_{k+1}-\theta_k|</annotation></semantics></math> does not always certify optimality, especially if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> is tiny. Check both the gradient and whether the objective has stabilized. Also limit the number of iterations.</div>
+
+<h2 id="descent">3. Gradient Descent and the Steepest Direction</h2>
+<p>If the problem is to <strong>minimize</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(\theta)</annotation></semantics></math> rather than maximize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\theta)</annotation></semantics></math>, apply ascent to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">-F</annotation></semantics></math>. This changes the plus sign into a minus sign:</p>
+<div class="proposition lecture-note"><div class="label note-title">Gradient-descent update</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mi>F</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\theta_{k+1}=\theta_k-t F'(\theta_k),\qquad t&gt;0.}</annotation></semantics></math></span>
+In several dimensions,
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\mathbf x_{k+1}=\mathbf x_k-t\nabla F(\mathbf x_k).}</annotation></semantics></math></span>
+</div>
+<h3>3.1 Why the negative gradient?</h3>
+<p>For a differentiable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, moving from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math> in a unit direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐝</mi><annotation encoding="application/x-tex">\mathbf d</annotation></semantics></math> has first-order change</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>+</mo><mi>ε</mi><mi>𝐝</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>ε</mi><mi>∇</mi><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐝</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">F(\mathbf x+\varepsilon\mathbf d)\approx F(\mathbf x)+
+\varepsilon\nabla F(\mathbf x)^\top\mathbf d.</annotation></semantics></math></span>
+<p>By the Cauchy–Schwarz inequality, among unit directions the most negative directional derivative occurs at</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mi>𝐝</mi><mo>=</mo><mi>−</mi><mfrac><mrow><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac></mrow></menclose><mo>,</mo><mspace width="1.0em"></mspace><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><mn>𝟎</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{\mathbf d=-\frac{\nabla F(\mathbf x)}{\|\nabla F(\mathbf x)\|_2}},
+\quad \nabla F(\mathbf x)\ne\mathbf0.</annotation></semantics></math></span>
+<p>Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∇</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">-\nabla F</annotation></semantics></math> is the direction of steepest <em>local</em> decrease in Euclidean geometry. The step size still determines <em>how far</em> to travel.</p>
+<div class="callout key lecture-note"><div class="label note-title">Connection to maximum likelihood</div>
+If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell(\theta)</annotation></semantics></math> is a log-likelihood and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(\theta)=-\ell(\theta)</annotation></semantics></math>, then
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">maximize log-likelihood</mtext></munder><mspace width="1.0em"></mspace><mo>⇔</mo><mspace width="1.0em"></mspace><munder><munder><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mi>F</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">minimize negative log-likelihood</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">\underbrace{\theta_{k+1}=\theta_k+t\ell'(\theta_k)}_{\text{maximize log-likelihood}}
+\quad\Longleftrightarrow\quad
+\underbrace{\theta_{k+1}=\theta_k-tF'(\theta_k)}_{\text{minimize negative log-likelihood}}.</annotation></semantics></math></span>
+They are two views of the same algorithm.</div>
+
+<h2 id="steps">4. Step Size: When Does Gradient Descent Work?</h2>
+<p>A gradient tells us the right <em>local direction</em>, not the right distance. To see why step size matters, minimize</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">F(x)=\frac12(x-1)^2,
+\qquad F'(x)=x-1.</annotation></semantics></math></span>
+<p>The descent update is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{k+1}=x_k-t(x_k-1).</annotation></semantics></math></span>
+<p>Subtract the minimizer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^*=1</annotation></semantics></math>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>k</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{k+1}-1=(1-t)(x_k-1)
+\quad\Longrightarrow\quad
+x_k-1=(1-t)^k(x_0-1).</annotation></semantics></math></span>
+<div class="math-result">Thus the iterates converge to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> exactly when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mn>0</mn><mo>&lt;</mo><mi>t</mi><mo>&lt;</mo><mn>2</mn></mrow></menclose><annotation encoding="application/x-tex">\boxed{0&lt;t&lt;2}</annotation></semantics></math> for this particular quadratic. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t=1</annotation></semantics></math>, convergence occurs in one step; for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>&lt;</mo><mi>t</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1&lt;t&lt;2</annotation></semantics></math>, the iterates oscillate while approaching the minimum; for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t&gt;2</annotation></semantics></math>, the iterates diverge.</div>
+<h3>4.1 A general sufficient step-size condition</h3>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> has an <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>-Lipschitz gradient, meaning that</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><mi>L</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐱</mi><mo>−</mo><mi>𝐲</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">\|\nabla F(\mathbf x)-\nabla F(\mathbf y)\|_2\le L\|\mathbf x-\mathbf y\|_2,</annotation></semantics></math></span>
+<p>then it obeys the <strong>descent lemma</strong>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>∇</mi><mi>F</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mi>L</mi><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>𝐱</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">F(\mathbf y)\le F(\mathbf x)+\nabla F(\mathbf x)^\top(\mathbf y-\mathbf x)
++\frac{L}{2}\|\mathbf y-\mathbf x\|_2^2.</annotation></semantics></math></span>
+<p>Substitute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><mi>𝐱</mi><mo>−</mo><mi>t</mi><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf y=\mathbf x-t\nabla F(\mathbf x)</annotation></semantics></math>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>L</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">∥</mo><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">F(\mathbf x_{k+1})\le F(\mathbf x_k)-t\left(1-\frac{Lt}{2}\right)
+\|\nabla F(\mathbf x_k)\|_2^2.</annotation></semantics></math></span>
+<p>Consequently, any <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>t</mi><mo>&lt;</mo><mn>2</mn><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">0&lt;t&lt;2/L</annotation></semantics></math> guarantees a decrease whenever the gradient is nonzero. This does not by itself promise convergence to a finite global optimizer without additional assumptions. For a convex objective and standard smoothness/solution assumptions, appropriate fixed steps yield convergence in objective value.</p>
+
+<h2 id="quadratic-lab">5. Interactive Experiment A — Gradient Descent on a Quadratic</h2>
+<p>Use the controls to change the step size, then watch the numerical iterates move along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">F(x)=\frac12(x-1)^2</annotation></semantics></math>. The second plot tracks the objective at each iterate.</p>
+<div class="interactive early-lab" id="quadLab">
+<div class="widget-heading"><b>Explore how the learning rate changes convergence</b><span class="mini">Interactive · no Python required</span></div>
+<div class="controls">
+<label>Initial point x₀<input id="qStart" type="number" value="5" min="-8" max="10" step="0.5"></label>
+<label>Step size t<input id="qRate" type="range" min="0.1" max="2.6" step="0.1" value="0.4"><span id="qRateValue">0.4</span></label>
+<button class="ghost" id="qReset">Reset</button><button id="qStep">One iteration</button><button class="primary" id="qRun">Run 18 iterations</button>
+</div>
+<div class="metrics"><div><small>Current x</small><b id="qCurrent">5.000</b></div><div><small>Objective F(x)</small><b id="qLoss">8.000</b></div><div><small>Gradient F′(x)</small><b id="qGrad">4.000</b></div><div><small>Iterations</small><b id="qIter">0</b></div></div>
+<div class="plot-grid"><div><canvas id="qPlot" width="720" height="390" aria-label="Quadratic function with gradient-descent iterates" role="img"></canvas><div class="caption">Quadratic objective, with the current iterate and visited points.</div></div><div><canvas id="qHistory" width="720" height="390" aria-label="Objective value by iteration" role="img"></canvas><div class="caption">Objective value as a function of iteration.</div></div></div>
+<p class="status" id="qStatus" aria-live="polite">Choose a step size and advance the algorithm.</p>
+</div>
+
+<h2 id="cauchy">6. Worked Example: Gradient Ascent for a Cauchy Likelihood</h2>
+<p>Return to the nonconcave Cauchy model from Lecture 6. For independent observations from a Cauchy distribution with location <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> and scale <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>π</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x\mid\mu)=\frac{1}{\pi[1+(x-\mu)^2]}.</annotation></semantics></math></span>
+<p>The log-likelihood for observations <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">x_1,\ldots,x_n</annotation></semantics></math> is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>n</mi><mo>log</mo><mi>π</mi><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\ell(\mu)=-n\log\pi-\sum_{i=1}^n\log(1+(x_i-\mu)^2).}</annotation></semantics></math></span>
+<p>Differentiate with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\ell'(\mu)=2\sum_{i=1}^{n}\frac{x_i-\mu}{1+(x_i-\mu)^2}.}</annotation></semantics></math></span>
+<p>Unlike Newton's method, <strong>gradient ascent uses only this score</strong>. With step size <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>,</p>
+<div class="proposition lecture-note"><div class="label note-title">Cauchy location update</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>+</mo><mn>2</mn><mi>t</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\mu_{k+1}=\mu_k+2t\sum_{i=1}^n\frac{x_i-\mu_k}{1+(x_i-\mu_k)^2}.}</annotation></semantics></math></span>
+</div>
+<p>A sensible starting value is the <strong>sample median</strong>, because the Cauchy mean is undefined. Nevertheless, different starts can converge to different stationary points because the finite-sample log-likelihood need not be concave.</p>
+<div class="callout warn caution lecture-note"><div class="label note-title">What a student should notice</div>
+<ul><li>Gradient ascent with a sufficiently small step can increase the log-likelihood near a point with nonzero score.</li><li>With a large step, it may overshoot, oscillate, or decrease the log-likelihood.</li><li>For a nonconcave objective, convergence to a stationary point does not certify the global MLE. Compare final likelihood values across starts.</li></ul>
+</div>
+
+<h2 id="cauchy-lab">7. Interactive Experiment B — Cauchy Location and Starting Values</h2>
+<p>To make the multiple local peaks visible, this interactive example uses the <strong>fixed illustrative sample</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.4</mn><mo>,</mo><mn>4.7</mn><mo>,</mo><mn>5.5</mn><mo>,</mo><mn>16.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x=(3.4,4.7,5.5,16.5)</annotation></semantics></math>; it is not claimed to be an exact replay of R's random seed. Compare the median start with starts near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>7</mn><annotation encoding="application/x-tex">7</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>19</mn><annotation encoding="application/x-tex">19</annotation></semantics></math>, and try <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">t=0.3</annotation></semantics></math> versus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t=1</annotation></semantics></math>.</p>
+<div class="interactive early-lab" id="cauchyLab">
+<div class="widget-heading"><b>Nonconcave likelihood: the importance of initialization</b><span class="mini">Illustrative sample · gradient ascent</span></div>
+<div class="controls">
+<label for="cChoice">Start at<select id="cChoice"><option value="median">Sample median</option><option value="7">μ₀ = 7</option><option value="19">μ₀ = 19</option><option value="16">μ₀ = 16</option><option value="custom">Custom value</option></select></label>
+<label>Custom μ₀<input id="cCustom" type="number" value="10" step="0.5" min="-30" max="40"></label>
+<label>Step size t<select id="cRate"><option value="0.1">0.1</option><option value="0.3" selected>0.3</option><option value="0.6">0.6</option><option value="1">1.0</option><option value="1.5">1.5</option></select></label>
+<button id="cReset" class="ghost">Reset</button><button id="cStep">One iteration</button><button id="cRun" class="primary">Run 40 iterations</button>
+</div>
+<div class="metrics"><div><small>Current μ</small><b id="cCurrent">—</b></div><div><small>Log-likelihood ℓ(μ)</small><b id="cLoss">—</b></div><div><small>Score ℓ′(μ)</small><b id="cScore">—</b></div><div><small>Iterations</small><b id="cIter">0</b></div></div>
+<div class="plot-grid"><div><canvas id="cPlot" width="720" height="390" aria-label="Cauchy log likelihood curve with ascent iterations" role="img"></canvas><div class="caption">The black curve is the log-likelihood; colored points show successive iterates.</div></div><div><canvas id="cHistory" width="720" height="390" aria-label="Cauchy log-likelihood by iteration" role="img"></canvas><div class="caption">Log-likelihood values over iterations: nonmonotonicity signals a step size that is too aggressive.</div></div></div>
+<p class="status" id="cStatus" aria-live="polite">Select a starting value and a step size.</p>
+</div>
+
+<h2 id="dimensions">8. Gradient Methods in Higher Dimensions</h2>
+<p>Now let the parameter be <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛉</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>θ</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\boldsymbol\theta=(\theta_1,\ldots,\theta_p)^\top</annotation></semantics></math>. The first-order Taylor expansion is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>+</mo><mi>𝐝</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐝</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(\boldsymbol\theta_k+\mathbf d)\approx f(\boldsymbol\theta_k)+\nabla f(\boldsymbol\theta_k)^\top\mathbf d.</annotation></semantics></math></span>
+<p>Choose a concave quadratic local model for maximization:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>+</mo><mi>𝐝</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐝</mi><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>t</mi></mrow></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝐝</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">q_k(\boldsymbol\theta_k+\mathbf d)=f(\boldsymbol\theta_k)
++\nabla f(\boldsymbol\theta_k)^\top\mathbf d-\frac{1}{2t}\|\mathbf d\|_2^2.</annotation></semantics></math></span>
+<p>Differentiate with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐝</mi><annotation encoding="application/x-tex">\mathbf d</annotation></semantics></math>, set it to zero, and obtain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐝</mi><mo>=</mo><mi>t</mi><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf d=t\nabla f(\boldsymbol\theta_k)</annotation></semantics></math>. Hence,</p>
+<div class="math-result">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mtable><mtr><mtd columnalign="right" style="text-align: right"><mrow><mtext mathvariant="normal">Gradient ascent: </mtext><mspace width="0.333em"></mspace></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>𝛉</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mrow><mtext mathvariant="normal">Gradient descent: </mtext><mspace width="0.333em"></mspace></mrow></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>𝛉</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable></menclose><annotation encoding="application/x-tex">\boxed{\begin{aligned}
+\text{Gradient ascent: } &amp;\boldsymbol\theta_{k+1}=\boldsymbol\theta_k+t\nabla f(\boldsymbol\theta_k),\\
+\text{Gradient descent: } &amp;\boldsymbol\theta_{k+1}=\boldsymbol\theta_k-t\nabla F(\boldsymbol\theta_k).
+\end{aligned}}</annotation></semantics></math></span>
+</div>
+<div class="callout note lecture-note"><div class="label note-title">A practical choice: sum versus average</div>
+Likelihood derivatives often sum over all <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> observations. For code, it is frequently convenient to optimize the <em>average negative log-likelihood</em>. This divides the gradient by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> but leaves its minimizer unchanged. The effective learning rate then has a more stable scale across datasets. The Python and interactive logistic example below use the average objective; the mathematical score displayed next uses the original sum.</div>
+
+<h2 id="logistic">9. Logistic Regression: A Likelihood We Cannot Solve Explicitly</h2>
+<h3>9.1 Why not use linear regression for a binary response?</h3>
+<p>Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">Y_i\in\{0,1\}</annotation></semantics></math>. Linear regression can produce predictions below <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> or above <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, which cannot be interpreted as probabilities. Logistic regression instead models</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>∣</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>η</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>z</mi></mrow></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>η</mi><mi>i</mi></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝛃</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pr(Y_i=1\mid\mathbf x_i)=p_i=\sigma(\eta_i),\qquad
+\sigma(z)=\frac{1}{1+e^{-z}},\qquad
+\eta_i=\beta_0+\mathbf x_i^\top\boldsymbol\beta.</annotation></semantics></math></span>
+<p>The <strong>sigmoid</strong> maps every real score <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\eta_i</annotation></semantics></math> into the interval <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,1)</annotation></semantics></math>. It also makes the log-odds linear:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>log</mo><mfrac><msub><mi>p</mi><mi>i</mi></msub><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝛃</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\log\frac{p_i}{1-p_i}=\beta_0+\mathbf x_i^\top\boldsymbol\beta.}</annotation></semantics></math></span>
+<div class="figure-grid early-figures"><figure class="figure-card early-plate">
+<img src="../assets/early/lecture-07-figure-01.svg" alt="sigmoid curve" width="450" height="275" loading="lazy">
+<figcaption class="caption">The sigmoid transforms an unrestricted linear score into a valid probability.</figcaption>
+</figure><figure class="figure-card early-plate">
+<img src="../assets/early/lecture-07-figure-02.svg" alt="linear logistic classification boundary" width="450" height="275" loading="lazy">
+<figcaption class="caption">When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p=0.5</annotation></semantics></math>, the linear score is zero, giving a straight decision boundary in two dimensions.</figcaption>
+</figure></div>
+<h3>9.2 Likelihood and log-likelihood</h3>
+<p>Assume conditional independence and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_i\mid\mathbf x_i\sim\mathrm{Bernoulli}(p_i)</annotation></semantics></math>. Then</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>p</mi><mi>i</mi><msub><mi>y</mi><mi>i</mi></msub></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">L(\boldsymbol\beta)=\prod_{i=1}^{n}p_i^{y_i}(1-p_i)^{1-y_i}.</annotation></semantics></math></span>
+<p>Include an intercept in an augmented predictor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝐱</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\widetilde{\mathbf x}_i=(1,\mathbf x_i^\top)^\top</annotation></semantics></math> and in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>β</mi><mn>0</mn></msub><mo>,</mo><msup><mi>𝛃</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\widetilde{\boldsymbol\beta}=(\beta_0,\boldsymbol\beta^\top)^\top</annotation></semantics></math>. To simplify notation, write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> for the augmented design matrix and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> for the complete coefficient vector. Using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝛃</mi></mrow><annotation encoding="application/x-tex">\eta_i=\mathbf x_i^\top\boldsymbol\beta</annotation></semantics></math>,</p>
+<div class="math-result math-small">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><msub><mi>η</mi><mi>i</mi></msub><mo>−</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><msub><mi>η</mi><mi>i</mi></msub></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\ell(\boldsymbol\beta)=\sum_{i=1}^{n}\left[y_i\eta_i-\log(1+e^{\eta_i})\right].}</annotation></semantics></math></span>
+</div>
+<p>We need an algorithm because the score equations are nonlinear in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛃</mi><annotation encoding="application/x-tex">\boldsymbol\beta</annotation></semantics></math>.</p>
+<h3>9.3 Derive the gradient (score)</h3>
+<p>First note that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>η</mi></mrow></mfrac><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mi>η</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mi>η</mi></msup><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mi>η</mi></msup></mrow></mfrac><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{d}{d\eta}\log(1+e^\eta)=\frac{e^\eta}{1+e^\eta}=\sigma(\eta)</annotation></semantics></math>. Writing the log-likelihood as a sum of a linear term and a nonlinear term,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>y</mi><mi>i</mi></msub><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>β</mi><mi>j</mi></msub><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>β</mi><mi>j</mi></msub></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\boldsymbol\beta)=\sum_{i=1}^{n}y_i\sum_{j}x_{ij}\beta_j
+-\sum_{i=1}^{n}\log\left(1+e^{\sum_j x_{ij}\beta_j}\right).</annotation></semantics></math></span>
+<p>Differentiate with respect to any one coefficient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mfrac><mrow><mi>∂</mi><mo>ℓ</mo></mrow><mrow><mi>∂</mi><msub><mi>β</mi><mi>j</mi></msub></mrow></mfrac></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>y</mi><mi>i</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><msup><mi>e</mi><msub><mi>η</mi><mi>i</mi></msub></msup><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><msub><mi>η</mi><mi>i</mi></msub></msup></mrow></mfrac><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\frac{\partial\ell}{\partial\beta_j}
+&amp;=\sum_{i=1}^{n}y_ix_{ij}-\sum_{i=1}^{n}
+\frac{e^{\eta_i}}{1+e^{\eta_i}}x_{ij}\\
+&amp;=\sum_{i=1}^{n}x_{ij}(y_i-p_i).
+\end{aligned}</annotation></semantics></math></span>
+<p>Collecting the coordinate derivatives into a vector:</p>
+<div class="proposition lecture-note"><div class="label note-title">Logistic regression score</div>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>∇</mi><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>𝐩</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝐩</mi><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla\ell(\boldsymbol\beta)=X^\top(\mathbf y-\mathbf p),\qquad \mathbf p=\sigma(X\boldsymbol\beta).}</annotation></semantics></math></span>
+This gives an immediate gradient-ascent update using only matrix multiplication and the sigmoid.</div>
+<h3>9.4 Hessian and concavity</h3>
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\sigma'(\eta)=\sigma(\eta)[1-\sigma(\eta)]</annotation></semantics></math>, differentiating the score once more gives the individual Hessian entries</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mo>ℓ</mo></mrow><mrow><mi>∂</mi><msub><mi>β</mi><mi>j</mi></msub><mi>∂</mi><msub><mi>β</mi><mi>k</mi></msub></mrow></mfrac><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>p</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{\partial^2\ell}{\partial\beta_j\partial\beta_k}
+=-\sum_{i=1}^{n}x_{ij}x_{ik}p_i(1-p_i).</annotation></semantics></math></span>
+<p>Collect these terms into a matrix:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>∇</mi><mn>2</mn></msup><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msup><mi>X</mi><mi>⊤</mi></msup><mi>W</mi><mi>X</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>W</mi><mo>=</mo><mo>diag</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla^2\ell(\boldsymbol\beta)=-X^\top W X,\quad W=\operatorname{diag}\big(p_i(1-p_i)\big).}</annotation></semantics></math></span>
+<p>For any vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf v</annotation></semantics></math>,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐯</mi><mi>⊤</mi></msup><msup><mi>∇</mi><mn>2</mn></msup><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐯</mi><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>p</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝐯</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≤</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf v^\top\nabla^2\ell(\boldsymbol\beta)\mathbf v
+=-\sum_{i=1}^n p_i(1-p_i)(\mathbf x_i^\top\mathbf v)^2\le0.</annotation></semantics></math></span>
+<p>Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>ℓ</mo><annotation encoding="application/x-tex">\ell</annotation></semantics></math> is concave and the <em>negative</em> log-likelihood is convex. When the design has full column rank, the Hessian is negative definite at finite coefficients; however, complete separation can still prevent the existence of a finite MLE. In our interactive example the classes overlap, so the maximizer is finite.</p>
+<h3>9.5 Gradient ascent for logistic regression</h3>
+<div class="math-result">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>𝛃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛃</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><msup><mi>X</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><msub><mi>𝐩</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐩</mi><mi>k</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><msub><mi>𝛃</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\boldsymbol\beta_{k+1}=\boldsymbol\beta_k+t X^\top(\mathbf y-\mathbf p_k),\qquad \mathbf p_k=\sigma(X\boldsymbol\beta_k).}</annotation></semantics></math></span>
+</div>
+<p>For the <strong>average log-likelihood</strong> used in the practical, the update becomes</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>𝛃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛃</mi><mi>k</mi></msub><mo>+</mo><mfrac><mi>t</mi><mi>n</mi></mfrac><msup><mi>X</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><msub><mi>𝐩</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\boldsymbol\beta_{k+1}=\boldsymbol\beta_k+\frac{t}{n}X^\top(\mathbf y-\mathbf p_k).}</annotation></semantics></math></span>
+<ol><li>Start at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛃</mi><mn>0</mn></msub><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\boldsymbol\beta_0=\mathbf0</annotation></semantics></math>, so initially <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p_i=0.5</annotation></semantics></math>.</li><li>Choose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>.</li><li>Calculate probabilities, then the gradient.</li><li>Update the coefficients; repeat until convergence.</li></ol>
+<div class="callout note lecture-note"><div class="label note-title">Prediction and decision rule</div>
+After fitting, predict <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\widehat p=\sigma(\beta_0+\mathbf x^\top\beta)</annotation></semantics></math>. If the classification threshold is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math>, predict class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>≥</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\widehat p\ge0.5</annotation></semantics></math>. At the decision boundary, class probabilities are equal:
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><mi>p</mi><mo>=</mo><mn>0.5</mn><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>β</mi><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p=1-p \quad\Longrightarrow\quad p=0.5
+\quad\Longrightarrow\quad\beta_0+\mathbf x^\top\beta=0.</annotation></semantics></math></span>
+This is a hyperplane: a direct connection to Lecture 4.</div>
+
+<h2 id="logistic-lab">10. Interactive Experiment C — Fit Logistic Regression</h2>
+<p>Watch gradient descent minimize the <strong>mean negative log-likelihood</strong> of a small, overlapping two-feature dataset. The blue and red points are labels <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>; the decision boundary moves as the coefficients change. This is an intentionally small teaching dataset rather than the breast-cancer dataset in the companion Python example.</p>
+<div class="interactive early-lab" id="logisticLab">
+<div class="widget-heading"><b>Logistic regression from scratch</b><span class="mini">Two features + intercept · average loss</span></div>
+<div class="controls">
+<label>Step size t<select id="lRate"><option value="0.1">0.1</option><option value="0.5" selected>0.5</option><option value="1">1.0</option><option value="2">2.0</option><option value="5">5.0</option><option value="10">10.0</option></select></label>
+<button id="lReset" class="ghost">Reset β = 0</button><button id="lStep">One iteration</button><button id="lRun" class="primary">Run 100 iterations</button>
+</div>
+<div class="metrics"><div><small>Average loss</small><b id="lLoss">0.6931</b></div><div><small>Gradient norm</small><b id="lGrad">—</b></div><div><small>Training accuracy</small><b id="lAcc">—</b></div><div><small>Iterations</small><b id="lIter">0</b></div></div>
+<div class="plot-grid"><div><canvas id="lBoundary" width="720" height="390" aria-label="Logistic regression labeled scatterplot and decision boundary" role="img"></canvas><div class="caption">Dashed line: current <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p=0.5</annotation></semantics></math> decision boundary. The line changes as β is updated.</div></div><div><canvas id="lHistory" width="720" height="390" aria-label="Mean negative log likelihood as gradient descent proceeds" role="img"></canvas><div class="caption">Binary cross-entropy (mean negative log-likelihood) over iterations.</div></div></div>
+<p class="status" id="lStatus" aria-live="polite">β is initialized at zero. All probabilities initially equal 0.5.</p>
+<p class="small">Classroom caution: a larger learning rate does not automatically mean faster convergence. For some datasets a large learning rate causes the loss to oscillate or increase.</p>
+</div>
+
+<h2 id="python">11. Python Practical</h2>
+<p>Compare gradient ascent on a Cauchy likelihood from three starting values: <strong>median, 7, and 19</strong>, with step sizes such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">t=0.3</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t=1</annotation></semantics></math>. The companion script implements the <em>algorithmic comparison</em> with NumPy, SciPy and Matplotlib, using a fixed sample with multiple local maxima.</p>
+<h3>11.1 The core Cauchy loop</h3>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="code-sample"><code>def cauchy_score(mu, x):
+    z = x - mu
+    return np.sum(2.0 * z / (1.0 + z*z))
+
+mu = float(np.median(x))  # robust initial value
+t = 0.3
+for k in range(100):
+    next_mu = mu + t * cauchy_score(mu, x)
+    if abs(next_mu - mu) &lt; 1e-8:
+        mu = next_mu
+        break
+    mu = next_mu</code></pre>
+</details><h3>11.2 Logistic regression in NumPy</h3>
+<p>With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf y</annotation></semantics></math> stored as a one-dimensional array, a numerically stable sigmoid and objective produce a direct implementation:</p>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="code-sample"><code>from scipy.special import expit
+
+beta = np.zeros(X.shape[1])  # X includes the intercept column
+for k in range(2500):
+    prob = expit(X @ beta)
+    grad = X.T @ (prob - y) / len(y)  # average negative log-lik. gradient
+    beta = beta - 0.2 * grad         # gradient descent</code></pre>
+</details><div class="callout warn caution lecture-note"><div class="label note-title">Array shapes and numerical stability</div>
+Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> has shape <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n,1)</annotation></semantics></math> while predictions have shape <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n,)</annotation></semantics></math>. In NumPy, operations such as <code>y - pred</code> then broadcast to an unintended <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n,n)</annotation></semantics></math> array. Keep labels and predictions one-dimensional. Standardize the input features using <em>training-set-only</em> statistics, and use <code>scipy.special.expit</code> and <code>np.logaddexp</code> for numerical stability.</div>
+<div class="callout note lecture-note"><div class="label note-title">Comparing with scikit-learn</div>
+The companion script compares a from-scratch fit with <code>sklearn.linear_model.LogisticRegression</code>. Note that scikit-learn uses an L2 penalty by default, so the two fits do not optimize identical objectives unless their regularization settings are aligned. Accuracy alone is not a convergence criterion; also inspect the training loss and gradient norm.</div>
+
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><p class="early-code-actions"><a href="../assets/early/lecture-07-examples.py" download="lecture-07-examples.py">Download Python script</a><button type="button" class="early-copy" data-copy-id="pySource">Copy code</button><span role="status"></span></p><pre id="pySource" class="python-full">"""MATH-224 Lecture 7: Gradient Ascent / Descent.
+
+Python companion to the interactive HTML lecture.
+Requirements: numpy, scipy, matplotlib; scikit-learn for the optional final demo.
+
+The example values in the interactive HTML's Cauchy lab are deliberately fixed to
+show a multimodal likelihood. Python and R use different RNGs: identical integer
+seeds need not generate identical samples across languages.
+"""
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import expit, logsumexp
+
+
+def gradient_descent_quadratic(x0=5.0, learning_rate=0.2, n_steps=30):
+    """Minimize f(x)=0.5*(x-1)^2 with f'(x)=x-1."""
+    x = float(x0)
+    path = [x]
+    for _ in range(n_steps):
+        x -= learning_rate * (x - 1.0)
+        path.append(x)
+        if abs(path[-1] - path[-2]) &lt; 1e-10:
+            break
+    return np.asarray(path)
+
+
+def cauchy_loglik(mu, observations):
+    x = np.asarray(observations, dtype=float)
+    return -x.size * np.log(np.pi) - np.log1p((x - mu) ** 2).sum()
+
+
+def cauchy_score(mu, observations):
+    x = np.asarray(observations, dtype=float)
+    z = x - mu
+    return np.sum(2.0 * z / (1.0 + z * z))
+
+
+def gradient_ascent_cauchy(observations, start, step_size=0.3, max_iter=120, tol=1e-8):
+    """Use the exact (summed) log-likelihood score from the handwritten notes."""
+    mu = float(start)
+    path = [mu]
+    for _ in range(max_iter):
+        new_mu = mu + step_size * cauchy_score(mu, observations)
+        if not np.isfinite(new_mu):
+            break
+        path.append(new_mu)
+        if abs(new_mu - mu) &lt; tol:
+            break
+        mu = new_mu
+    return np.asarray(path)
+
+
+def demo_cauchy():
+    # Fixed observations give two local likelihood maxima, a useful classroom example.
+    sample = np.array([3.4, 4.7, 5.5, 16.5])
+    grid = np.linspace(-8, 26, 700)
+    objective = np.array([cauchy_loglik(mu, sample) for mu in grid])
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.plot(grid, objective, color='black', lw=2, label='Cauchy log-likelihood')
+    for start, rate, label in [
+        (float(np.median(sample)), 0.3, 'Median start, t=0.3'),
+        (7.0, 0.3, 'Start 7, t=0.3'),
+        (19.0, 0.3, 'Start 19, t=0.3'),
+        (7.0, 1.0, 'Start 7, t=1.0'),
+    ]:
+        path = gradient_ascent_cauchy(sample, start=start, step_size=rate)
+        shown = path[:min(len(path), 30)]
+        vals = [cauchy_loglik(mu, sample) for mu in shown]
+        ax.plot(shown, vals, '-o', ms=3.5, lw=1.4, label=f'{label}; final={path[-1]:.3f}')
+    ax.set(xlabel='Location parameter μ', ylabel='ℓ(μ)', title='Gradient ascent: Cauchy likelihood and starting values')
+    ax.legend(fontsize=8)
+    ax.grid(alpha=0.2)
+    fig.tight_layout()
+    return fig
+
+
+def binary_log_loss(beta, X, y):
+    """Mean negative Bernoulli log-likelihood; stable for large predictors."""
+    logits = X @ beta
+    return np.mean(np.logaddexp(0, logits) - y * logits)
+
+
+def fit_logistic_from_scratch(X, y, step_size=0.2, epochs=2500, tol=1e-9):
+    """Minimize mean binary cross-entropy by gradient descent.
+
+    X must already contain a column of ones if an intercept is wanted.
+    y has shape (n,), not (n,1), to avoid accidental broadcasting.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float).reshape(-1)
+    n, p = X.shape
+    assert y.shape == (n,) and set(np.unique(y)).issubset({0.0, 1.0})
+    beta = np.zeros(p, dtype=float)
+    history = [binary_log_loss(beta, X, y)]
+    for _ in range(epochs):
+        prob = expit(X @ beta)
+        grad = X.T @ (prob - y) / n
+        new_beta = beta - step_size * grad
+        history.append(binary_log_loss(new_beta, X, y))
+        if np.linalg.norm(new_beta - beta) &lt; tol:
+            beta = new_beta
+            break
+        beta = new_beta
+    return beta, np.asarray(history)
+
+
+def demo_logistic():
+    """Fit logistic regression to the Wisconsin diagnostic breast cancer dataset.
+
+    This implementation uses 1D labels and a stable
+    sigmoid, and standardizes features using training-set statistics only.
+    """
+    from sklearn.datasets import load_breast_cancer
+    from sklearn.model_selection import train_test_split
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import accuracy_score
+
+    dataset = load_breast_cancer()
+    X_tr, X_te, y_tr, y_te = train_test_split(
+        dataset.data, dataset.target, test_size=0.2, random_state=42, stratify=dataset.target
+    )
+    scaler = StandardScaler().fit(X_tr)
+    X_tr = scaler.transform(X_tr)
+    X_te = scaler.transform(X_te)
+    A_tr = np.column_stack([np.ones(X_tr.shape[0]), X_tr])
+    A_te = np.column_stack([np.ones(X_te.shape[0]), X_te])
+
+    beta, history = fit_logistic_from_scratch(A_tr, y_tr, step_size=0.2, epochs=3000)
+    probabilities = expit(A_te @ beta)
+    predictions = (probabilities &gt;= 0.5).astype(int)
+    print('Gradient descent: steps', len(history)-1)
+    print('Gradient descent: final training loss', round(history[-1], 5))
+    print('Gradient descent: test accuracy', round(accuracy_score(y_te, predictions), 4))
+
+    baseline = LogisticRegression(max_iter=2000)  # regularized sklearn baseline
+    baseline.fit(X_tr, y_tr)
+    print('scikit-learn (regularized) test accuracy:',
+          round(accuracy_score(y_te, baseline.predict(X_te)), 4))
+    print('Note: sklearn uses L2 regularization by default; results are not identical objectives.')
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot(history)
+    ax.set(xlabel='Gradient-descent iteration', ylabel='Mean negative log-likelihood',
+           title='Logistic regression from scratch: training objective')
+    ax.grid(alpha=0.2)
+    fig.tight_layout()
+    return fig
+
+
+if __name__ == '__main__':
+    for rate in [0.2, 1.0, 2.2]:
+        path = gradient_descent_quadratic(5, rate, 12)
+        print(f'Quadratic descent, step={rate}:', np.round(path[:8], 3))
+    demo_cauchy()
+    try:
+        demo_logistic()
+    except ImportError:
+        print('Optional scikit-learn demo skipped: install scikit-learn.')
+    plt.show()
+
+</pre></details>
+
+<h2 id="summary">12. Summary, Limitations, and Exercises</h2>
+<table><thead><tr><th>Idea</th><th>What to remember</th></tr></thead><tbody>
+<tr><td>Gradient ascent</td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>t</mi><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k+t\nabla f(\theta_k)</annotation></semantics></math> maximizes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> locally.</td></tr>
+<tr><td>Gradient descent</td><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mi>t</mi><mi>∇</mi><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k-t\nabla F(\theta_k)</annotation></semantics></math> minimizes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> locally.</td></tr>
+<tr><td>Learning rate</td><td>Affects speed and stability; too large can cause overshooting.</td></tr>
+<tr><td>Cauchy location</td><td>A nonconcave likelihood can have several local maxima and be sensitive to initialization.</td></tr>
+<tr><td>Logistic regression</td><td>Bernoulli likelihood gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mo>ℓ</mo><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\nabla\ell=X^\top(y-p)</annotation></semantics></math>; gradient methods fit coefficients iteratively.</td></tr>
+<tr><td>Newton vs. gradient</td><td>Newton uses curvature/Hessian; gradient methods need only first derivatives.</td></tr>
+</tbody></table>
+<div class="summary"><h3 style="margin-top:0">One conceptual chain</h3>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Likelihood</mtext><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Gradient</mtext><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Iterative updates</mtext><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Step size</mtext><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Fitting a model</mtext></mrow></menclose><annotation encoding="application/x-tex">\boxed{\text{Likelihood}\;\longrightarrow\;\text{Gradient}\;\longrightarrow\;
+\text{Iterative updates}\;\longrightarrow\;\text{Step size}\;\longrightarrow\;\text{Fitting a model}}</annotation></semantics></math></span>
+</div>
+<div class="exercise lecture-note"><div class="label note-title">Practice and discussion</div><ol>
+<li>Derive gradient ascent from the surrogate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>t</mi></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">q_k(\theta)=f(\theta_k)+f'(\theta_k)(\theta-\theta_k)-\frac{1}{2t}(\theta-\theta_k)^2</annotation></semantics></math>.</li>
+<li>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">F(x)=\frac12(x-1)^2</annotation></semantics></math>, prove from the recurrence that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>t</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;t&lt;2</annotation></semantics></math> is necessary and sufficient for convergence from any starting point.</li>
+<li>Explain why a poor starting point can produce a local rather than global solution in the Cauchy example.</li>
+<li>Derive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mo>ℓ</mo></mrow><mrow><mi>∂</mi><msub><mi>β</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{\partial\ell}{\partial\beta_j}=\sum_i x_{ij}(y_i-p_i)</annotation></semantics></math> for logistic regression.</li>
+<li>Show that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>X</mi><mi>⊤</mi></msup><mi>W</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">-X^\top W X</annotation></semantics></math> is negative semidefinite for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">W=\mathrm{diag}(p_i(1-p_i))</annotation></semantics></math>.</li>
+<li>In the Python script, vary the Cauchy step size and note when the likelihood ceases to improve at every step.</li>
+<li>In logistic regression, explain the difference between minimizing binary cross-entropy and maximizing Bernoulli log-likelihood.</li>
+<li>What makes a gradient-based method computationally more attractive than Newton's method in a very high-dimensional problem?</li>
+</ol></div>
+<div class="callout note lecture-note"><div class="label note-title">Next in the course</div>With gradient descent in place, we can next study <strong>step-size choice and stochastic gradient descent</strong>, followed later by proximal methods for nonsmooth penalties such as the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mo>ℓ</mo><mn>1</mn></msub><annotation encoding="application/x-tex">\ell_1</annotation></semantics></math>-norm.</div>
+
+
+<script src="../assets/early/lecture-07-labs.js"></script><script src="../assets/early/copy.js"></script></article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-2.html#problem-3" class="">Tutorial 2, problem 3 · Gradient descent in practice</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-06.html" class="page-turn previous"><small>← Previous</small><strong>Newton–Raphson</strong></a><a href="lecture-08.html" class="page-turn next"><small>Next →</small><strong>Regression as optimization</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#motivation">Why Do We Need Another Algorithm?</a></li><li><a href="#derivation">Deriving Gradient Ascent from a Local Model</a></li><li><a href="#descent">Gradient Descent and the Steepest Direction</a></li><li><a href="#steps">Step Size: When Does Gradient Descent Work?</a></li><li><a href="#quadratic-lab">Interactive Experiment A — Gradient Descent on a Quadratic</a></li><li><a href="#cauchy">Worked Example: Gradient Ascent for a Cauchy Likelihood</a></li><li><a href="#cauchy-lab">Interactive Experiment B — Cauchy Location and Starting Values</a></li><li><a href="#dimensions">Gradient Methods in Higher Dimensions</a></li><li><a href="#logistic">Logistic Regression: A Likelihood We Cannot Solve Explicitly</a></li><li><a href="#logistic-lab">Interactive Experiment C — Fit Logistic Regression</a></li><li><a href="#python">Python Practical</a></li><li><a href="#summary">Summary, Limitations, and Exercises</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

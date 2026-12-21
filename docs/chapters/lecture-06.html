@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Use curvature to estimate parameters in Gamma and Cauchy models.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Newton–Raphson for Maximum Likelihood · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <link rel="stylesheet" href="../assets/early/labs.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 6</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 6 <span>· Estimation and algorithms</span></p>
+          <h1>Newton–Raphson for Maximum Likelihood</h1>
+          <p class="lead">Use a local quadratic approximation to turn a score equation into a sequence of updates. Compare what happens to Newton’s method on a Gamma likelihood, a Cauchy likelihood and a ridge objective.</p>
+          
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#review">Recall from Lecture 5: No Closed-Form MLE</a></li><li><a href="#numerical">From an Analytic Answer to an Iterative Algorithm</a></li><li><a href="#derivation">Deriving Newton–Raphson from Taylor&#x27;s Formula</a></li><li><a href="#gamma">Worked Example: Newton–Raphson for the Gamma Shape MLE</a></li><li><a href="#gamma-lab">Interactive Experiment A — Gamma Likelihood</a></li><li><a href="#cauchy">Worked Example: Cauchy Location Likelihood</a></li><li><a href="#cauchy-lab">Interactive Experiment B — Starting Values Matter</a></li><li><a href="#multivariate">Newton–Raphson in Higher Dimensions</a></li><li><a href="#ridge">Ridge Regression: Why Newton Needs Only One Step</a></li><li><a href="#python">Python Practical</a></li><li><a href="#cautions">When Newton&#x27;s Method Can Fail</a></li><li><a href="#summary">Summary, Questions, and Practice</a></li></ol></details>
+        <article class="reading chapter-prose"><div class="callout key lecture-note"><div class="label note-title">Where we are in the course</div>
+  In Lecture 5, the Gamma shape likelihood led to a score equation involving the digamma function; we could identify an optimum, but not isolate it using elementary algebra. Today we <strong>compute</strong> that optimum. We begin with the one-dimensional Newton–Raphson method, examine its behavior on both concave and nonconcave likelihoods, and finish with the multivariate method applied to ridge regression.
+</div>
+<div class="bridge early-bridge">
+ <div class="box">Lectures 1–2<br><b>Calculus / Hessians</b></div><div class="box">Lecture 3<br><b>Optimization models</b></div><div class="box">Lecture 4<br><b>Convexity</b></div><div class="box">Lecture 5<br><b>MLE objectives</b></div><div class="box now">Lecture 6<br><b>Newton–Raphson</b></div>
+</div>
+<h2 id="review">1. Recall from Lecture 5: No Closed-Form MLE</h2>
+<p>Consider a random sample <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mover><mo>∼</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mover><mo>Gamma</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_n\overset{\mathrm{iid}}{\sim}\operatorname{Gamma}(\alpha,1)</annotation></semantics></math></span>, with unknown shape <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha&gt;0</annotation></semantics></math></span> and unit rate. Its density is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup></mrow><mrow><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x\mid\alpha)=\frac{x^{\alpha-1}e^{-x}}{\Gamma(\alpha)},\qquad x&gt;0.</annotation></semantics></math></span>
+<p>The likelihood, log-likelihood, and score are, respectively,</p>
+<div class="math-small"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub></mrow></msup><mrow><mi>Γ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow></mfrac><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>−</mi><mi>n</mi><mo>log</mo><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+L(\alpha\mid\mathbf x)&amp;=\frac{e^{-\sum_i x_i}}{\Gamma(\alpha)^n}\prod_{i=1}^{n}x_i^{\alpha-1},\\
+\ell(\alpha)&amp;=-n\log\Gamma(\alpha)+(\alpha-1)\sum_{i=1}^{n}\log x_i-\sum_{i=1}^{n}x_i,\\
+\ell'(\alpha)&amp;=\sum_{i=1}^{n}\log x_i-n\psi(\alpha),
+\end{aligned}</annotation></semantics></math></span></div>
+<p>where <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mi>d</mi><mrow><mi>d</mi><mi>α</mi></mrow></mfrac><mo>log</mo><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\psi(\alpha)=\frac{d}{d\alpha}\log\Gamma(\alpha)</annotation></semantics></math></span> is the <strong>digamma function</strong>. A stationary point must satisfy</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\psi(\alpha)=\frac{1}{n}\sum_{i=1}^{n}\log x_i.}</annotation></semantics></math></span>
+<p>The second derivative is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>n</mi><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>α</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\ell''(\alpha)=-n\psi_1(\alpha)&lt;0,\quad \alpha&gt;0,</annotation></semantics></math></span>
+<p>because the trigamma function <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>ψ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\psi_1(\alpha)=\psi'(\alpha)</annotation></semantics></math></span> is positive. Thus the log-likelihood is <strong>strictly concave</strong>; its unique maximum exists for positive observations, but the score equation has no elementary closed-form solution.</p>
+<div class="callout good lecture-note"><div class="label note-title">Key distinction</div>Having a unique optimal parameter is not the same as having a formula for it. This is why numerical optimization is needed.</div>
+
+<h2 id="numerical">2. From an Analytic Answer to an Iterative Algorithm</h2>
+<p>Given an objective <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\theta)</annotation></semantics></math></span>, our goal might be <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>⋆</mo></msup><mo>∈</mo><mo>arg</mo><msub><mo>max</mo><mi>θ</mi></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta^\star\in\arg\max_\theta f(\theta)</annotation></semantics></math></span> (a log-likelihood) or <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>⋆</mo></msup><mo>∈</mo><mo>arg</mo><msub><mo>min</mo><mi>θ</mi></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta^\star\in\arg\min_\theta f(\theta)</annotation></semantics></math></span> (a loss or negative log-likelihood).</p>
+<p>When the stationary equation <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta)=0</annotation></semantics></math></span> cannot be solved analytically, a numerical method starts at a guess <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math></span> and forms</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>0</mn></msub><mo>,</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">\theta_0,\theta_1,\theta_2,\ldots</annotation></semantics></math></span>
+<p>using a repeatable update. Good algorithms seek a stationary point while respecting the domain and, when possible, improving the objective.</p>
+<table><thead><tr><th>What we already know</th><th>What we want to find</th></tr></thead><tbody>
+<tr><td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\theta),\ f'(\theta),\ f''(\theta)</annotation></semantics></math></td><td>A numerical approximation to a stationary point</td></tr>
+<tr><td>Concavity / convexity</td><td>Whether a stationary point is globally optimal</td></tr>
+<tr><td>Starting value <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math></td><td>An iteration that approaches a solution</td></tr>
+</tbody></table>
+<div class="callout warn caution lecture-note"><div class="label note-title">A necessary qualification</div>Newton's method is a <em>local</em> iterative method. Even a strictly concave function does not, by concavity alone, guarantee that the <em>undamped</em> Newton iteration converges from every starting value. We will see how to safeguard it.</div>
+
+<h2 id="derivation">3. Deriving Newton–Raphson from Taylor's Formula</h2>
+<h3>3.1 Apply Newton's method to the score equation</h3>
+<p>At an interior optimum <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\theta^\star</annotation></semantics></math></span>, we expect <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>θ</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta^\star)=0</annotation></semantics></math></span>. Approximate the derivative at <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\theta^\star</annotation></semantics></math></span> by a first-order Taylor expansion around the current iterate <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\theta_k</annotation></semantics></math></span>:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>θ</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mrow><mo>=</mo><mn>0</mn></mrow></munder><mspace width="0.222em"></mspace><mo>≈</mo><mspace width="0.222em"></mspace><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>θ</mi><mo>⋆</mo></msup><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\underbrace{f'(\theta^\star)}_{=0}\ \approx\ f'(\theta_k)+(\theta^\star-\theta_k)f''(\theta_k).</annotation></semantics></math></span>
+<p>Solving the linear approximation for the unknown root gives</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>⋆</mo></msup><mo>≈</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mfrac><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta^\star\approx\theta_k-\frac{f'(\theta_k)}{f''(\theta_k)}.</annotation></semantics></math></span>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mfrac><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\theta_{k+1}=\theta_k-\frac{f'(\theta_k)}{f''(\theta_k)}.}</annotation></semantics></math></span>
+<p class="center">Newton–Raphson iteration in one dimension.</p></div>
+<p>Each step uses both the <strong>slope</strong> and the <strong>curvature</strong> at the current parameter value. Geometrically, it finds the zero of a tangent line to the derivative <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f'</annotation></semantics></math></span>.</p>
+<h3>3.2 Why it moves toward a maximum—locally</h3>
+<p>Suppose near the current point the objective is concave, so <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f''(\theta_k)&lt;0</annotation></semantics></math></span>. If <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta_k)&gt;0</annotation></semantics></math></span>, the Newton correction <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>f</mi><mi>′</mi><mi>/</mi><mi>f</mi><mi>″</mi></mrow><annotation encoding="application/x-tex">-f'/f''</annotation></semantics></math></span> is positive and the parameter moves right; if <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta_k)&lt;0</annotation></semantics></math></span>, it moves left. Near a strict maximum this tends to move toward the optimum.</p>
+<div class="callout note lecture-note"><div class="label note-title">Newton solves a root equation</div>The same update works algebraically for maximization and minimization: it solves <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(\theta)=0</annotation></semantics></math></span>. Whether the stationary point is a maximum, minimum, or neither depends on the curvature and the objective. The formula itself does not enforce maximization.</div>
+<h3>3.3 A few iterations on a simple example</h3>
+<p>Take <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(\theta)=-(\theta-3)^2</annotation></semantics></math></span>. Its derivatives are <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f'(\theta)=-2(\theta-3)</annotation></semantics></math></span> and <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">f''(\theta)=-2</annotation></semantics></math></span>. Starting at <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta_0=0</annotation></semantics></math></span>,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>−</mo><mfrac><mn>6</mn><mrow><mi>−</mi><mn>2</mn></mrow></mfrac><mo>=</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\theta_1=0-\frac{6}{-2}=3.</annotation></semantics></math></span>
+<p>The quadratic reaches its maximum in <strong>one step</strong>. For a nonquadratic likelihood, several iterations may be necessary.</p>
+<h3>3.4 When do we stop?</h3>
+<p>A simple stopping rule checks whether successive iterates are close:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>ε</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">|\theta_{k+1}-\theta_k|\le\varepsilon(1+|\theta_k|).</annotation></semantics></math></span>
+<p>In practice, also monitor <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|f'(\theta_k)|</annotation></semantics></math></span>, enforce a maximum number of iterations, and guard against near-zero curvature or leaving the admissible parameter space.</p>
+
+<h2 id="gamma">4. Worked Example: Newton–Raphson for the Gamma Shape MLE</h2>
+<p>Return to the Gamma log-likelihood from Section 1. Its first two derivatives are</p>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>ℓ</mo><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>n</mi><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\ell'(\alpha)=\sum_{i=1}^{n}\log x_i-n\psi(\alpha),\qquad
+\ell''(\alpha)=-n\psi_1(\alpha).}</annotation></semantics></math></span></div>
+<p>Putting these into Newton's formula,</p>
+<div class="math-small"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>α</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>α</mi><mi>k</mi></msub><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>−</mi><mi>n</mi><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>α</mi><mi>k</mi></msub><mo>+</mo><mfrac><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\alpha_{k+1}
+&amp;=\alpha_k-\frac{\sum_i\log x_i-n\psi(\alpha_k)}{-n\psi_1(\alpha_k)}\\
+&amp;=\alpha_k+\frac{\frac1n\sum_i\log x_i-\psi(\alpha_k)}{\psi_1(\alpha_k)}.
+\end{aligned}</annotation></semantics></math></span></div>
+<div class="callout good lecture-note"><div class="label note-title">Practical starting value</div>Since <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>X</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">E[X]=\alpha</annotation></semantics></math></span> for a Gamma distribution with shape <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span> and unit rate, the sample mean <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar x</annotation></semantics></math></span> is a reasonable initial guess. Here, <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha_0=2</annotation></semantics></math></span> is chosen to make the iterative path visible.</div>
+<p>Because the parameter must remain positive, an overly large Newton step may be invalid. One simple safeguard is <strong>step halving</strong>: try the full step, then halve it until the candidate is positive and the log-likelihood does not decrease.</p>
+<p>For teaching, compare two samples generated under <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\alpha_{\mathrm{true}}=5</annotation></semantics></math></span>: a small sample (<span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">n=10</annotation></semantics></math></span>) and a larger sample (<span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">n=1000</annotation></semantics></math></span>). Both may yield converged numerical MLEs, but the small-sample MLE can be farther from the generating value purely because of sampling variation.</p>
+
+<h2 id="gamma-lab">5. Interactive Experiment A — Gamma Likelihood</h2>
+<p>Change the sample size or starting point, then advance Newton one iteration at a time. The left plot shows the likelihood; the right plot shows Newton's <em>root-finding interpretation</em>, with the tangent to the score at the current iterate. Vertical markers distinguish the <strong>generating parameter</strong> from the <strong>sample MLE</strong>.</p>
+<div class="interactive early-lab" id="gamma-lab-widget">
+  <div class="widget-heading"><b>Gamma(shape, rate = 1)</b><span class="mini">Fixed Python-generated datasets; no re-randomization when controls change</span></div>
+  <div class="controls">
+    <label>Sample size <select id="gammaN"><option value="10">n = 10</option><option value="1000">n = 1,000</option></select></label>
+    <label>Initial shape α₀ <input id="gammaStart" type="number" value="2" min="0.2" max="14" step="0.2"></label>
+    <label class="checklabel"><input id="gammaSafe" type="checkbox" checked> Safeguarded Newton</label>
+    <button id="gammaStep" type="button">Next iteration</button><button id="gammaRun" type="button" class="primary">Run to stopping rule</button><button id="gammaReset" type="button" class="ghost">Reset</button>
+  </div>
+  <div class="metrics"><div><small>Current α</small><b id="gammaCurrent">2.0000</b></div><div><small>Sample MLE</small><b id="gammaMLE">—</b></div><div><small>Score ℓ′(α) / n</small><b id="gammaScore">—</b></div><div><small>Steps</small><b id="gammaCount">0</b></div></div>
+  <div class="plot-grid"><div><canvas id="gammaPlot" width="720" height="350" role="img" aria-label="Gamma log-likelihood and Newton iterates"></canvas><p class="caption">Blue curve: log-likelihood per observation, centered at the MLE. Red dashed: generating shape 5; green dashed: sample MLE.</p></div><div><canvas id="gammaScorePlot" width="720" height="350" role="img" aria-label="Gamma score and tangent line at current iteration"></canvas><p class="caption">Newton locates where the tangent to the score crosses zero; that crossing is the proposed next iterate.</p></div></div>
+  <p class="status" id="gammaStatus" aria-live="polite">Ready. Press “Next iteration.”</p>
+  <div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>αₖ</th><th>ℓ′(αₖ)/n</th><th>ℓ″(αₖ)/n</th><th>Next update</th></tr></thead><tbody id="gammaRows"></tbody></table></div>
+</div>
+<div class="callout warn caution lecture-note"><div class="label note-title">Observe two different questions</div>
+<em>Numerical convergence:</em> did Newton solve the sample's score equation? <em>Statistical accuracy:</em> is the resulting MLE close to the generating shape 5? These are not the same question. Larger samples tend to improve accuracy, but not deterministically for every realization.</div>
+
+<h2 id="cauchy">6. Worked Example: Cauchy Location Likelihood</h2>
+<p>Now consider a distribution whose likelihood <strong>need not be concave</strong>. Let <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math></span> be independent Cauchy observations with location <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∈</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">\mu\in\mathbb R</annotation></semantics></math></span> and known scale 1:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>π</mi><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="postfix">}</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x\mid\mu)=\frac{1}{\pi\{1+(x-\mu)^2\}}.</annotation></semantics></math></span>
+<p>The log-likelihood is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>n</mi><mo>log</mo><mi>π</mi><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\mu)=-n\log\pi-\sum_{i=1}^{n}\log\left[1+(x_i-\mu)^2\right].</annotation></semantics></math></span>
+<h3>6.1 Compute the score and curvature</h3>
+<p>Using the chain rule,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\ell'(\mu)=2\sum_{i=1}^{n}\frac{x_i-\mu}{1+(x_i-\mu)^2}.}</annotation></semantics></math></span>
+<p>Differentiating again,</p>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>1</mn></mrow><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\ell''(\mu)=2\sum_{i=1}^{n}\frac{(x_i-\mu)^2-1}{\left[1+(x_i-\mu)^2\right]^2}.}</annotation></semantics></math></span></div>
+<p>Unlike Gamma, this curvature can be <strong>positive or negative</strong> depending on the observations and current location. The log-likelihood is therefore not guaranteed to be globally concave.</p>
+<h3>6.2 The Newton iteration</h3>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>−</mo><mfrac><mrow><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>ℓ</mo><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\mu_{k+1}=\mu_k-\frac{\ell'(\mu_k)}{\ell''(\mu_k)}.}</annotation></semantics></math></span>
+<p>The sample <strong>median</strong> is a sensible initial guess. Unlike the ordinary mean, the theoretical mean of a Cauchy random variable is undefined, and an extreme observation can destabilize the sample mean.</p>
+<div class="callout danger caution lecture-note"><div class="label note-title">Key lesson: stationary does not mean globally optimal</div>A Cauchy likelihood may have several stationary points. Newton's method can converge to different local maxima, converge to a local minimum, or take an enormous step if the curvature is near zero. The starting value matters.</div>
+
+<h2 id="cauchy-lab">7. Interactive Experiment B — Starting Values Matter</h2>
+<p>Compare three reproducible Python Cauchy samples (each generated from location 5, scale 1, with four observations). In particular, the seed 33 sample includes a large outlier and produces multiple likelihood peaks. Change the initial location and watch the path of the unmodified Newton iteration.</p>
+<div class="interactive early-lab" id="cauchy-lab-widget">
+  <div class="widget-heading"><b>Cauchy(location μ, scale 1)</b><span class="mini">Raw Newton: intentionally not safeguarded, to expose its failure modes</span></div>
+  <div class="controls">
+   <label>Sample <select id="cauchySeed"><option value="33">Seed 33 (multiple peaks)</option><option value="10">Seed 10</option><option value="1">Seed 1</option></select></label>
+   <label>Start <select id="cauchyStartMode"><option value="median">Sample median</option><option value="7">μ₀ = 7</option><option value="19">μ₀ = 19</option><option value="custom">Custom value</option></select></label>
+   <label>Custom μ₀ <input type="number" id="cauchyCustom" value="7" step="0.5" disabled></label>
+   <button id="cauchyStep" type="button">Next iteration</button><button id="cauchyRun" type="button" class="primary">Run to stopping rule</button><button id="cauchyReset" type="button" class="ghost">Reset</button>
+  </div>
+  <div class="metrics"><div><small>Current μ</small><b id="cauchyCurrent">—</b></div><div><small>Score ℓ′(μ)</small><b id="cauchyScore">—</b></div><div><small>Curvature ℓ″(μ)</small><b id="cauchyHessian">—</b></div><div><small>Steps</small><b id="cauchyCount">0</b></div></div>
+  <div class="plot-one"><canvas id="cauchyPlot" width="1000" height="420" role="img" aria-label="Cauchy log-likelihood and Newton trajectory"></canvas></div>
+  <p class="caption" id="cauchyData">Observed data: —</p>
+  <p class="status" id="cauchyStatus" aria-live="polite">Ready. Compare different starting values.</p>
+  <div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>μₖ</th><th>ℓ′(μₖ)</th><th>ℓ″(μₖ)</th><th>Interpretation</th></tr></thead><tbody id="cauchyRows"></tbody></table></div>
+</div>
+<div class="callout note lecture-note"><div class="label note-title">What does a better initial guess mean?</div>Using the median can be reasonable, but it does <em>not</em> mathematically guarantee convergence to the global MLE. A practical global check in one dimension is to inspect the likelihood on a broad grid and refine promising peaks; even then, numerical checks should be distinguished from a proof of global optimality.</div>
+
+<h2 id="multivariate">8. Newton–Raphson in Higher Dimensions</h2>
+<p>Suppose now that <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mi>p</mi></msup><mo>→</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">f:\mathbb R^p\to\mathbb R</annotation></semantics></math></span> is twice differentiable and <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛉</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>p</mi></msup></mrow><annotation encoding="application/x-tex">\boldsymbol\theta\in\mathbb R^p</annotation></semantics></math></span>. Write its gradient and Hessian as</p>
+<div class="math-small"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>∂</mi><mi>f</mi><mi>/</mi><mi>∂</mi><msub><mi>θ</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>∂</mi><mi>f</mi><mi>/</mi><mi>∂</mi><msub><mi>θ</mi><mi>p</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>θ</mi><mi>i</mi></msub><mi>∂</mi><msub><mi>θ</mi><mi>j</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(\boldsymbol\theta)=\begin{pmatrix}\partial f/\partial\theta_1\\\vdots\\\partial f/\partial\theta_p\end{pmatrix},\qquad
+\nabla^2 f(\boldsymbol\theta)=\left[\frac{\partial^2f}{\partial\theta_i\partial\theta_j}\right]_{i,j=1}^p.</annotation></semantics></math></span></div>
+<p>At an interior stationary point, <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝛉</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f(\boldsymbol\theta^\star)=0</annotation></semantics></math></span>. Apply the multivariate Taylor approximation to the gradient:</p>
+<div class="math-result"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝛉</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mn>𝟎</mn></munder><mo>≈</mo><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝛉</mi><mo>⋆</mo></msup><mo>−</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\underbrace{\nabla f(\boldsymbol\theta^\star)}_{\mathbf0}\approx\nabla f(\boldsymbol\theta_k)+\nabla^2f(\boldsymbol\theta_k)(\boldsymbol\theta^\star-\boldsymbol\theta_k).</annotation></semantics></math></span></div>
+<p>Define the Newton direction <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐝</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf d_k</annotation></semantics></math></span> by solving the linear system</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝐝</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\nabla^2 f(\boldsymbol\theta_k)\mathbf d_k=-\nabla f(\boldsymbol\theta_k).}</annotation></semantics></math></span>
+<p>The update is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>𝛉</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>+</mo><msub><mi>𝐝</mi><mi>k</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\boldsymbol\theta_{k+1}=\boldsymbol\theta_k+\mathbf d_k.}</annotation></semantics></math></span>
+<p>If the Hessian is invertible, this is formally</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛉</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\boldsymbol\theta_{k+1}=\boldsymbol\theta_k-\left[\nabla^2f(\boldsymbol\theta_k)\right]^{-1}\nabla f(\boldsymbol\theta_k).</annotation></semantics></math></span>
+<div class="callout warn caution lecture-note"><div class="label note-title">In actual Python, solve the system</div>Use <code>np.linalg.solve(H, grad)</code>; do not explicitly compute <code>np.linalg.inv(H) @ grad</code>. Solving the linear system is typically more stable and efficient.</div>
+<p>For minimization, a positive-definite Hessian makes <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>∇</mi><mi>f</mi></mrow><annotation encoding="application/x-tex">-H^{-1}\nabla f</annotation></semantics></math></span> a strict descent direction whenever the gradient is nonzero. For maximization, a negative-definite Hessian gives an ascent direction. If the Hessian is indefinite or singular, an unmodified Newton step may be unreliable.</p>
+
+<h2 id="ridge">9. Ridge Regression: Why Newton Needs Only One Step</h2>
+<p>We revisit the ridge objective introduced in Lecture 5:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mi>λ</mi><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝛃</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mi>λ</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{Q(\boldsymbol\beta)=\frac12\|\mathbf y-X\boldsymbol\beta\|_2^2+\frac{\lambda}{2}\|\boldsymbol\beta\|_2^2,\qquad\lambda&gt;0.}</annotation></semantics></math></span>
+<p>Its derivatives are</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝛃</mi><mo>−</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>Q</mi><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla Q(\boldsymbol\beta)=(X^\top X+\lambda I_p)\boldsymbol\beta-X^\top\mathbf y,\qquad \nabla^2Q=X^\top X+\lambda I_p.</annotation></semantics></math></span>
+<p>Substituting in Newton's iteration gives</p>
+<div class="math-small"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>𝛃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>𝛃</mi><mi>k</mi></msub><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>𝛃</mi><mi>k</mi></msub><mo>−</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo stretchy="true" form="postfix">]</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><menclose notation="box"><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>=</mo><msub><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow></menclose><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\boldsymbol\beta_{k+1}
+&amp;=\boldsymbol\beta_k-(X^\top X+\lambda I_p)^{-1}\left[(X^\top X+\lambda I_p)\boldsymbol\beta_k-X^\top\mathbf y\right]\\
+&amp;=\boxed{(X^\top X+\lambda I_p)^{-1}X^\top\mathbf y=\widehat{\boldsymbol\beta}_{\mathrm{ridge}}}.
+\end{aligned}</annotation></semantics></math></span></div>
+<div class="callout good lecture-note"><div class="label note-title">Why this is a special case</div>Ridge is quadratic and its Hessian is constant and positive definite. Newton's quadratic approximation is therefore exact. With a full Newton step, the global minimizer is reached in a single iteration from <em>any</em> starting coefficient vector (in exact arithmetic).</div>
+<h3>9.1 Interactive 2D ridge example</h3>
+<p>Use the fixed design <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">X=\bigl[(1,0),(1,1),(1,2),(1,3)\bigr]^\top</annotation></semantics></math></span> and response <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf y=(1,2,2,4)^\top</annotation></semantics></math></span>. Change the ridge penalty or the initial coefficient vector. The contours represent a positive-definite quadratic; the Newton arrow goes straight to its unique optimum.</p>
+<div class="interactive early-lab" id="ridge-lab-widget">
+ <div class="widget-heading"><b>2D ridge: one-step Newton</b><span class="mini">Contour levels of the objective above its minimum</span></div>
+ <div class="controls"><label>λ <input id="ridgeLam" type="range" min="0.2" max="5" step="0.1" value="1.5"><span id="ridgeLamLabel">1.5</span></label>
+ <label>Initial β₀,₁ <input id="ridgeB0" type="number" min="-6" max="6" step="0.5" value="-1"></label><label>Initial β₀,₂ <input id="ridgeB1" type="number" min="-6" max="6" step="0.5" value="4"></label>
+ <button id="ridgeStep" type="button" class="primary">Take one Newton step</button><button id="ridgeReset" type="button" class="ghost">Reset</button></div>
+ <div class="metrics"><div><small>Starting β</small><b id="ridgeStartText">—</b></div><div><small>Exact β*</small><b id="ridgeSolution">—</b></div><div><small>Current β</small><b id="ridgeCurrent">—</b></div><div><small>Current Q − Q*</small><b id="ridgeGap">—</b></div></div>
+ <div class="plot-one"><canvas id="ridgePlot" width="1000" height="410" role="img" aria-label="Ridge objective contour plot and one-step Newton path"></canvas></div>
+ <p id="ridgeStatus" class="status" aria-live="polite">The initial point is displayed. Take one Newton step.</p>
+</div>
+
+
+<h2 id="python">10. Python Practical</h2><p>Run the Gamma, Cauchy and ridge examples with NumPy, SciPy and Matplotlib. Compare the iteration paths with the experiments above.</p><details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><p class="early-code-actions"><a href="../assets/early/lecture-06-examples.py" download="lecture-06-examples.py">Download Python script</a><button type="button" class="early-copy" data-copy-id="pyCode">Copy code</button><span role="status"></span></p><pre><code class="language-python" id="pyCode">"""MATH-224 Lecture 6: Newton-Raphson for likelihood optimization.
+
+
+Notes:
+  * Newton's method does not generally have global-convergence guarantees.
+  * A convergence check on the increment alone does not prove a global optimum.
+"""
+from __future__ import annotations
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import digamma, polygamma, gammaln
+
+# ----------------------------------------------------------
+# 1. GAMMA(shape=alpha, rate=1) likelihood
+# ----------------------------------------------------------
+def gamma_ll(a: float, data: np.ndarray) -&gt; float:
+    if a &lt;= 0:
+        return -np.inf
+    n = len(data)
+    return (a - 1.0) * np.log(data).sum() - data.sum() - n * gammaln(a)
+
+
+def gamma_score(a: float, data: np.ndarray) -&gt; float:
+    return float(np.log(data).sum() - len(data) * digamma(a))
+
+
+def gamma_hessian(a: float, data: np.ndarray) -&gt; float:
+    return float(-len(data) * polygamma(1, a))
+
+
+def gamma_newton(data: np.ndarray, a0: float = 2.0,
+                 tol: float = 1e-9, max_iter: int = 60,
+                 safeguard: bool = True) -&gt; tuple[np.ndarray, str]:
+    """Newton iteration with optional step-halving to keep a&gt;0 and improve ll."""
+    if a0 &lt;= 0:
+        raise ValueError("Initial shape must be positive")
+    path = [float(a0)]
+    for _ in range(max_iter):
+        a = path[-1]
+        score, hess = gamma_score(a, data), gamma_hessian(a, data)
+        step = -score / hess
+        scale = 1.0
+        new_a = a + step
+        if safeguard:
+            for _ in range(60):
+                if new_a &gt; 0 and np.isfinite(new_a) and gamma_ll(new_a, data) &gt;= gamma_ll(a, data) - 1e-10:
+                    break
+                scale *= 0.5
+                new_a = a + scale * step
+            else:
+                return np.asarray(path), "line search failed"
+        elif new_a &lt;= 0 or not np.isfinite(new_a):
+            return np.asarray(path), "left the positive parameter domain"
+        path.append(float(new_a))
+        if abs(new_a - a) &lt;= tol * (1 + abs(a)):
+            return np.asarray(path), "step tolerance reached"
+    return np.asarray(path), "maximum iterations reached"
+
+
+def plot_gamma_samples() -&gt; None:
+    rng = np.random.default_rng(100)
+    true_alpha = 5.0
+    # Generate the samples with NumPy's random number generator.
+    datasets = {10: rng.gamma(shape=true_alpha, scale=1.0, size=10),
+                1000: rng.gamma(shape=true_alpha, scale=1.0, size=1000)}
+    for n, data in datasets.items():
+        path, status = gamma_newton(data, a0=2.0, safeguard=True)
+        grid = np.linspace(0.3, 10.0, 400)  # start above zero: Gamma shape &gt; 0
+        ll_per_obs = np.array([gamma_ll(a, data) / n for a in grid])
+        plt.figure(figsize=(7.6, 4.7))
+        plt.plot(grid, ll_per_obs, label="Log-likelihood / n")
+        plt.axvline(true_alpha, color="red", ls="--", label="Generating shape")
+        plt.axvline(path[-1], color="blue", ls="--", label="Computed MLE")
+        plt.plot(path, [gamma_ll(a, data) / n for a in path],
+                 "o-", ms=4, label="Newton iterates")
+        plt.xlabel(r"Shape $\alpha$")
+        plt.ylabel(r"$\ell(\alpha)/n$")
+        plt.title(f"Gamma likelihood: n={n}")
+        plt.legend()
+        plt.tight_layout()
+        plt.show()
+        print(f"Gamma n={n}: shape truth={true_alpha:.3f}, "
+              f"MLE={path[-1]:.6f}, iterations={len(path)-1}, {status}")
+
+
+# ----------------------------------------------------------
+# 2. CAUCHY(location=mu, scale=1) likelihood
+# ----------------------------------------------------------
+def cauchy_ll(mu: float, data: np.ndarray) -&gt; float:
+    r = data - mu
+    return float(-len(data) * np.log(np.pi) - np.log1p(r * r).sum())
+
+
+def cauchy_score(mu: float, data: np.ndarray) -&gt; float:
+    r = data - mu
+    return float((2.0 * r / (1.0 + r * r)).sum())
+
+
+def cauchy_hessian(mu: float, data: np.ndarray) -&gt; float:
+    r = data - mu
+    return float((2.0 * (r * r - 1.0) / (1.0 + r * r) ** 2).sum())
+
+
+def cauchy_newton(data: np.ndarray, mu0: float,
+                  tol: float = 1e-8, max_iter: int = 40) -&gt; tuple[np.ndarray, str]:
+    """Raw Newton steps: deliberately show bad starts and nonconcavity."""
+    path = [float(mu0)]
+    for _ in range(max_iter):
+        mu = path[-1]
+        score, hess = cauchy_score(mu, data), cauchy_hessian(mu, data)
+        if abs(hess) &lt; 1e-9:
+            return np.asarray(path), "near-zero curvature (unsafe step)"
+        next_mu = mu - score / hess
+        if not np.isfinite(next_mu) or abs(next_mu) &gt; 1e7:
+            return np.asarray(path), "divergence / numerical overflow"
+        path.append(float(next_mu))
+        if abs(next_mu - mu) &lt; tol:
+            kind = "local maximum" if cauchy_hessian(next_mu, data) &lt; 0 else "not a local maximum"
+            return np.asarray(path), f"step tolerance reached; {kind}"
+    return np.asarray(path), "maximum iterations reached"
+
+
+def plot_cauchy_examples() -&gt; None:
+    for seed in [1, 10, 33]:
+        rng = np.random.default_rng(seed)
+        data = 5 + rng.standard_cauchy(size=4)
+        grid = np.linspace(-10, 40, 1000)
+        vals = np.array([cauchy_ll(mu, data) for mu in grid])
+        plt.figure(figsize=(8, 4.8))
+        plt.plot(grid, vals, color="black", label="Cauchy log-likelihood")
+        for mu0, color, label in [(float(np.median(data)), "blue", "sample median"),
+                                  (7.0, "red", "start = 7"),
+                                  (19.0, "green", "start = 19")]:
+            path, status = cauchy_newton(data, mu0)
+            valid = path[(path &gt;= grid[0]) &amp; (path &lt;= grid[-1])]
+            plt.plot(valid, [cauchy_ll(mu, data) for mu in valid],
+                     "o-", color=color, label=f"{label}: {status}", alpha=.85)
+        plt.axvline(5, color="gray", ls="--", label="Generating location")
+        plt.xlabel(r"Location $\mu$")
+        plt.ylabel("Log-likelihood")
+        plt.title(f"Cauchy likelihood, n=4, NumPy seed={seed}")
+        plt.legend(fontsize=8)
+        plt.tight_layout()
+        plt.show()
+        print(f"Cauchy seed={seed}, data={np.round(data, 3)}")
+
+
+# ----------------------------------------------------------
+# 3. RIDGE REGRESSION: one exact Newton step
+# ----------------------------------------------------------
+def ridge_newton_example() -&gt; None:
+    X = np.array([[1.0, 0.0], [1.0, 1.0],
+                  [1.0, 2.0], [1.0, 3.0]])
+    y = np.array([1.0, 2.0, 2.0, 4.0])
+    lam = 1.5  # includes penalty on both coefficients in this demonstration
+    start = np.array([-1.0, 4.0])
+    H = X.T @ X + lam * np.eye(X.shape[1])
+    grad = H @ start - X.T @ y
+    beta1 = start - np.linalg.solve(H, grad)  # use solve, not an explicit inverse
+    beta_star = np.linalg.solve(H, X.T @ y)
+    print("Ridge beta after 1 Newton step:", beta1)
+    print("Ridge analytic minimizer:      ", beta_star)
+    print("Difference (numerical rounding):", np.linalg.norm(beta1 - beta_star))
+    assert np.allclose(beta1, beta_star)
+
+
+if __name__ == "__main__":
+    plot_gamma_samples()
+    plot_cauchy_examples()
+    ridge_newton_example()
+</code></pre></details>
+<h3>10.1 Key Python commands</h3>
+<table><thead><tr><th>Computation</th><th>Python</th></tr></thead><tbody>
+<tr><td>Digamma function <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\psi(\alpha)</annotation></semantics></math></span></td><td><code>scipy.special.digamma(alpha)</code></td></tr>
+<tr><td>Trigamma function <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\psi_1(\alpha)</annotation></semantics></math></span></td><td><code>scipy.special.polygamma(1, alpha)</code></td></tr>
+<tr><td>Log Gamma <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log\Gamma(\alpha)</annotation></semantics></math></span></td><td><code>scipy.special.gammaln(alpha)</code></td></tr>
+<tr><td>Solve the Newton linear system</td><td><code>np.linalg.solve(H, grad)</code></td></tr>
+<tr><td>Draw log-likelihood and Newton paths</td><td><code>matplotlib.pyplot</code></td></tr>
+</tbody></table>
+
+<h2 id="cautions">11. When Newton's Method Can Fail</h2>
+<table><thead><tr><th>Problem</th><th>What can happen</th><th>Possible remedy</th></tr></thead><tbody>
+<tr><td>Bad starting value</td><td>Converges to an unwanted stationary point</td><td>Use a sensible initialization; compare several starts</td></tr>
+<tr><td>Very small / zero second derivative</td><td>Huge or undefined step</td><td>Check curvature; damp or regularize the step</td></tr>
+<tr><td>Leaves the valid parameter domain</td><td>Likelihood cannot be evaluated</td><td>Backtracking / parameter transformation</td></tr>
+<tr><td>Nonconcave log-likelihood</td><td>Different local maxima or even local minima</td><td>Multiple starts and objective comparisons</td></tr>
+<tr><td>Singular / indefinite multivariate Hessian</td><td>Linear system fails or wrong direction</td><td>Modified Newton methods, line search, trust regions</td></tr>
+<tr><td>Stopping only because steps are small</td><td>False confidence in a solution</td><td>Check gradient, objective, and Hessian signs as well</td></tr>
+</tbody></table>
+<div class="callout warn caution lecture-note"><div class="label note-title">Correct reading of the convergence statement</div>Strict concavity guarantees that an <em>existing stationary point</em> is the unique global maximizer. It does <strong>not</strong> guarantee that raw Newton–Raphson reaches that point from an arbitrary start. With suitable regularity and a starting point sufficiently close to a nonsingular solution, Newton has rapid (typically quadratic) local convergence.</div>
+
+<h2 id="summary">12. Summary, Questions, and Practice</h2>
+<div class="summary"><h3>What students should remember</h3><ul>
+<li>Newton's method solves the stationary equation by locally linearizing the derivative.</li>
+<li>One-dimensional update: <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>−</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k-f'(\theta_k)/f''(\theta_k)</annotation></semantics></math></span>.</li>
+<li>Multivariate update: solve <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>k</mi></msub><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">H_kd_k=-g_k</annotation></semantics></math></span>, then set <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><msub><mi>d</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\theta_{k+1}=\theta_k+d_k</annotation></semantics></math></span>.</li>
+<li>Gamma likelihood: strictly concave, unique sample MLE, no elementary closed form.</li>
+<li>Cauchy likelihood: can be nonconcave, so starting values and curvature matter.</li>
+<li>Ridge objective: quadratic, so a full Newton step reaches the minimizer exactly.</li>
+</ul></div>
+<div class="exercise lecture-note"><div class="label note-title">Tutorial / homework exercises</div><ol>
+<li>Derive Newton's update for maximizing <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msup><mi>θ</mi><mn>4</mn></msup><mo>+</mo><mn>2</mn><msup><mi>θ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(\theta)=-\theta^4+2\theta^2</annotation></semantics></math></span>. Find the stationary points and classify them. Try starts near <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta=0</annotation></semantics></math></span> and <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\theta=2</annotation></semantics></math></span>.</li>
+<li>For the Gamma sample of size 10, compute the first two Newton updates from <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha_0=2</annotation></semantics></math></span> using the Python functions. Explain why changing the sample size changes the MLE but not the Newton formula.</li>
+<li>For Cauchy data, compute <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell'(\mu)</annotation></semantics></math></span> and <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell''(\mu)</annotation></semantics></math></span> at several starting points. Why might <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ell''(\mu)&gt;0</annotation></semantics></math></span> be problematic for maximization?</li>
+<li>Implement the multivariate Newton iteration for unpenalized linear regression when <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\top X</annotation></semantics></math></span> is invertible. How many full Newton steps are needed?</li>
+<li>Explain why ridge's <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">X^\top X+\lambda I</annotation></semantics></math></span> is always positive definite for <span class="math"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math></span>.</li>
+<li>Design a safeguarded Newton method that halves its step if it would leave the admissible parameter domain or reduce the log-likelihood.</li>
+</ol></div>
+<div class="callout key lecture-note"><div class="label note-title">Looking ahead</div>Newton uses curvature information through the Hessian. In the next method, <strong>gradient ascent/descent</strong>, we will see how to optimize using only first derivatives, and compare speed, computational cost, and stability.</div>
+<p class="small"> </p>
+
+<script src="../assets/early/lecture-06-labs.js"></script><script src="../assets/early/copy.js"></script></article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-2.html#problem-2" class="">Tutorial 2, problem 2 · Newton–Raphson for likelihoods</a><a href="../tutorials/tutorial-2.html#problem-3" class="">Tutorial 2, problem 3 · Numerical optimization in practice</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-05.html" class="page-turn previous"><small>← Previous</small><strong>Likelihood and estimation</strong></a><a href="lecture-07.html" class="page-turn next"><small>Next →</small><strong>Gradient ascent and descent</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#review">Recall from Lecture 5: No Closed-Form MLE</a></li><li><a href="#numerical">From an Analytic Answer to an Iterative Algorithm</a></li><li><a href="#derivation">Deriving Newton–Raphson from Taylor&#x27;s Formula</a></li><li><a href="#gamma">Worked Example: Newton–Raphson for the Gamma Shape MLE</a></li><li><a href="#gamma-lab">Interactive Experiment A — Gamma Likelihood</a></li><li><a href="#cauchy">Worked Example: Cauchy Location Likelihood</a></li><li><a href="#cauchy-lab">Interactive Experiment B — Starting Values Matter</a></li><li><a href="#multivariate">Newton–Raphson in Higher Dimensions</a></li><li><a href="#ridge">Ridge Regression: Why Newton Needs Only One Step</a></li><li><a href="#python">Python Practical</a></li><li><a href="#cautions">When Newton&#x27;s Method Can Fail</a></li><li><a href="#summary">Summary, Questions, and Practice</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

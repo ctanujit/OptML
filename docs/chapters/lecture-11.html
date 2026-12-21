@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Quadratic models, quasi-Newton methods, and constrained optimality.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Smooth Optimization: Quadratics, Quasi-Newton, and Constraints · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <link rel="stylesheet" href="../assets/late/labs.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 11</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 11 <span>· Advanced methods and synthesis</span></p>
+          <h1>Smooth Optimization: Quadratics, Quasi-Newton, and Constraints</h1>
+          <p class="lead">Explore how curvature, feasible directions, and starting values affect an optimizer. Compare exact line search, Newton, and BFGS before testing optimality on the boundary.</p>
+          <div class="resource-links"><a href="lecture-11-companion.html" class="">Open the quadratic optimization lab →</a></div>
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#l9-overview">Where this lecture fits</a></li><li><a href="#l9-quadratic">A quadratic objective in matrix form</a></li><li><a href="#l9-steps">Gradient descent and the optimal step along its direction</a></li><li><a href="#l9-newton">Newton and quasi-Newton methods</a></li><li><a href="#l9-equality">Equality constraints: connect back to Lagrange multipliers</a></li><li><a href="#l9-kkt">Inequalities and the KKT conditions</a></li><li><a href="#l9-nonconvex">Nonconvex objectives: inspect, safeguard, and use multiple starts</a></li><li><a href="#l9-python">Python practical: make the numerical result interpretable</a></li><li><a href="#l9-practice">Practice and self-check</a></li><li><a href="#l9-summary">What to carry into the next chapter</a></li><li><a href="#python-download">Complete Python companion</a></li></ol></details>
+        <article class="late-chapter reading chapter-prose"><section>
+<h2 id="l9-overview">1. Where this lecture fits</h2>
+<p>In Lectures 5–8, we constructed likelihoods and used derivatives to estimate parameters. Gradient descent gave a simple update, and Newton's method used curvature to refine that update. We now ask three further questions: <strong>How should we choose the step? What if the Hessian is inconvenient? What changes when parameters must satisfy a constraint?</strong></p>
+<p>A small quadratic problem will connect these questions. It is simple enough to solve by hand, yet rich enough to show why gradient descent can zigzag and why Newton's method can behave differently. We then extend the ideas to constraints and to an objective with more than one local minimum.</p>
+<div class="definition"><strong>Learning outcomes.</strong> By the end, you should be able to compute a quadratic's gradient and Hessian; derive the best step along a negative-gradient direction; carry out a matrix Newton update; explain what quasi-Newton methods approximate; solve a small constrained problem using Lagrange multipliers or KKT conditions; and use multiple starts to investigate a nonconvex objective.</div>
+<div class="callout"><strong>One sign convention throughout.</strong> We minimize an objective <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. For maximum likelihood estimation, take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\theta)=-\ell(\theta)</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>ℓ</mo><annotation encoding="application/x-tex">\ell</annotation></semantics></math> is the log-likelihood. A decrease in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> then means an increase in the log-likelihood. The optimization ideas do not require Fisher information, confidence intervals, or hypothesis tests.</div>
+<p><strong>Study route.</strong> Work through the examples and the four experiments. Expand the optional derivations when reviewing the notes. The Python companion reproduces the numerical examples and saves four figures; it is also available using the download button above. Its BFGS calculation uses SciPy, while the other algorithms expose their update steps directly.</p>
+</section>
+
+<section>
+<h2 id="l9-quadratic">2. A quadratic objective in matrix form</h2>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">x\in\mathbb R^d</annotation></semantics></math>, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>d</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">A\in\mathbb R^{d\times d}</annotation></semantics></math> be symmetric, and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">b\in\mathbb R^d</annotation></semantics></math>. Consider</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>x</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi><mo>−</mo><msup><mi>b</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x)=\frac12x^TAx-b^Tx+c.</annotation></semantics></math></span>
+<p>The factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> makes differentiation convenient; the constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> changes function values but does not change the minimizer. For a symmetric matrix,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>x</mi><mo>−</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(x)=Ax-b,\qquad \nabla^2f(x)=A.</annotation></semantics></math></span>
+<p>These are the matrix versions of differentiating <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>−</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">ax^2/2-bx+c</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> were not symmetric, the gradient of the quadratic term would involve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>+</mo><msup><mi>A</mi><mi>T</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(A+A^T)/2</annotation></semantics></math>. In this lecture, symmetry is part of the model.</p>
+<div class="definition"><strong>Positive definite.</strong> A symmetric matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is positive definite, written <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math>, when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>T</mi></msup><mi>A</mi><mi>v</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v^TAv&gt;0</annotation></semantics></math> for every nonzero <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>. For this quadratic, positive definiteness gives strict convexity and a unique minimizer. Setting the gradient equal to zero gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax^*=b</annotation></semantics></math>. In computation, solve this linear system; do not explicitly construct <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">A^{-1}</annotation></semantics></math>.</div>
+<div class="example">
+<h3>Running example</h3>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>c</mi><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix},\qquad b=\begin{pmatrix}1\\2\end{pmatrix},\qquad c=0.</annotation></semantics></math></span>
+<p>Expanding the matrix product gives</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x_1,x_2)=2x_1^2+x_1x_2+\frac32x_2^2-x_1-2x_2.</annotation></semantics></math></span>
+<p>Hence</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla f(x)=\begin{pmatrix}4x_1+x_2-1\\x_1+3x_2-2\end{pmatrix}.</annotation></semantics></math></span>
+<p>The two equations <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4x_1+x_2=1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x_1+3x_2=2</annotation></semantics></math> give</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>11</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn><mi>/</mi><mn>11</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.090909</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.636364</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mn>15</mn><mn>22</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">x^*=\begin{pmatrix}1/11\\7/11\end{pmatrix}\approx\begin{pmatrix}0.090909\\0.636364\end{pmatrix},\qquad f(x^*)=-\frac{15}{22}.</annotation></semantics></math></span>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math>: its leading principal minors are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">4&gt;0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>11</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\det(A)=11&gt;0</annotation></semantics></math>. Thus the stationary point is the unique global minimum.</p>
+</div>
+<p>Subtracting the optimum gives a useful expression:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x)-f(x^*)=\frac12(x-x^*)^TA(x-x^*).</annotation></semantics></math></span>
+<p>Every level curve is an ellipse centred at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>*</mo></msup><annotation encoding="application/x-tex">x^*</annotation></semantics></math>. Directions of large curvature are steep; directions of small curvature are flatter. This geometry will determine how an algorithm moves.</p>
+<div class="callout"><strong>Connection to Lecture 8.</strong> For a least-squares objective <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mi>β</mi><mo>−</mo><mi>y</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\beta)=\|X\beta-y\|_2^2/(2n)</annotation></semantics></math>, we have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">A=X^TX/n</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mi>y</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">b=X^Ty/n</annotation></semantics></math>. Positive definiteness requires linearly independent columns of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. A rank-deficient design can have multiple minimizers, so the unique-minimum and one-step-solve statements below need that qualification.</div>
+</section>
+
+<section>
+<h2 id="l9-steps">3. Gradient descent and the optimal step along its direction</h2>
+<h3>3.1 Fixed-step gradient descent</h3>
+<p>At the current point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math>, write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>=</mo><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">g_k=\nabla f(x_k)=Ax_k-b</annotation></semantics></math>. Gradient descent uses</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>g</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{k+1}=x_k-\alpha g_k.</annotation></semantics></math></span>
+<p>The direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">-g_k</annotation></semantics></math>. The positive number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> controls how far we travel. Choosing a direction and choosing a distance are separate decisions.</p>
+<div class="example"><strong>First two fixed steps.</strong> Start at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_0=(0,0)^T</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha=1/4</annotation></semantics></math>. Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">g_0=(-1,-2)^T</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_1=(1/4,1/2)^T</annotation></semantics></math>. At this new point, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">g_1=(1/2,-1/4)^T</annotation></semantics></math>. Therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>9</mn><mi>/</mi><mn>16</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_2=x_1-\frac14g_1=(1/8,9/16)^T</annotation></semantics></math>. We recompute the gradient after each update; we do not repeatedly use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>0</mn></msub><annotation encoding="application/x-tex">g_0</annotation></semantics></math>.</div>
+<p>For a positive-definite quadratic, the fixed-step iteration converges from every initial point whenever</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mfrac><mn>2</mn><mrow><msub><mi>λ</mi><mo>max</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">0\lt\alpha\lt\frac{2}{\lambda_{\max}(A)}.</annotation></semantics></math></span>
+<p>In our example, the largest eigenvalue is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>7</mn><mo>+</mo><msqrt><mn>5</mn></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>≈</mo><mn>4.618034</mn></mrow><annotation encoding="application/x-tex">(7+\sqrt5)/2\approx4.618034</annotation></semantics></math>, so the upper limit is approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.433085</mn><annotation encoding="application/x-tex">0.433085</annotation></semantics></math>. A step of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.25</mn><annotation encoding="application/x-tex">0.25</annotation></semantics></math> is safe. A step larger than the limit can amplify error. Even a stable step can produce alternating directions or slow progress along a flat direction.</p>
+<details class="optional"><summary>Optional derivation: where does the step-size bound come from?</summary>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>k</mi></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msup><mi>x</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">e_k=x_k-x^*</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax^*=b</annotation></semantics></math>, we get <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>α</mi><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>e</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">e_{k+1}=(I-\alpha A)e_k</annotation></semantics></math>. Along an eigenvector of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> with eigenvalue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_i&gt;0</annotation></semantics></math>, the corresponding error is multiplied by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>α</mi><msub><mi>λ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1-\alpha\lambda_i</annotation></semantics></math>. It decreases in magnitude when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mn>1</mn><mo>−</mo><mi>α</mi><msub><mi>λ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|1-\alpha\lambda_i|\lt1</annotation></semantics></math>. Requiring this in every eigendirection gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>2</mn><mi>/</mi><msub><mi>λ</mi><mo>max</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0\lt\alpha\lt2/\lambda_{\max}(A)</annotation></semantics></math>. At the upper boundary, a component in the largest-eigenvalue direction alternates without shrinking. A specially chosen start can miss an unstable direction, which is why this is the condition for convergence <em>from every start</em>.</p>
+</details>
+<h3>3.2 Exact line search: optimize a one-variable function</h3>
+<p>Instead of fixing the same distance each time, minimize the objective along the chosen line. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k\ne0</annotation></semantics></math>, define</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi(\alpha)=f(x_k-\alpha g_k).</annotation></semantics></math></span>
+<p>Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is quadratic, expansion is exact:</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>α</mi><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>k</mi></msub><mo>+</mo><mfrac><msup><mi>α</mi><mn>2</mn></msup><mn>2</mn></mfrac><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi(\alpha)=f(x_k)-\alpha g_k^Tg_k+\frac{\alpha^2}{2}g_k^TAg_k.</annotation></semantics></math></span>
+<p>Differentiating this scalar function gives</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>k</mi></msub><mo>+</mo><mi>α</mi><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi'(\alpha)=-g_k^Tg_k+\alpha g_k^TAg_k.</annotation></semantics></math></span>
+<p>The denominator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">g_k^TAg_k</annotation></semantics></math> is positive because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k\ne0</annotation></semantics></math>. Thus</p>
+<div class="theorem"><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>k</mi></msub></mrow><mrow><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><msub><mi>g</mi><mi>k</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\alpha_k=\frac{g_k^Tg_k}{g_k^TAg_k},\qquad x_{k+1}=x_k-\alpha_k g_k.}</annotation></semantics></math></span>
+<p>This is <strong>steepest descent with exact line search</strong> in the Euclidean norm. The step is optimal along the current negative-gradient line. It is not generally the step that reaches the global minimizer in one iteration.</p></div>
+<div class="warning"><strong>Stop before dividing.</strong> If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k=0</annotation></semantics></math>, the optimum has already been reached for this positive-definite quadratic. The step formula would become <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>, so check the gradient norm first.</div>
+<div class="example"><strong>Exact steps for the running example.</strong> At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_0=0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mn>0</mn><mi>T</mi></msubsup><msub><mi>g</mi><mn>0</mn></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">g_0^Tg_0=5</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mn>0</mn><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mn>0</mn></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">g_0^TAg_0=20</annotation></semantics></math>. Hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha_0=1/4</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_1=(1/4,1/2)^T</annotation></semantics></math>, the same first step as before. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">g_1=(1/2,-1/4)^T</annotation></semantics></math>, giving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">\alpha_1=1/3</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>,</mo><mn>7</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_2=(1/12,7/12)^T</annotation></semantics></math>. The second step changes because the local direction has changed.</div>
+<h3>3.3 Why can the path zigzag?</h3>
+<p>Exact line search stops when further movement along the current line would not improve the objective. Consequently,</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>T</mi></msubsup><msub><mi>g</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g_{k+1}^Tg_k=0.</annotation></semantics></math></span>
+<p>Consecutive gradients are perpendicular. This does not mean that the path heads directly toward <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>*</mo></msup><annotation encoding="application/x-tex">x^*</annotation></semantics></math>; in a long, narrow valley, successive directions can cross the valley repeatedly. A large ratio <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mo>max</mo></msub><mi>/</mi><msub><mi>λ</mi><mo>min</mo></msub></mrow><annotation encoding="application/x-tex">\lambda_{\max}/\lambda_{\min}</annotation></semantics></math>, called the spectral condition number here, signals very different curvatures in different directions.</p>
+<details class="optional"><summary>Optional two-line verification of orthogonality</summary><p>For a quadratic, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>A</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>b</mi><mo>=</mo><msub><mi>g</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">g_{k+1}=A(x_k-\alpha_k g_k)-b=g_k-\alpha_k Ag_k</annotation></semantics></math>. Therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>g</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>k</mi></msub><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k^Tg_{k+1}=g_k^Tg_k-\alpha_k g_k^TAg_k=0</annotation></semantics></math>. The result uses the exact step; it need not hold for a fixed or approximate step.</p></details>
+<div class="demo" id="l9-matrix-demo">
+<h3>Experiment 1 — Compare paths on the same quadratic</h3>
+<p>Choose the geometry and method. Adjust a fixed step, then run 12 updates. Try the elongated case with a step above its displayed stability limit. Controls restart the calculation so comparisons always begin at the chosen initial point.</p>
+<div class="controls">
+<label class="control">Geometry <select id="l9-q-case"><option value="standard">Running example: A = [[4,1],[1,3]]</option><option value="elongated">Elongated: A = [[10,9],[9,10]]</option><option value="round">Round: A = 3I</option></select></label>
+<label class="control">Method <select id="l9-q-method"><option value="exact">GD with exact line search</option><option value="fixed">GD with fixed step</option><option value="newton">Newton, full step</option></select></label>
+<label class="control">Fixed step <input id="l9-q-alpha" type="range" min="0.01" max="0.7" step="0.01" value="0.25"><output id="l9-q-alpha-val">0.25</output></label>
+<label class="control">Starting x₁ <input id="l9-q-x" type="number" min="-3" max="3" step="0.25" value="0"></label>
+<label class="control">Starting x₂ <input id="l9-q-y" type="number" min="-3" max="3" step="0.25" value="0"></label>
+<button type="button" id="l9-q-step">One update</button><button type="button" id="l9-q-run">Run 12 updates</button><button type="button" id="l9-q-reset">Reset path</button>
+</div>
+<div class="grid-2"><div class="figure-card"><canvas id="l9-q-plot" height="340" aria-label="Quadratic contours with the algorithm path" role="img"></canvas><p class="small">Blue: iterates. Green star: exact minimizer. Pale ellipses: constant objective values. A path leaving the plot is explicitly reported.</p></div><div><div class="metric-grid" id="l9-q-metrics" aria-live="polite"></div><p id="l9-q-status" class="callout" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th>k</th><th>x₁</th><th>x₂</th><th>f<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th><th>Step used</th></tr></thead><tbody id="l9-q-table"></tbody></table></div></div></div>
+<p><strong>Discuss:</strong> Why does Newton need one update here? Why does exact line search still need several updates? In the round case, which single fixed step reaches the optimum?</p>
+</div>
+</section>
+
+<section>
+<h2 id="l9-newton">4. Newton and quasi-Newton methods</h2>
+<h3>4.1 Newton minimizes a local quadratic model</h3>
+<p>For a twice differentiable objective, Taylor's approximation near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math> is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>p</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>p</mi><mi>T</mi></msup><msub><mi>H</mi><mi>k</mi></msub><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mi>k</mi></msub><mo>=</mo><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">m_k(p)=f(x_k)+g_k^Tp+\frac12p^TH_kp,\qquad H_k=\nabla^2f(x_k).</annotation></semantics></math></span>
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>k</mi></msub><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_k\succ0</annotation></semantics></math>, this model has a unique minimizer. Differentiating with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>+</mo><msub><mi>H</mi><mi>k</mi></msub><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k+H_kp=0</annotation></semantics></math>. Newton's direction therefore solves</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>k</mi></msub><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>g</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>α</mi><mi>k</mi></msub><msub><mi>p</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">H_kp_k=-g_k,\qquad x_{k+1}=x_k+\alpha_kp_k.</annotation></semantics></math></span>
+<p>A full Newton step takes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_k=1</annotation></semantics></math>. In the running quadratic, the model is the objective itself and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mi>k</mi></msub><mo>=</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">H_k=A</annotation></semantics></math>. Thus</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>A</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>b</mi><mo>=</mo><msup><mi>x</mi><mo>*</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{k+1}=x_k-A^{-1}(Ax_k-b)=A^{-1}b=x^*.</annotation></semantics></math></span>
+<p>This algebra explains the one-step result from <em>any</em> initial point. It assumes a nonsingular positive-definite quadratic and a full step. A general nonlinear objective is only approximated by its Taylor model, so one-step convergence is not expected.</p>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="python"><code>g = A @ x - b
+p = np.linalg.solve(A, -g)
+x = x + p</code></pre>
+</details><div class="warning"><strong>Safeguard nonlinear Newton updates.</strong> Far from a minimum, a nonlinear objective's Hessian may be singular or indefinite. A computed Newton direction may then fail to be a descent direction. Check <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>p</mi><mi>k</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k^Tp_k\lt0</annotation></semantics></math>. If it fails, one simple teaching safeguard is to use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">p_k=-g_k</annotation></semantics></math> instead. Reducing the length of a direction with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>p</mi><mi>k</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k^Tp_k&gt;0</annotation></semantics></math> does not turn it into a descent direction. Backtracking can then choose a suitable positive step along a descent direction.</div>
+<h3>4.2 Why use a quasi-Newton method?</h3>
+<p>A large Hessian can be expensive to derive, store, or factor. Quasi-Newton methods build an approximation from information already observed while moving. In one variable, a second derivative measures how quickly the first derivative changes. Two points suggest the estimate</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.222em"></mspace><mtext mathvariant="normal">approximately</mtext><mspace width="0.222em"></mspace><mfrac><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>x</mi><mi>b</mi></msub><mo>−</mo><msub><mi>x</mi><mi>a</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">f''(x)\ \text{approximately}\ \frac{f'(x_b)-f'(x_a)}{x_b-x_a}.</annotation></semantics></math></span>
+<p>In several variables, define the displacement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">s_k=x_{k+1}-x_k</annotation></semantics></math> and the change in gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><msub><mi>g</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">y_k=g_{k+1}-g_k</annotation></semantics></math>. An approximate Hessian <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">B_{k+1}</annotation></semantics></math> is designed to satisfy the <strong>secant equation</strong></p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>s</mi><mi>k</mi></msub><mo>=</mo><msub><mi>y</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">B_{k+1}s_k=y_k.</annotation></semantics></math></span>
+<p>This equation says that the matrix should reproduce the curvature observed along the latest displacement. It supplies information in one direction, not every direction at once.</p>
+<div class="definition"><strong>BFGS.</strong> Broyden–Fletcher–Goldfarb–Shanno is a widely used quasi-Newton method. It combines previous curvature information with the newest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>,</mo><msub><mi>y</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">s_k,y_k</annotation></semantics></math> pair and uses a line search. With a positive-definite initial approximation and appropriate curvature conditions such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>s</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>k</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_k^Ty_k&gt;0</annotation></semantics></math>, the update preserves positive definiteness. We study its purpose and use it computationally; deriving the full matrix update is outside this lecture's core material.</div>
+<div class="demo" id="l9-curvature-demo">
+<h3>Experiment 2 — Estimate curvature from two gradients</h3>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>t</mi><mn>4</mn></msup><mi>/</mi><mn>4</mn><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">q(t)=t^4/4+t^2/2</annotation></semantics></math>, the gradient is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>t</mi><mn>3</mn></msup><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">q'(t)=t^3+t</annotation></semantics></math>. Change two evaluation points. The dashed secant line estimates how rapidly the gradient changes between them. This is a one-dimensional illustration of the information used by a quasi-Newton method; it is not a complete BFGS iteration.</p>
+<div class="controls"><label class="control">Point a <input id="l9-curv-a" type="range" min="-1.5" max="1.5" step="0.05" value="-0.5"><output id="l9-curv-av">-0.50</output></label><label class="control">Point b <input id="l9-curv-b" type="range" min="-1.5" max="1.5" step="0.05" value="1"><output id="l9-curv-bv">1.00</output></label></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l9-curv-plot" height="320" aria-label="Gradient curve and secant line through two points" role="img"></canvas><p class="small">Blue: gradient q′<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Orange dashed: secant line.</p></div><div id="l9-curv-result" class="callout" aria-live="polite"></div></div>
+<p><strong>Discuss:</strong> Does the secant estimate have to equal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q''(b)=3b^2+1</annotation></semantics></math>? What happens when a and b approach each other? Why is using exactly the same point twice insufficient?</p>
+</div>
+<h3>4.3 The quasi-Newton workflow</h3>
+<p>Think of the approximate Hessian as a model that improves as the algorithm gathers information. A typical iteration has five stages. Begin with a positive-definite matrix, often the identity. Compute a search direction using the current approximation. Choose a step by a line search. Evaluate the new gradient. Finally, use the observed displacement and gradient change to update the approximation.</p>
+<p>This differs from recomputing the exact Hessian at every step. It also differs from choosing an arbitrary scalar learning rate: a matrix can rescale and mix directions, making movement in a steep direction different from movement in a flat direction. BFGS uses a specific matrix update designed to incorporate the secant information while preserving useful structure. In practice, software often stores an inverse-Hessian approximation directly, so it need not invert a matrix from scratch at each iteration.</p>
+<p>The approximation is learned from a path. It is not guaranteed to equal the full Hessian after one observation. Two gradient evaluations along a single displacement do not reveal curvature in every direction. This is why the secant equation describes a requirement on an approximation rather than a formula for the entire unknown Hessian.</p>
+<h3>4.4 BFGS in Python</h3>
+<p>Supply both the objective and its gradient to SciPy. The call below does not supply a Hessian. Always inspect the reported status as well as the final point.</p>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="python"><code>import numpy as np
+from scipy.optimize import minimize
+
+A = np.array([[4.0, 1.0], [1.0, 3.0]])
+b = np.array([1.0, 2.0])
+result = minimize(
+    fun=lambda x: 0.5 * x @ A @ x - b @ x,
+    x0=np.zeros(2),
+    jac=lambda x: A @ x - b,
+    method="BFGS",
+    options={"gtol": 1e-9, "maxiter": 200},
+)
+print(result.x, result.success, result.message)</code></pre>
+</details><div class="table-wrap"><table><thead><tr><th>Method</th><th>Information used</th><th>Key decision or cost</th></tr></thead><tbody><tr><td>Fixed-step GD</td><td>Gradient</td><td>Choose a stable and useful step size.</td></tr><tr><td>Exact-line-search GD</td><td>Gradient and the quadratic's A</td><td>Choose the best distance on the current line.</td></tr><tr><td>Newton</td><td>Gradient and Hessian</td><td>Solve a linear system; safeguard unsuitable curvature.</td></tr><tr><td>BFGS</td><td>Objective, gradient, accumulated curvature approximation</td><td>Update an approximation and perform a line search.</td></tr></tbody></table></div>
+<p>Iteration counts alone do not measure computational cost. One Newton iteration can cost more than one GD iteration. A good comparison considers accuracy, objective/gradient evaluations, matrix work, and memory, together with the problem size.</p>
+</section>
+
+<section>
+<h2 id="l9-equality">5. Equality constraints: connect back to Lagrange multipliers</h2>
+<p>A parameter may be required to satisfy a relation such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_1+x_2=1</annotation></semantics></math>. The unconstrained optimum can then be infeasible. We search among allowed points, and the ordinary condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla f=0</annotation></semantics></math> is no longer the correct general test.</p>
+<div class="example"><h3>Minimize a quadratic on a line</h3>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></munder><mspace width="0.222em"></mspace><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">subject to </mtext><mspace width="0.333em"></mspace></mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\min_{x,y}\ x^2+y^2\qquad\text{subject to }x+y=1.</annotation></semantics></math></span>
+<p>Using the convention “objective plus multiplier times constraint,” form</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mi>ν</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L(x,y,\nu)=x^2+y^2+\nu(x+y-1).</annotation></semantics></math></span>
+<p>The Lagrange equations are</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mn>2</mn><mi>y</mi><mo>+</mo><mi>ν</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2x+\nu=0,\qquad 2y+\nu=0,\qquad x+y=1.</annotation></semantics></math></span>
+<p>The first two equations give <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x=y</annotation></semantics></math>. Feasibility then gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>y</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x=y=1/2</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\nu=-1</annotation></semantics></math>. Equality multipliers have no nonnegativity restriction. To verify this is the minimum, substitute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">y=1-x</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>2</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x^2+(1-x)^2=2(x-1/2)^2+1/2</annotation></semantics></math>, which is minimized at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x=1/2</annotation></semantics></math>.</p></div>
+<p>Geometrically, the objective cannot decrease along the feasible line at the optimum. Its gradient is perpendicular to that line, rather than necessarily equal to zero. This is the same geometric idea used in Lecture 2.</p>
+<details class="optional"><summary>Optional matrix extension: a quadratic with linear equalities</summary>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>x</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi><mo>−</mo><msup><mi>b</mi><mi>T</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">\min\frac12x^TAx-b^Tx</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>x</mi><mo>=</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">Cx=d</annotation></semantics></math>, the equations become</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>A</mi></mtd><mtd columnalign="center" style="text-align: center"><msup><mi>C</mi><mi>T</mi></msup></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>C</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>ν</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>d</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{pmatrix}A&amp;C^T\\C&amp;0\end{pmatrix}\begin{pmatrix}x\\\nu\end{pmatrix}=\begin{pmatrix}b\\d\end{pmatrix}.</annotation></semantics></math></span>
+<p>With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math> and independent rows of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>, this system has a unique solution. It links constrained optimization directly to the matrix linear systems already used for Newton updates.</p>
+</details>
+</section>
+
+<section>
+<h2 id="l9-kkt">6. Inequalities and the KKT conditions</h2>
+<h3>6.1 A boundary can stop improvement</h3>
+<p>Consider <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\min (x-2)^2</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x\le1</annotation></semantics></math>. The unconstrained minimum is at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>, which is forbidden. Among feasible values, moving toward <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> reduces the objective, so the constrained optimum is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^*=1</annotation></semantics></math>. Its derivative is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(1)=-2\ne0</annotation></semantics></math>. There is no contradiction: the useful direction to the right is blocked by the constraint.</p>
+<p>Write the inequality as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g(x)=x-1\le0</annotation></semantics></math>. The Lagrangian is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal L(x,\lambda)=(x-2)^2+\lambda(x-1)</annotation></semantics></math>. Four conditions describe the solution:</p>
+<div class="definition"><strong>Karush–Kuhn–Tucker (KKT) conditions for this example</strong>
+<ol><li><strong>Stationarity:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2(x-2)+\lambda=0</annotation></semantics></math>.</li><li><strong>Primal feasibility:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mn>1</mn><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x-1\le0</annotation></semantics></math>.</li><li><strong>Dual feasibility:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda\ge0</annotation></semantics></math>.</li><li><strong>Complementary slackness:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda(x-1)=0</annotation></semantics></math>.</li></ol>
+<p>The last condition says that an inactive inequality, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x-1\lt0</annotation></semantics></math>, must have multiplier zero. A positive multiplier can occur only when the constraint is active.</p></div>
+<p>If we try <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>, stationarity gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math>, which is infeasible. Thus the constraint must be active: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=1</annotation></semantics></math>. Stationarity then gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda=2</annotation></semantics></math>. All four conditions hold.</p>
+<h3>6.2 General form and what it guarantees</h3>
+<p>For differentiable functions, consider</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mi>x</mi></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">subject to </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>g</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>h</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\min_x f(x)\quad\text{subject to }g_j(x)\le0\ (j=1,\ldots,m),\qquad h_i(x)=0\ (i=1,\ldots,r).</annotation></semantics></math></span>
+<p>Define</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>λ</mi><mo>,</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><msub><mi>ν</mi><mi>i</mi></msub><msub><mi>h</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal L(x,\lambda,\nu)=f(x)+\sum_{j=1}^m\lambda_jg_j(x)+\sum_{i=1}^r\nu_i h_i(x).</annotation></semantics></math></span>
+<p>The KKT conditions are</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>x</mi></msub><mi>ℒ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>g</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>h</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>λ</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla_x\mathcal L=0,\quad g_j(x)\le0,\quad h_i(x)=0,\quad\lambda_j\ge0,\quad\lambda_jg_j(x)=0.</annotation></semantics></math></span>
+<div class="callout"><strong>Use the conditions with their assumptions.</strong> At a local minimum, KKT conditions are necessary when an appropriate regularity condition holds; independent gradients of the active constraints and equalities provide one familiar sufficient condition for that regularity. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> and the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>j</mi></msub><annotation encoding="application/x-tex">g_j</annotation></semantics></math> are convex and the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>i</mi></msub><annotation encoding="application/x-tex">h_i</annotation></semantics></math> are affine, any feasible point satisfying KKT is a global minimum. This sufficiency statement does not need an extra regularity assumption. For a nonconvex problem, solving KKT equations alone does not certify a global minimum.</div>
+<p>In simple exercises, identify possible active constraints, solve the corresponding equations, and check all conditions afterward. Do not keep a candidate with a negative inequality multiplier or a violated constraint.</p>
+<details class="optional"><summary>Optional explanation: why is KKT sufficient in the convex case?</summary><p>Fix multipliers satisfying the stated signs. The Lagrangian is convex in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, and stationarity makes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>*</mo></msup><annotation encoding="application/x-tex">x^*</annotation></semantics></math> a global minimizer of that Lagrangian. For any feasible <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>, inequality multipliers are nonnegative and equality constraints vanish, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo>,</mo><mi>λ</mi><mo>,</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>ℒ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo>,</mo><mi>λ</mi><mo>,</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(z)\ge\mathcal L(z,\lambda,\nu)\ge\mathcal L(x^*,\lambda,\nu)=f(x^*)</annotation></semantics></math>. The last equality uses feasibility and complementary slackness. Thus no feasible <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> has a smaller objective.</p></details>
+<div class="demo" id="l9-kkt-demo">
+<h3>Experiment 3 — Move the boundary</h3>
+<p>Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=(x-2)^2</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">x\le c</annotation></semantics></math>. The solution is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x^*=\min(2,c)</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>λ</mi><mo>*</mo></msup><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda^*=\max(0,2(2-c))</annotation></semantics></math>. Move c past the unconstrained optimum and watch the active constraint change.</p>
+<div class="controls"><label class="control">Upper bound c <input id="l9-bound" type="range" min="-0.5" max="3.5" step="0.1" value="1"><output id="l9-bound-val">1.0</output></label><button type="button" id="l9-bound-reset">Reset c = 1</button></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l9-kkt-plot" height="320" aria-label="Quadratic objective, feasible interval, upper bound and constrained optimum" role="img"></canvas><p class="small">Green shading: feasible x. Dashed vertical line: upper bound. Green dot: constrained optimum.</p></div><div id="l9-kkt-result" class="callout" aria-live="polite"></div></div>
+<p><strong>Check the special case c = 2.</strong> The constraint is active because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">x^*=c</annotation></semantics></math>, but its multiplier is zero. Therefore “active” does not mean “strictly positive multiplier.”</p>
+</div>
+<details class="optional"><summary>Optional numerical extension: projected gradient descent</summary><p>For this feasible interval, one can take a gradient step and then replace any infeasible value by the nearest feasible point:</p><span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>c</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mn>2</mn><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{k+1}=\min\{c,\ x_k-2\alpha(x_k-2)\}.</annotation></semantics></math></span><p>This is projected gradient descent. The projection onto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>∞</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">( -\infty,c]</annotation></semantics></math> is simply clipping at c. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\lt\alpha\lt1</annotation></semantics></math>, this example converges to its constrained solution. Starting from a feasible point keeps all iterates feasible. In the next chapter, a proximal operator will generalize this “gradient step, then correction” structure.</p></details>
+</section>
+
+<section>
+<h2 id="l9-nonconvex">7. Nonconvex objectives: inspect, safeguard, and use multiple starts</h2>
+<p>For a convex differentiable objective, a zero gradient identifies a global minimum when an unconstrained minimizer exists. Without convexity, a stationary point may be a local minimum, a local maximum, or a saddle. An algorithm's endpoint can depend on its initial point.</p>
+<div class="example"><h3>A tilted double well</h3>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mi>x</mi><mn>4</mn></msup><mn>4</mn></mfrac><mo>−</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mn>0.15</mn><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mi>x</mi><mo>+</mo><mn>0.15</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x)=\frac{x^4}{4}-\frac{x^2}{2}+0.15x,\qquad f'(x)=x^3-x+0.15,\qquad f''(x)=3x^2-1.</annotation></semantics></math></span>
+<p>There are two local minima, approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>−</mi><mn>1.067923</mn></mrow><annotation encoding="application/x-tex">x=-1.067923</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.914297</mn></mrow><annotation encoding="application/x-tex">x=0.914297</annotation></semantics></math>. Their objective values are approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.405256</mn></mrow><annotation encoding="application/x-tex">-0.405256</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.106126</mn></mrow><annotation encoding="application/x-tex">-0.106126</annotation></semantics></math>. The left minimum is lower. Between them lies a local maximum near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.153626</mn></mrow><annotation encoding="application/x-tex">x=0.153626</annotation></semantics></math>.</p>
+<p>This example demonstrates a real distinction between local minima: finding the right-hand minimum does not give the lowest objective value. For this one-variable polynomial, examining all stationary points and observing that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">f(x)\to+\infty</annotation></semantics></math> as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">|x|\to\infty</annotation></semantics></math> establishes that the lower left minimum is global. A multistart computation by itself does not provide that proof.</p></div>
+<h3>7.1 Gradient descent with backtracking</h3>
+<p>Use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_k=-f'(x_k)</annotation></semantics></math>. Begin with a trial step <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha_0&gt;0</annotation></semantics></math>, then halve it until an adequate decrease is observed. One common check, called the Armijo condition, is</p>
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><mi>α</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>η</mi><mi>α</mi><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>η</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x_k-\alpha f'(x_k))\le f(x_k)-\eta\alpha[f'(x_k)]^2,\qquad\eta=10^{-4}.</annotation></semantics></math></span>
+<p>The right side requests a decrease proportional to the predicted local improvement. For a nonzero gradient and a continuously differentiable objective, sufficiently small steps satisfy this condition. A practical implementation still limits the number of halvings and reports failure instead of looping forever.</p>
+<p>Backtracking addresses the step-length problem. It does not remove multiple local minima, and it does not guarantee that every start reaches the same point.</p>
+<div class="example"><strong>Why a shorter Newton step may still be unsuitable.</strong> At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> for the double well, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">f'(0)=0.15</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">f''(0)=-1</annotation></semantics></math>. The raw Newton direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>−</mi><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">p=-f'(0)/f''(0)=0.15</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mo>=</mo><mn>0.0225</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(0)p=0.0225&gt;0</annotation></semantics></math>. A sufficiently short move in this direction increases the objective. A fallback gradient direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>−</mi><mn>0.15</mn></mrow><annotation encoding="application/x-tex">p=-0.15</annotation></semantics></math>, for which <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mo>=</mo><mi>−</mi><mn>0.0225</mn><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(0)p=-0.0225\lt0</annotation></semantics></math>. Backtracking can choose a decreasing step along that direction. The issue was the direction before it was the distance.</div>
+<h3>7.2 A simple multistart procedure</h3>
+<ol><li>Choose several starting points spread across a meaningful region.</li><li>Run the same safeguarded local algorithm from each point.</li><li>Inspect the stopping status and gradient; classify stationary points when possible.</li><li>Compare objective values among valid local-minimum candidates.</li><li>Report the best candidate found, together with the starts used.</li></ol>
+<p>For constrained problems, also check feasibility before comparing candidates. For likelihood estimation, run the procedure on the negative log-likelihood. This connects to the different Cauchy likelihood peaks encountered earlier in the course.</p>
+<div class="warning"><strong>A small gradient is not a minimum certificate.</strong> Starting exactly at the middle local maximum in this example gives a zero gradient, so plain GD has no direction to move. Check curvature or perturb the start. In higher dimensions an indefinite Hessian indicates a saddle, and a semidefinite Hessian can leave the second-order test inconclusive.</div>
+<div class="demo" id="l9-nonconvex-demo">
+<h3>Experiment 4 — One start or many?</h3>
+<p>Every run uses GD with Armijo backtracking, initial trial step 0.25, gradient tolerance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>, and at most 1,000 updates. Try starts on both sides of the central maximum. “Run five starts” compares <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.5</mn><mo>,</mo><mi>−</mi><mn>0.5</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">-1.5,-0.5,0,0.5,1.5</annotation></semantics></math> using the same rule.</p>
+<div class="controls"><label class="control">Starting x <input id="l9-nc-start" type="range" min="-1.8" max="1.8" step="0.05" value="0.5"><output id="l9-nc-start-val">0.50</output></label><button type="button" id="l9-nc-run">Run selected start</button><button type="button" id="l9-nc-multi">Run five starts</button><button type="button" id="l9-nc-maximum">Start at local maximum</button></div>
+<div class="figure-card"><canvas id="l9-nc-plot" height="340" aria-label="Double-well objective and gradient descent paths from chosen initial points" role="img"></canvas><p class="small">Coloured dots and segments show iterates on the objective curve. Crosses mark the three stationary points.</p></div>
+<p id="l9-nc-status" class="callout" aria-live="polite"></p>
+<div class="table-wrap"><table><thead><tr><th>Start</th><th>Endpoint</th><th>Objective</th><th>Updates</th><th>Endpoint classification</th><th>Stopping status</th></tr></thead><tbody id="l9-nc-table"></tbody></table></div>
+</div>
+</section>
+
+<section>
+<h2 id="l9-python">8. Python practical: make the numerical result interpretable</h2>
+<p>The companion script contains the quadratic solver, SciPy BFGS calculation, equality and inequality examples, and the nonconvex multistart experiment. Run it in an environment containing NumPy, SciPy, and Matplotlib. No R translation or extra data download is needed.</p>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="python"><code>python smooth-optimization.py
+# Save plots without opening windows:
+python smooth-optimization.py --no-show --save-dir smooth_figures</code></pre>
+</details><p>For the quadratic, the essential distinction between the three updates is small:</p>
+<details class="code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre class="python"><code>g = A @ x - b
+if np.linalg.norm(g) &lt;= tolerance:
+    break
+
+# Fixed-step gradient descent:
+x_next = x - alpha * g
+
+# Exact line search for an SPD quadratic:
+alpha_exact = (g @ g) / (g @ A @ g)
+x_next = x - alpha_exact * g
+
+# Full Newton step:
+p = np.linalg.solve(A, -g)
+x_next = x + p</code></pre>
+</details><p>The complete solver also checks dimensions, positive definiteness, iteration limits, and nonfinite values. These checks help distinguish a mathematical convergence result from a program that simply stopped running.</p>
+<div class="proposition"><strong>Expected numerical checks.</strong> With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_0=0</annotation></semantics></math>, all converged quadratic methods should approach <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.090909</mn><mo>,</mo><mn>0.636364</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.090909,0.636364)</annotation></semantics></math>. Newton needs one full update. The equality example returns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x,y,\nu)=(0.5,0.5,-1)</annotation></semantics></math>. The inequality example with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c=1</annotation></semantics></math> returns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=1,\lambda=2</annotation></semantics></math>, with zero stationarity, feasibility-violation, and complementarity residuals up to roundoff. Multistart should discover the two different local minima of the double well.</div>
+<h3>Reading a solver output</h3>
+<p>A numerical estimate and a stopping message answer different questions. The estimate tells us where the algorithm ended. The message tells us why it ended. If the iteration limit was reached while the gradient remained large, increasing the limit may help, but a poor step size or scaling may be the real issue. If the line search failed, inspect the direction and the objective evaluations. If a tiny gradient was reached in a nonconvex problem, investigate curvature and other starts before calling it a minimum.</p>
+<p>On a constrained problem, use the constraint residual as an additional diagnostic. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">x\le c</annotation></semantics></math>, a nonnegative violation measure is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>c</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(x-c,0)</annotation></semantics></math>. For KKT, check stationarity, feasibility, the multiplier sign, and the product <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lambda(x-c)</annotation></semantics></math>. A tiny ordinary gradient is neither required nor sufficient to establish the constrained solution. In the worked boundary example, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">f'(1)=-2</annotation></semantics></math> is balanced by the multiplier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda=2</annotation></semantics></math>.</p>
+<p>Keep the objective scaling consistent. Multiplying an objective by a positive constant does not change its minimizer, but it rescales its gradient, Hessian, and constraint multipliers. A fixed GD learning rate may need to change. A full Newton step is unchanged because the common factor cancels in its linear system. These are useful checks when comparing summed and averaged negative log-likelihoods from earlier lectures.</p>
+<p>Exact iteration counts can depend on the stopping tolerance and numerical library. When comparing methods, use the same initial point and objective scaling, and report the stopping criterion. A small change in successive iterates can also mean that the step size is tiny; it should not be the only diagnostic.</p>
+</section>
+
+<section>
+<h2 id="l9-practice">9. Practice and self-check</h2>
+<p>Attempt each exercise before opening its solution. The examples are intentionally small so that the geometry, equations, and numerical updates can be checked by hand.</p>
+<div class="exercise"><h3>Exercise 1 — A diagonal quadratic</h3><p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>x</mi><mi>T</mi></msup><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=\tfrac12x^T\operatorname{diag}(2,8)x-(2,8)x</annotation></semantics></math>, find the unique minimizer and an interval of fixed step sizes that guarantees GD convergence from every initial point.</p><details class="solution"><summary>Solution</summary><p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">b=(2,8)^T</annotation></semantics></math>. Solving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x^*=(1,1)^T</annotation></semantics></math>. The largest eigenvalue is 8, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>α</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">0\lt\alpha\lt1/4</annotation></semantics></math>. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha=1/4</annotation></semantics></math>, the error in the second coordinate alternates without shrinking unless that coordinate already equals its optimum.</p></details></div>
+<div class="exercise"><h3>Exercise 2 — Compute an exact step</h3><p>For the running example at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_1=(1/4,1/2)^T</annotation></semantics></math>, calculate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>1</mn></msub><annotation encoding="application/x-tex">g_1</annotation></semantics></math>, the exact-line-search step, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>. Verify that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mn>1</mn><mi>T</mi></msubsup><msub><mi>g</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_1^Tg_2=0</annotation></semantics></math>.</p><details class="solution"><summary>Solution</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">g_1=(1/2,-1/4)^T</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mn>1</mn><mi>T</mi></msubsup><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><mn>5</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">g_1^Tg_1=5/16</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mn>1</mn><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><mn>15</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">g_1^TAg_1=15/16</annotation></semantics></math>. Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">\alpha_1=1/3</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>,</mo><mn>7</mn><mi>/</mi><mn>12</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">x_2=(1/12,7/12)^T</annotation></semantics></math>. Substitution gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>12</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">g_2=(-1/12,-1/6)^T</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mn>1</mn><mi>T</mi></msubsup><msub><mi>g</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>24</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>24</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_1^Tg_2=-1/24+1/24=0</annotation></semantics></math>.</p></details></div>
+<div class="exercise"><h3>Exercise 3 — Equality constraint</h3><p>Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><msup><mi>y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^2+2y^2</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x+y=3</annotation></semantics></math> using a Lagrange multiplier. Use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mi>ν</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo>−</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal L=x^2+2y^2+\nu(x+y-3)</annotation></semantics></math>.</p><details class="solution"><summary>Solution</summary><p>Stationarity gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>ν</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2x+\nu=0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>y</mi><mo>+</mo><mi>ν</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">4y+\nu=0</annotation></semantics></math>, hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">x=2y</annotation></semantics></math>. Together with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x+y=3</annotation></semantics></math>, this gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>ν</mi><mo>=</mo><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">x=2,y=1,\nu=-4</annotation></semantics></math>. Substitution into the constraint reduces the objective to a strictly convex quadratic, so this is the unique constrained minimum.</p></details></div>
+<div class="exercise"><h3>Exercise 4 — Inactive, active, and zero multiplier</h3><p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\min(x-2)^2</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">x\le c</annotation></semantics></math>, solve the KKT conditions for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">c=1,2,3</annotation></semantics></math>. Identify whether the constraint is active.</p><details class="solution"><summary>Solution</summary><p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c=1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>1</mn><mo>,</mo><msup><mi>λ</mi><mo>*</mo></msup><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x^*=1,\lambda^*=2</annotation></semantics></math>, active. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">c=2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>2</mn><mo>,</mo><msup><mi>λ</mi><mo>*</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^*=2,\lambda^*=0</annotation></semantics></math>, active. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">c=3</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mn>2</mn><mo>,</mo><msup><mi>λ</mi><mo>*</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^*=2,\lambda^*=0</annotation></semantics></math>, inactive. In every case, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msup><mi>λ</mi><mo>*</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2(x^*-2)+\lambda^*=0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>λ</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda^*(x^*-c)=0</annotation></semantics></math>.</p></details></div>
+<div class="exercise"><h3>Exercise 5 — A misleading stopping rule</h3><p>A GD program for the double well stops near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.153626</mn></mrow><annotation encoding="application/x-tex">x=0.153626</annotation></semantics></math> because the gradient is nearly zero. Has it found a minimum? How would you investigate?</p><details class="solution"><summary>Solution</summary><p>No. The second derivative is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo>≈</mo><mi>−</mi><mn>0.9292</mn><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">3x^2-1\approx-0.9292\lt0</annotation></semantics></math>, identifying a strict local maximum at the exact stationary point. Inspect the graph and run from perturbed or additional starting points. Compare valid local-minimum candidates using their objective values.</p></details></div>
+<h3>Five quick questions</h3>
+<ol><li>What is optimized by an “optimal” exact-line-search step?</li><li>What makes one-step Newton convergence valid for our quadratic?</li><li>What extra information is captured by a quasi-Newton approximation?</li><li>Why may the gradient be nonzero at a constrained optimum?</li><li>What can multistart tell us, and what does it not prove?</li></ol>
+<details class="solution"><summary>Suggested answers</summary><ol><li>The objective along the current negative-gradient line.</li><li>The objective is exactly its quadratic Taylor model, the Hessian is nonsingular positive definite, and a full step is taken.</li><li>Changes in gradient relative to changes in position, which estimate curvature.</li><li>Feasible directions can exclude the direction of further decrease.</li><li>It can reveal multiple local solutions and find a better candidate; it generally cannot certify global optimality.</li></ol></details>
+</section>
+
+<section>
+<h2 id="l9-summary">10. What to carry into the next chapter</h2>
+<p>The same optimization problem can be approached by choosing a direction and then a distance. Gradient descent uses first derivatives. Newton uses a local quadratic model. BFGS learns curvature from changes in gradients. Constraints replace unrestricted movement with feasible movement, and multipliers describe the first-order balance at a constrained optimum. Nonconvexity requires us to investigate what kind of point an algorithm has reached.</p>
+<p>So far, these derivative-based updates assume that the objective is differentiable at the relevant points. What if we add an absolute-value penalty such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>β</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\lambda\|\beta\|_1</annotation></semantics></math>? What if evaluating the full gradient requires a very large data set? <strong>The next chapter develops subgradients, proximal gradient descent, and stochastic gradient descent.</strong> The final synthesis will connect each method to the structure of the objective and constraints.</p>
+<div class="callout"><strong>Core results to remember.</strong> For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mi>T</mi></msup><mi>A</mi><mi>x</mi><mi>/</mi><mn>2</mn><mo>−</mo><msup><mi>b</mi><mi>T</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=x^TAx/2-b^Tx</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≻</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A\succ0</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mo>=</mo><mi>A</mi><mi>x</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\nabla f=Ax-b</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msup><mi>x</mi><mo>*</mo></msup><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax^*=b</annotation></semantics></math>; exact GD uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><msub><mi>g</mi><mi>k</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>g</mi><mi>k</mi><mi>T</mi></msubsup><mi>A</mi><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha_k=g_k^Tg_k/(g_k^TAg_k)</annotation></semantics></math> when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_k\ne0</annotation></semantics></math>; and a full Newton step solves <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mi>−</mi><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">Ap_k=-g_k</annotation></semantics></math>. For inequalities written <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>j</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_j\le0</annotation></semantics></math>, the KKT multipliers satisfy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_j\ge0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_jg_j=0</annotation></semantics></math>.</div>
+<h3>Sources and further reading</h3>
+<p>These notes continue the course's matrix-quadratic examples and earlier Lagrange-multiplier, likelihood, Newton, and GD material. The new methods and assumptions are supported by the following primary references:</p>
+<ul><li>Stephen Boyd and Lieven Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf" target="_blank" rel="noopener">Convex Optimization</a>, Chapters 5, 9, and 10: optimality conditions, unconstrained minimization, and equality-constrained minimization. The book contains more theory than is required here.</li><li>SciPy documentation, <a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-bfgs.html" target="_blank" rel="noopener">minimize with method='BFGS'</a>: arguments, stopping controls, and numerical implementation notes.</li></ul>
+</section>
+
+<section class="python-download-section">
+  <h2 id="python-download">Complete Python companion</h2>
+  <p>The file below contains the numerical examples and plotting routines used in this lecture. The browser demonstrations run immediately; Python runs separately in your usual Python environment.</p>
+  <div class="companion-downloads"><a href="../assets/late/smooth-optimization.py" download="smooth-optimization.py">Download Python script</a></div>
+  <details class="code-details code-fold reveal"><summary><span class="view-label">View code</span><span class="hide-label">Hide code</span></summary><pre><code id="complete-python">"""MATH-224: Smooth optimization, constraints, and nonconvexity.
+
+Requirements: Python 3, NumPy, SciPy, Matplotlib.
+Run: python smooth-optimization.py
+Save figures without opening windows:
+    python smooth-optimization.py --no-show --save-dir smooth_figures
+
+Every objective below is MINIMIZED. For likelihood problems, use f = -log L.
+The browser demos are small teaching implementations; SciPy may take a
+slightly different path because its line search and stopping rules differ.
+"""
+from pathlib import Path
+import argparse
+import numpy as np
+from scipy.optimize import minimize
+
+A = np.array([[4.0, 1.0], [1.0, 3.0]])
+b = np.array([1.0, 2.0])
+
+
+def quadratic(x, matrix=A, linear=b):
+    x = np.asarray(x, dtype=float)
+    return float(0.5 * x @ matrix @ x - linear @ x)
+
+
+def quadratic_gradient(x, matrix=A, linear=b):
+    return matrix @ np.asarray(x, dtype=float) - linear
+
+
+def solve_quadratic(matrix, linear, x0, method="exact", alpha=0.25,
+                    tol=1e-9, max_iter=200):
+    """Fixed GD, exact-line-search GD, or full Newton on an SPD quadratic.
+
+    Status is explicit: reaching max_iter is not called convergence.
+    The exact step formula is evaluated only when the gradient is nonzero.
+    """
+    matrix = np.asarray(matrix, dtype=float)
+    linear = np.asarray(linear, dtype=float)
+    x = np.asarray(x0, dtype=float).copy()
+    if matrix.shape != (x.size, x.size) or linear.shape != x.shape:
+        raise ValueError("The matrix, vector, and initial point have incompatible shapes.")
+    if not np.allclose(matrix, matrix.T) or np.linalg.eigvalsh(matrix).min() &lt;= 0:
+        raise ValueError("This exercise requires a symmetric positive-definite matrix.")
+    if method not in {"fixed", "exact", "newton"}:
+        raise ValueError("Choose fixed, exact, or newton.")
+    if alpha &lt;= 0 or max_iter &lt; 1 or tol &lt;= 0:
+        raise ValueError("alpha, max_iter, and tol must be positive.")
+    path, steps = [x.copy()], []
+    status = "maximum iterations reached"
+    for _ in range(max_iter):
+        g = matrix @ x - linear
+        if np.linalg.norm(g) &lt;= tol:
+            status = "gradient tolerance reached"
+            break
+        if method == "newton":
+            direction = np.linalg.solve(matrix, -g)  # do not form an inverse
+            step = 1.0
+        else:
+            direction = -g
+            step = float(g @ g / (g @ matrix @ g)) if method == "exact" else alpha
+        x = x + step * direction
+        if not np.all(np.isfinite(x)) or np.linalg.norm(x) &gt; 1e8:
+            status = "divergence safeguard triggered"
+            break
+        path.append(x.copy())
+        steps.append(step)
+    if np.all(np.isfinite(x)) and np.linalg.norm(matrix @ x - linear) &lt;= tol:
+        status = "gradient tolerance reached"
+    return {"path": np.array(path), "steps": np.array(steps),
+            "status": status, "iterations": len(steps)}
+
+
+def fit_bfgs(matrix=A, linear=b, x0=None):
+    """SciPy BFGS uses objective and gradient evaluations, not a supplied Hessian."""
+    if x0 is None:
+        x0 = np.zeros(len(linear))
+    path = [np.array(x0, dtype=float)]
+    result = minimize(
+        lambda x: quadratic(x, matrix, linear), x0,
+        jac=lambda x: quadratic_gradient(x, matrix, linear),
+        method="BFGS", callback=lambda x: path.append(x.copy()),
+        options={"gtol": 1e-9, "maxiter": 200},
+    )
+    return result, np.array(path)
+
+
+def equality_example():
+    """Minimize x^2+y^2 subject to x+y=1 using the Lagrange equations."""
+    # Unknowns are x, y, nu. Equality multipliers can have either sign.
+    system = np.array([[2.0, 0.0, 1.0],
+                       [0.0, 2.0, 1.0],
+                       [1.0, 1.0, 0.0]])
+    return np.linalg.solve(system, np.array([0.0, 0.0, 1.0]))
+
+
+def bound_example(c=1.0):
+    """Minimize (x-2)^2 subject to g(x)=x-c &lt;= 0.
+
+    At c=2 the constraint is active but the multiplier is zero.
+    """
+    x = min(2.0, float(c))
+    multiplier = max(0.0, 2.0 * (2.0 - c))
+    residuals = {
+        "stationarity": 2.0 * (x - 2.0) + multiplier,
+        "primal_violation": max(x - c, 0.0),
+        "dual_violation": max(-multiplier, 0.0),
+        "complementarity": multiplier * (x - c),
+    }
+    return x, multiplier, residuals
+
+
+def double_well(x):
+    return 0.25 * np.asarray(x)**4 - 0.5 * np.asarray(x)**2 + 0.15 * np.asarray(x)
+
+
+def double_well_gradient(x):
+    return x**3 - x + 0.15
+
+
+def double_well_hessian(x):
+    return 3.0 * x**2 - 1.0
+
+
+def backtracking_gd(x0, alpha0=0.25, tol=1e-8, max_iter=1000):
+    """Scalar gradient descent with Armijo backtracking on the double well.
+
+    A tiny gradient is a stationarity test, not a minimum certificate.
+    We classify the endpoint using the second derivative afterward.
+    """
+    x = float(x0)
+    path, steps = [x], []
+    status = "maximum iterations reached"
+    for _ in range(max_iter):
+        g = double_well_gradient(x)
+        if abs(g) &lt;= tol:
+            status = "gradient tolerance reached"
+            break
+        step = alpha0
+        accepted = False
+        for _ in range(60):
+            trial = x - step * g
+            if np.isfinite(trial) and double_well(trial) &lt;= double_well(x) - 1e-4 * step * g*g:
+                accepted = True
+                break
+            step *= 0.5
+        if not accepted:
+            status = "line search failed"
+            break
+        x = float(trial)
+        path.append(x)
+        steps.append(step)
+    if abs(double_well_gradient(x)) &lt;= tol:
+        status = "gradient tolerance reached"
+    curvature = double_well_hessian(x)
+    if abs(double_well_gradient(x)) &gt; 1e-6:
+        classification = "not yet stationary"
+    elif curvature &gt; 1e-7:
+        classification = "strict local minimum"
+    elif curvature &lt; -1e-7:
+        classification = "strict local maximum"
+    else:
+        classification = "second-derivative test inconclusive"
+    return {"path": np.array(path), "steps": np.array(steps), "x": x,
+            "f": float(double_well(x)), "gradient": double_well_gradient(x),
+            "status": status, "classification": classification}
+
+
+def make_figures():
+    import matplotlib.pyplot as plt
+    figures = {}
+    optimum = np.linalg.solve(A, b)
+    paths = {m: solve_quadratic(A, b, [0, 0], m, max_iter=20)["path"]
+             for m in ("fixed", "exact", "newton")}
+    bfgs_result, paths["BFGS"] = fit_bfgs()
+    xx, yy = np.meshgrid(np.linspace(-0.55, 0.65, 160), np.linspace(-0.25, 1.05, 160))
+    zz = 0.5*(4*xx*xx + 2*xx*yy + 3*yy*yy) - xx - 2*yy
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.contour(xx, yy, zz, levels=14, colors="#bdc7d5", linewidths=0.7)
+    for method, path in paths.items():
+        ax.plot(path[:, 0], path[:, 1], ".-", label=method)
+    ax.plot(*optimum, "k*", ms=13, label="exact minimizer")
+    ax.set(xlabel="x1", ylabel="x2", title="One quadratic, four update rules")
+    ax.set_aspect("equal", adjustable="box")
+    ax.legend(); fig.tight_layout(); figures["quadratic_paths"] = fig
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    t = np.linspace(-1.7, 1.7, 350)
+    a, z = -0.5, 1.0
+    ga, gz = a**3+a, z**3+z
+    curvature = (gz-ga)/(z-a)
+    ax.plot(t, t**3+t, label="gradient f'(t) = t³+t")
+    ax.plot(t, ga+curvature*(t-a), "--", label=f"secant slope B = {curvature:.2f}")
+    ax.scatter([a,z],[ga,gz])
+    ax.set(xlabel="t", ylabel="gradient", title="Curvature estimated from two gradients")
+    ax.legend(); fig.tight_layout(); figures["secant_curvature"] = fig
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    t = np.linspace(-1, 4, 400); c = 1.0
+    x, multiplier, _ = bound_example(c)
+    ax.plot(t, (t-2)**2, label="f(x)=(x-2)²")
+    ax.axvspan(-1, c, alpha=.12, color="green", label="feasible: x ≤ 1")
+    ax.axvline(c, color="gray", ls="--")
+    ax.scatter([x], [(x-2)**2], c="green", zorder=4)
+    ax.set(xlabel="x", ylabel="f(x)", title=f"Constrained optimum x={x:g}, multiplier={multiplier:g}")
+    ax.legend(); fig.tight_layout(); figures["kkt_bound"] = fig
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    t = np.linspace(-1.8, 1.8, 500)
+    ax.plot(t, double_well(t), color="#263c55", label="double-well objective")
+    for start in (-1.5, 0.0, 0.5, 1.5):
+        run = backtracking_gd(start)
+        path = run["path"]
+        ax.plot(path, double_well(path), ".-", alpha=.7, label=f"start {start:g}")
+    stationary = np.sort(np.roots([1,0,-1,.15]).real)
+    ax.scatter(stationary, double_well(stationary), marker="x", color="black", zorder=5)
+    ax.set(xlabel="x", ylabel="f(x)", title="Different starts can lead to different local minima")
+    ax.legend(); fig.tight_layout(); figures["nonconvex_multistart"] = fig
+    return figures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save-dir", type=Path, help="Save PNG figures in this directory.")
+    parser.add_argument("--no-show", action="store_true", help="Do not open plot windows.")
+    args = parser.parse_args()
+    if args.no_show:
+        import matplotlib
+        matplotlib.use("Agg")
+    optimum = np.linalg.solve(A, b)
+    print("Quadratic minimizer:", optimum)
+    print("Eigenvalues:", np.linalg.eigvalsh(A))
+    print("Fixed GD: choose 0 &lt; alpha &lt;", 2 / np.linalg.eigvalsh(A).max())
+    for method in ("fixed", "exact", "newton"):
+        result = solve_quadratic(A, b, [0, 0], method)
+        endpoint = result["path"][-1]
+        print(f"{method:&gt;7}: x={endpoint}, steps={result['iterations']}, {result['status']}")
+    result, _ = fit_bfgs()
+    print("BFGS:", result.x, "success =", result.success, "message =", result.message)
+    print("Equality (x,y,nu):", equality_example())
+    for c in (1.0, 2.0, 3.0):
+        x, multiplier, residuals = bound_example(c)
+        print(f"Bound c={c:g}: x={x:g}, multiplier={multiplier:g}, residuals={residuals}")
+    starts = [-1.5, -0.5, 0.0, 0.5, 1.5]
+    runs = [backtracking_gd(start) for start in starts]
+    print("\nNonconvex multistart (no global guarantee from multistart alone):")
+    for start, run in zip(starts, runs):
+        print(f"start={start: .1f}: x={run['x']: .8f}, f={run['f']: .8f}; "
+              f"{run['classification']}; {run['status']}")
+    candidates = [run for run in runs if run["classification"] == "strict local minimum"]
+    if candidates:
+        best = min(candidates, key=lambda run: run["f"])
+        print("Best local minimum found:", best["x"], "objective =", best["f"])
+    figures = make_figures()
+    if args.save_dir is not None:
+        args.save_dir.mkdir(parents=True, exist_ok=True)
+        for name, fig in figures.items():
+            fig.savefig(args.save_dir / (name + ".png"), dpi=160)
+        print("Saved", len(figures), "figures to", args.save_dir)
+    import matplotlib.pyplot as plt
+    if args.no_show:
+        plt.close("all")
+    else:
+        plt.show()
+
+
+if __name__ == "__main__":
+    main()
+</code></pre></details>
+</section>
+<script src="../assets/late/smooth-optimization.js" defer></script></article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-1.html#problem-3" class="">Tutorial 1, problem 3 · Constrained optimization</a><a href="../tutorials/tutorial-2.html#problem-3" class="">Tutorial 2, problem 3 · Newton steps on a quadratic</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-10.html" class="page-turn previous"><small>← Previous</small><strong>Stochastic gradient descent</strong></a><a href="lecture-11-companion.html" class="page-turn next"><small>Next →</small><strong>Quadratic optimization lab</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#l9-overview">Where this lecture fits</a></li><li><a href="#l9-quadratic">A quadratic objective in matrix form</a></li><li><a href="#l9-steps">Gradient descent and the optimal step along its direction</a></li><li><a href="#l9-newton">Newton and quasi-Newton methods</a></li><li><a href="#l9-equality">Equality constraints: connect back to Lagrange multipliers</a></li><li><a href="#l9-kkt">Inequalities and the KKT conditions</a></li><li><a href="#l9-nonconvex">Nonconvex objectives: inspect, safeguard, and use multiple starts</a></li><li><a href="#l9-python">Python practical: make the numerical result interpretable</a></li><li><a href="#l9-practice">Practice and self-check</a></li><li><a href="#l9-summary">What to carry into the next chapter</a></li><li><a href="#python-download">Complete Python companion</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

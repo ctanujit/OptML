@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Derive estimators for Bernoulli, exponential, and regression models.">
+    <meta name="theme-color" content="#162f3b">
+    <title>Likelihood-Based Estimation as an Optimization Problem · MATH-224</title>
+    <link rel="icon" href="../assets/book/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/book/reader.css">
+    <link rel="stylesheet" href="../assets/book/book.css">
+    <link rel="stylesheet" href="../assets/early/labs.css">
+    <script src="../assets/book/search-index.js" defer></script>
+    <script src="../assets/book/book.js" defer></script>
+  </head>
+  <body data-root="../">
+    
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="book-header">
+      <div class="header-inner">
+        <a href="../index.html" class="brand"><span class="course-mark" aria-hidden="true">∇</span><span>MATH-224</span></a>
+        <span class="brand-rule"></span><span class="brand-name">Optimization</span>
+        <nav class="top-links" aria-label="Course links"><a href="../index.html#chapters" class="">Chapters</a><a href="../index.html#tutorials" class="">Tutorials</a><a href="../references.html" class="">References</a></nav>
+        
+<details class="site-search">
+  <summary aria-label="Search the course">
+    <span class="glass" aria-hidden="true"></span><span>Search</span>
+  </summary>
+  <div class="search-panel">
+    <label for="book-query">Search chapters and sections</label>
+    <input id="book-query" type="search" autocomplete="off" placeholder="e.g. ridge regression">
+    <p class="search-status" role="status">Enter a topic or method.</p>
+    <ul class="search-results"></ul>
+  </div>
+</details>
+
+        <a class="teaching-link" href="https://www.ctanujit.org/teaching/">Teaching <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    
+    <div class="reader-grid">
+      <aside class="left-rail"><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></aside>
+      <main id="main-content">
+        <div class="breadcrumb">
+          <a href="../index.html" class="">Course contents</a><span aria-hidden="true">/</span><span>Lecture 5</span>
+        </div>
+        <details class="mobile-book"><summary>Book contents</summary><nav aria-label="Book contents" class="book-list-nav"><a href="../index.html" class="contents-home">Course contents</a><p class="nav-group">Foundations</p><ol>
+              <li><a href="lecture-00.html">
+                <span class="chap-number" aria-hidden="true">00</span><span>Probability refresher</span>
+              </a></li>
+              <li><a href="lecture-01.html">
+                <span class="chap-number" aria-hidden="true">01</span><span>Introduction to optimization</span>
+              </a></li>
+              <li><a href="lecture-02.html">
+                <span class="chap-number" aria-hidden="true">02</span><span>Multivariable optimization</span>
+              </a></li>
+              <li><a href="lecture-03.html">
+                <span class="chap-number" aria-hidden="true">03</span><span>Mathematical programming</span>
+              </a></li>
+              <li><a href="lecture-04.html">
+                <span class="chap-number" aria-hidden="true">04</span><span>Convex analysis</span>
+              </a></li></ol><p class="nav-group">Estimation and algorithms</p><ol>
+              <li><a href="lecture-05.html" aria-current="page">
+                <span class="chap-number" aria-hidden="true">05</span><span>Likelihood and estimation</span>
+              </a></li>
+              <li><a href="lecture-06.html">
+                <span class="chap-number" aria-hidden="true">06</span><span>Newton–Raphson</span>
+              </a></li>
+              <li><a href="lecture-07.html">
+                <span class="chap-number" aria-hidden="true">07</span><span>Gradient ascent and descent</span>
+              </a></li>
+              <li><a href="lecture-08.html">
+                <span class="chap-number" aria-hidden="true">08</span><span>Regression as optimization</span>
+              </a></li>
+              <li><a href="lecture-09.html">
+                <span class="chap-number" aria-hidden="true">09</span><span>The MM algorithm</span>
+              </a></li>
+              <li><a href="lecture-10.html">
+                <span class="chap-number" aria-hidden="true">10</span><span>Stochastic gradient descent</span>
+              </a></li></ol><p class="nav-group">Advanced methods and synthesis</p><ol>
+              <li><a href="lecture-11.html">
+                <span class="chap-number" aria-hidden="true">11</span><span>Smooth optimization</span>
+              </a></li>
+              <li><a href="lecture-11-companion.html">
+                <span class="chap-number" aria-hidden="true">↳</span><span>Quadratic optimization lab</span>
+              </a></li>
+              <li><a href="lecture-12.html">
+                <span class="chap-number" aria-hidden="true">12</span><span>Nonsmooth and proximal methods</span>
+              </a></li>
+              <li><a href="lecture-13.html">
+                <span class="chap-number" aria-hidden="true">13</span><span>Optimization for machine learning</span>
+              </a></li></ol><p class="nav-group">Tutorials</p><ol>
+              <li><a href="../tutorials/tutorial-1.html">
+                <span class="chap-number" aria-hidden="true">T1</span><span>Extrema and convexity</span>
+              </a></li>
+              <li><a href="../tutorials/tutorial-2.html">
+                <span class="chap-number" aria-hidden="true">T2</span><span>Estimation and numerical methods</span>
+              </a></li></ol><p class="nav-group">Further reading</p><ol>
+              <li><a href="../references.html">
+                <span class="chap-number" aria-hidden="true">↗</span><span>References</span>
+              </a></li></ol></nav></details>
+        <header class="article-head">
+          <p class="kicker">Lecture 5 <span>· Estimation and algorithms</span></p>
+          <h1>Likelihood-Based Estimation as an Optimization Problem</h1>
+          <p class="lead">Treat a likelihood as an objective function. Bernoulli, shifted exponential and Gaussian models show when a maximum is an interior point, when it lies on a boundary, and when it takes the form of least squares.</p>
+          
+        </header>
+        <details class="mobile-sections"><summary>On this page</summary><ol><li><a href="#motivation">Why Likelihood Belongs in an Optimization Course</a></li><li><a href="#likelihood">Likelihood Function</a></li><li><a href="#mle">Maximum Likelihood Estimation = Optimization</a></li><li><a href="#bernoulli">Bernoulli Example: MLE in Closed Form</a></li><li><a href="#exponential">Two-Parameter Exponential Example</a></li><li><a href="#regression">Linear Regression as Likelihood Optimization</a></li><li><a href="#penalized">Penalized Regression = Regularized Optimization</a></li><li><a href="#noclosed">When No Closed-Form MLE Exists</a></li><li><a href="#summary">Summary and Concept Checks</a></li></ol></details>
+        <article class="reading chapter-prose"><div class="callout key lecture-note">
+  <div class="label note-title">Big picture</div>
+  In the first four lectures we developed the language of optimization:
+  objectives, gradients and Hessians, linear/quadratic programs, and convexity.
+  In this lecture we use those ideas to build an important class of objective
+  functions from statistics: <strong>likelihoods</strong>.
+  The goal is to see how a statistical estimation problem becomes an optimization problem.
+</div>
+
+<div class="bridge early-bridge">
+  <div class="box">Lecture 1<br><strong>Optimization basics</strong></div>
+  <div class="box">Lecture 2<br><strong>Gradient &amp; Hessian</strong></div>
+  <div class="box">Lecture 3<br><strong>LP / IP / QP</strong></div>
+  <div class="box">Lecture 4<br><strong>Convexity</strong></div>
+  <div class="box now">Lecture 5<br><strong>Likelihood as an objective</strong></div>
+</div>
+
+<h2 id="motivation">1. Why Likelihood Belongs in an Optimization Course</h2>
+
+<p>Suppose a statistical model depends on an unknown parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>. After observing data, we need to choose a value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>. A natural principle is:</p>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Maximum-likelihood principle</div>
+  Choose the parameter value that makes the observed data as plausible as possible under the assumed statistical model.
+</div>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">data</mtext><mo>→</mo><mrow><mtext mathvariant="normal">likelihood </mtext><mspace width="0.333em"></mspace></mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><munder><mo>max</mo><mi>θ</mi></munder><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\text{data}
+\longrightarrow
+\text{likelihood }L(\theta\mid x)
+\longrightarrow
+\max_{\theta} L(\theta\mid x).
+}</annotation></semantics></math></span>
+
+<p>The likelihood therefore plays exactly the role of an <strong>objective function</strong>.</p>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">What we focus on today</div>
+  Statistical estimation has one main broad question (out of many):
+  <ol>
+    <li>How do we estimate the parameter?</li>
+  </ol>
+  This lecture focuses mainly on this question because it directly leads to optimization.
+</div>
+
+<h2 id="likelihood">2. Likelihood Function</h2>
+
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_n</annotation></semantics></math> be a random sample from a model with density or probability mass function</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>θ</mi><mo>∈</mo><mi>Θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x\mid\theta),
+\qquad
+\theta\in\Theta.</annotation></semantics></math></span>
+
+<p>The parameter space <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math> contains the possible values of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>. The parameter may be scalar or vector-valued.</p>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Definition 1 — Likelihood</div>
+  After the data
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{x}=(x_1,\ldots,x_n)</annotation></semantics></math></span>
+  have been observed, the likelihood function is the joint density / mass, viewed as a function of the parameter:
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{L(\theta\mid\mathbf{x})=f(\mathbf{x}\mid\theta).}</annotation></semantics></math></span>
+  If the observations are independent,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  L(\theta\mid\mathbf{x})
+  =
+  \prod_{i=1}^{n}f(x_i\mid\theta).
+  }</annotation></semantics></math></span>
+</div>
+
+<div class="callout warn caution lecture-note">
+  <div class="label note-title">Very important distinction</div>
+  In <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x\mid\theta)</annotation></semantics></math>, once <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> is fixed, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> is the variable.
+  In <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(\theta\mid x)</annotation></semantics></math>, once the data are observed, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> is the variable.
+  The likelihood is therefore <strong>not a probability distribution over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></strong>; it is an objective function measuring relative support for different parameter values.
+</div>
+
+<h3>2.1 A first likelihood: Normal mean</h3>
+
+<div class="example lecture-note">
+  <div class="label note-title">Example 1 — Two observations from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(\theta,1)</annotation></semantics></math></div>
+  Suppose
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mover><mo>∼</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mover><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">X_1,X_2\stackrel{\mathrm{iid}}{\sim}N(\theta,1),</annotation></semantics></math></span>
+  and we observe
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x_1=2,\qquad x_2=3.</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo>exp</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>−</mi><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+  L(\theta\mid2,3)
+  &amp;=
+  f(2\mid\theta)f(3\mid\theta)\\
+  &amp;=
+  \frac{1}{2\pi}
+  \exp\left\{
+  -\frac{(2-\theta)^2+(3-\theta)^2}{2}
+  \right\}.
+  \end{aligned}</annotation></semantics></math></span>
+</div>
+
+<figure class="figure-card early-plate">
+  <img src="../assets/early/lecture-05-figure-01.svg" alt="Normal likelihood as a function of theta" width="720" height="320" loading="lazy">
+  <figcaption class="caption">The likelihood is maximized at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">\theta=2.5</annotation></semantics></math>, the sample mean of the observations <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>.</figcaption>
+</figure>
+
+<h2 id="mle">3. Maximum Likelihood Estimation = Optimization</h2>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Definition 2 — Maximum likelihood estimator</div>
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mo>arg</mo><munder><mo>max</mo><mrow><mi>θ</mi><mo>∈</mo><mi>Θ</mi></mrow></munder><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \widehat{\theta}_{\mathrm{MLE}}
+  =
+  \arg\max_{\theta\in\Theta}
+  L(\theta\mid\mathbf{x}).
+  }</annotation></semantics></math></span>
+</div>
+
+<p>Directly maximizing a product can be inconvenient. We therefore usually work with the <strong>log-likelihood</strong></p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\theta)=\log L(\theta\mid\mathbf{x}).</annotation></semantics></math></span>
+
+<p>Since the logarithm is strictly increasing,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>arg</mo><munder><mo>max</mo><mi>θ</mi></munder><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>arg</mo><munder><mo>max</mo><mi>θ</mi></munder><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\arg\max_{\theta}L(\theta\mid\mathbf{x})
+=
+\arg\max_{\theta}\ell(\theta).
+}</annotation></semantics></math></span>
+
+<p>For independent observations, the log also turns products into sums:</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\theta)
+=
+\sum_{i=1}^{n}\log f(x_i\mid\theta).</annotation></semantics></math></span>
+
+<div class="callout key lecture-note">
+  <div class="label note-title">Optimization convention</div>
+  Numerical optimization is often written as minimization. Define the negative log-likelihood
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{Q(\theta)=-\ell(\theta).}</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mo>arg</mo><munder><mo>min</mo><mrow><mi>θ</mi><mo>∈</mo><mi>Θ</mi></mrow></munder><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \widehat{\theta}_{\mathrm{MLE}}
+  =
+  \arg\min_{\theta\in\Theta}Q(\theta).
+  }</annotation></semantics></math></span>
+</div>
+
+<h3>3.1 Connection to Lecture 4: convexity and concavity</h3>
+
+<p>For maximization, the analogue of convexity is <strong>concavity</strong>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>ℓ</mo><annotation encoding="application/x-tex">\ell</annotation></semantics></math> is twice differentiable, a sufficient condition for concavity is</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>∇</mi><mn>2</mn></msup><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≼</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla^2\ell(\theta)\preceq0.</annotation></semantics></math></span>
+
+<p>Equivalently, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-\ell(\theta)</annotation></semantics></math> is convex.</p>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Why this matters</div>
+  If the log-likelihood is concave, any local maximizer is a global maximizer.
+  If it is strictly concave and the maximum is attained, the maximizer is unique.
+  This is exactly the convexity principle from Lecture 4, written for a maximization problem.
+</div>
+
+<h2 id="bernoulli">4. Bernoulli Example: MLE in Closed Form</h2>
+
+<div class="example lecture-note">
+  <div class="label note-title">Example 2 — Bernoulli parameter</div>
+  Let
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mover><mo>∼</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mover><mo>Bernoulli</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mn>0</mn><mo>≤</mo><mi>p</mi><mo>≤</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_n\stackrel{\mathrm{iid}}{\sim}\operatorname{Bernoulli}(p),
+  \qquad 0\le p\le1.</annotation></semantics></math></span>
+</div>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>p</mi><msub><mi>x</mi><mi>i</mi></msub></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(X_i=x_i)=p^{x_i}(1-p)^{1-x_i},
+\qquad x_i\in\{0,1\}.</annotation></semantics></math></span>
+
+<p>Hence</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mi>p</mi><msub><mi>x</mi><mi>i</mi></msub></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>p</mi><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub></mrow></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub></mrow></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+L(p\mid\mathbf{x})
+&amp;=
+\prod_{i=1}^{n}p^{x_i}(1-p)^{1-x_i}\\
+&amp;=
+p^{\sum_i x_i}(1-p)^{n-\sum_i x_i}.
+\end{aligned}</annotation></semantics></math></span>
+
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S=\sum_{i=1}^{n}x_i</annotation></semantics></math>. Then</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>S</mi><mo>log</mo><mi>p</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(p)=S\log p+(n-S)\log(1-p).</annotation></semantics></math></span>
+
+<h3>4.1 First-order condition</h3>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mo>ℓ</mo></mrow><mrow><mi>d</mi><mi>p</mi></mrow></mfrac><mo>=</mo><mfrac><mi>S</mi><mi>p</mi></mfrac><mo>−</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mi>S</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\ell}{dp}
+=
+\frac{S}{p}
+-
+\frac{n-S}{1-p}.</annotation></semantics></math></span>
+
+<p>Setting the derivative equal to zero gives</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">S(1-p)=p(n-S),</annotation></semantics></math></span>
+
+<p>so</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mfrac><mi>S</mi><mi>n</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\widehat p_{\mathrm{MLE}}
+=
+\frac{S}{n}
+=
+\frac1n\sum_{i=1}^{n}x_i
+=
+\bar x.
+}</annotation></semantics></math></span>
+
+<h3>4.2 Why is this a maximum?</h3>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>ℓ</mo></mrow><mrow><mi>d</mi><msup><mi>p</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mi>S</mi><msup><mi>p</mi><mn>2</mn></msup></mfrac><mo>−</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mi>S</mi></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mfrac><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\frac{d^2\ell}{dp^2}
+=
+-\frac{S}{p^2}
+-
+\frac{n-S}{(1-p)^2}
+&lt;0</annotation></semantics></math></span>
+
+<p>for interior values <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>p</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \lt p \lt 1</annotation></semantics></math> when the sample contains both 0s and 1s. Thus the log-likelihood is strictly concave and the stationary point is the unique global maximum.</p>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">Boundary cases</div>
+  If all observations are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>, the MLE is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=0</annotation></semantics></math>. If all observations are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, the MLE is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1</annotation></semantics></math>.
+  In these cases the maximum occurs at the boundary, so an interior derivative condition is not the right tool.
+</div>
+
+<h2 id="exponential">5. Two-Parameter Exponential Example</h2>
+
+<div class="example lecture-note">
+  <div class="label note-title">Example 3 — Shifted exponential model</div>
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>λ</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>≥</mo><mi>μ</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>λ</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">f(x\mid\mu,\lambda)
+  =
+  \lambda e^{-\lambda(x-\mu)},
+  \qquad
+  x\ge\mu,\quad\lambda&gt;0.</annotation></semantics></math></span>
+</div>
+
+<p>For independent observations,</p>
+
+<div class="math-small">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>λ</mi><mo>,</mo><mi>μ</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>λ</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>≥</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msup><mi>λ</mi><mi>n</mi></msup><mo>exp</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>−</mi><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">}</mo></mrow><mi>I</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>≤</mo><munder><mo>min</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+L(\lambda,\mu\mid\mathbf{x})
+&amp;=
+\prod_{i=1}^{n}\lambda e^{-\lambda(x_i-\mu)}I(x_i\ge\mu)\\
+&amp;=
+\lambda^n
+\exp\left\{-\lambda\left(\sum_{i=1}^{n}x_i-n\mu\right)\right\}
+I\!\left(\mu\le \min_i x_i\right).
+\end{aligned}</annotation></semantics></math></span>
+</div>
+
+<h3>5.1 Maximize with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></h3>
+
+<p>For fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>, the likelihood increases as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> increases, but feasibility requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>≤</mo><msub><mo>min</mo><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mu\le\min_i x_i</annotation></semantics></math>. Therefore</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><msub><mi>X</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo>=</mo><munder><mo>min</mo><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow></munder><msub><mi>X</mi><mi>i</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\widehat\mu_{\mathrm{MLE}}
+=
+X_{(1)}
+=
+\min_{1\le i\le n}X_i.
+}</annotation></semantics></math></span>
+
+<h3>5.2 Maximize with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></h3>
+
+<p>Substitute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>X</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">\widehat\mu=X_{(1)}</annotation></semantics></math>:</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mo>log</mo><mi>λ</mi><mo>−</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><msub><mi>X</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\lambda)
+=
+n\log\lambda
+-
+\lambda\left(\sum_{i=1}^{n}X_i-nX_{(1)}\right).</annotation></semantics></math></span>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mo>ℓ</mo></mrow><mrow><mi>d</mi><mi>λ</mi></mrow></mfrac><mo>=</mo><mfrac><mi>n</mi><mi>λ</mi></mfrac><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><msub><mi>X</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\ell}{d\lambda}
+=
+\frac{n}{\lambda}
+-
+\left(\sum_iX_i-nX_{(1)}\right).</annotation></semantics></math></span>
+
+<p>Hence</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mfrac><mi>n</mi><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><msub><mi>X</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msub></mrow></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\widehat\lambda_{\mathrm{MLE}}
+=
+\frac{n}{
+\sum_{i=1}^{n}X_i-nX_{(1)}
+}.
+}</annotation></semantics></math></span>
+
+<p>Also</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>ℓ</mo></mrow><mrow><mi>d</mi><msup><mi>λ</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mi>−</mi><mfrac><mi>n</mi><msup><mi>λ</mi><mn>2</mn></msup></mfrac><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d^2\ell}{d\lambda^2}
+=
+-\frac{n}{\lambda^2}&lt;0.</annotation></semantics></math></span>
+
+<div class="callout warn caution lecture-note">
+  <div class="label note-title">A new phenomenon</div>
+  Here the parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> changes the <strong>support</strong> of the distribution.
+  Its MLE occurs at a boundary, rather than from solving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mo>ℓ</mo><mi>/</mi><mi>∂</mi><mi>μ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\partial\ell/\partial\mu=0</annotation></semantics></math>.
+</div>
+
+<p>The rate formula assumes at least two observations differ. If all observations coincide, setting <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><msub><mi>X</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">\mu=X_{(1)}</annotation></semantics></math> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msup><mi>λ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">L=\lambda^n</annotation></semantics></math>. The likelihood then grows without bound as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> increases.</p><h2 id="regression">6. Linear Regression as Likelihood Optimization</h2>
+
+<p>This section is especially important because it connects today's optimization viewpoint to the Regression course that follows.</p>
+
+<div class="definition lecture-note">
+  <div class="label note-title">Gaussian linear model</div>
+  Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Y_i</annotation></semantics></math> be the response and
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mo>∈</mo><msup><mi>ℝ</mi><mi>p</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_i=(x_{i1},\ldots,x_{ip})^\top\in\mathbb{R}^p</annotation></semantics></math></span>
+  the predictor vector. Assume
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝛃</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ε</mi><mi>i</mi></msub><mover><mo>∼</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mover><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">Y_i=\mathbf{x}_i^\top\boldsymbol\beta+\varepsilon_i,
+  \qquad
+  \varepsilon_i\stackrel{\mathrm{iid}}{\sim}N(0,\sigma^2).</annotation></semantics></math></span>
+  In matrix form,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>𝐘</mi><mo>=</mo><mi>X</mi><mi>𝛃</mi><mo>+</mo><mi>𝛆</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>𝛆</mi><mo>∼</mo><msub><mi>N</mi><mi>n</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>𝟎</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>I</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \mathbf{Y}
+  =
+  X\boldsymbol\beta+\boldsymbol\varepsilon,
+  \qquad
+  \boldsymbol\varepsilon\sim N_n(\mathbf0,\sigma^2I_n).
+  }</annotation></semantics></math></span>
+</div>
+
+<h3>6.1 Likelihood and log-likelihood</h3>
+
+<div class="math-small">
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\ell(\boldsymbol\beta,\sigma^2)
+=
+-\frac n2\log(2\pi)
+-\frac n2\log(\sigma^2)
+-\frac{1}{2\sigma^2}
+(\mathbf{y}-X\boldsymbol\beta)^\top
+(\mathbf{y}-X\boldsymbol\beta).
+}</annotation></semantics></math></span>
+</div>
+
+<h3>6.2 MLE of the regression coefficient</h3>
+
+<p>For fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>, maximizing the log-likelihood is equivalent to minimizing</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\|\mathbf{y}-X\boldsymbol\beta\|_2^2.
+}</annotation></semantics></math></span>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Major connection</div>
+  Under Gaussian errors,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">maximum likelihood</mtext><mspace width="1.0em"></mspace><mo>⇔</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">least squares</mtext><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \text{maximum likelihood}
+  \quad\Longleftrightarrow\quad
+  \text{least squares}.
+  }</annotation></semantics></math></span>
+</div>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>𝛃</mi></msub><mo>ℓ</mo><mo>=</mo><mfrac><mn>1</mn><msup><mi>σ</mi><mn>2</mn></msup></mfrac><msup><mi>X</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla_{\boldsymbol\beta}\ell
+=
+\frac{1}{\sigma^2}X^\top(\mathbf{y}-X\boldsymbol\beta).</annotation></semantics></math></span>
+
+<p>The first-order condition gives</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>−</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">X^\top\mathbf{y}
+-
+X^\top X\widehat{\boldsymbol\beta}
+=
+0.</annotation></semantics></math></span>
+
+<p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\top X</annotation></semantics></math> is invertible,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\widehat{\boldsymbol\beta}_{\mathrm{MLE}}
+=
+(X^\top X)^{-1}X^\top\mathbf{y}.
+}</annotation></semantics></math></span>
+
+<h3>6.3 MLE of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math></h3>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mi>n</mi><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>4</mn></msup></mrow></mfrac><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">-\frac{n}{2\sigma^2}
++
+\frac{
+(\mathbf{y}-X\boldsymbol\beta)^\top(\mathbf{y}-X\boldsymbol\beta)
+}{
+2\sigma^4
+}
+=
+0.</annotation></semantics></math></span>
+
+<p>Hence</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi></mrow><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><mi>n</mi></mfrac><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\widehat{\sigma}^2_{\mathrm{MLE}}
+=
+\frac{
+\|\mathbf{y}-X\widehat{\boldsymbol\beta}\|_2^2
+}{n}.
+}</annotation></semantics></math></span>
+
+<div class="callout note lecture-note">
+  <div class="label note-title">For the later Regression course</div>
+  The MLE uses denominator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>. The familiar unbiased estimator of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+  uses a degrees-of-freedom correction. That distinction belongs to inference rather than optimization.
+</div>
+
+<div class="callout warn caution lecture-note">
+  <div class="label note-title">What if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\top X</annotation></semantics></math> is singular?</div>
+  Then the inverse formula cannot be used and the coefficient vector need not be unique.
+  This motivates regularization: modify the optimization objective so that a stable unique solution is selected.
+</div>
+
+<h2 id="penalized">7. Penalized Regression = Regularized Optimization</h2>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>log</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+Q(\boldsymbol\beta)
+=
+-\log L(\boldsymbol\beta\mid\mathbf y)
++
+P(\boldsymbol\beta).
+}</annotation></semantics></math></span>
+
+<p>The penalty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\boldsymbol\beta)</annotation></semantics></math> discourages parameter values that are too large or complex.</p>
+
+<div class="example lecture-note">
+  <div class="label note-title">Example 4 — Ridge regression</div>
+  Use
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mi>λ</mi><mn>2</mn></mfrac><msup><mi>𝛃</mi><mi>⊤</mi></msup><mi>𝛃</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>λ</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\boldsymbol\beta)
+  =
+  \frac{\lambda}{2}\boldsymbol\beta^\top\boldsymbol\beta,
+  \qquad \lambda&gt;0.</annotation></semantics></math></span>
+  Ignoring constants and an overall positive scaling,
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝛃</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mi>λ</mi><mn>2</mn></mfrac><mo stretchy="false" form="postfix">∥</mo><mi>𝛃</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  Q(\boldsymbol\beta)
+  =
+  \frac12\|\mathbf y-X\boldsymbol\beta\|_2^2
+  +
+  \frac{\lambda}{2}\|\boldsymbol\beta\|_2^2.
+  }</annotation></semantics></math></span>
+</div>
+
+<h3>7.1 Derivation of the ridge solution</h3>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛃</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mo>+</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mi>𝛃</mi><mo>+</mo><mi>λ</mi><mi>𝛃</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla Q(\boldsymbol\beta)
+=
+-X^\top\mathbf y
++
+X^\top X\boldsymbol\beta
++
+\lambda\boldsymbol\beta.</annotation></semantics></math></span>
+
+<p>Set the gradient to zero:</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">(X^\top X+\lambda I_p)\widehat{\boldsymbol\beta}
+=
+X^\top\mathbf y.</annotation></semantics></math></span>
+
+<p>Thus</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\widehat{\boldsymbol\beta}_{\mathrm{ridge}}
+=
+(X^\top X+\lambda I_p)^{-1}X^\top\mathbf y.
+}</annotation></semantics></math></span>
+
+<h3>7.2 Why does ridge have a unique solution?</h3>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>∇</mi><mn>2</mn></msup><mi>Q</mi><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\nabla^2 Q
+=
+X^\top X+\lambda I_p.</annotation></semantics></math></span>
+
+<p>For any nonzero <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>p</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf a\in\mathbb R^p</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msup><mi>𝐚</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐚</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mi>𝐚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>&gt;</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\mathbf a^\top(X^\top X+\lambda I_p)\mathbf a
+&amp;=
+\|X\mathbf a\|_2^2+\lambda\|\mathbf a\|_2^2\\
+&amp;&gt;0.
+\end{aligned}</annotation></semantics></math></span>
+
+<div class="callout good lecture-note">
+  <div class="label note-title">Connection back to Lecture 4</div>
+  The ridge objective is strongly convex for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>. Therefore it has a unique global minimizer,
+  even when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\top X</annotation></semantics></math> itself is singular.
+</div>
+
+<h2 id="noclosed">8. When No Closed-Form MLE Exists</h2>
+
+<p>Many likelihood problems lead to equations that cannot be solved analytically.</p>
+
+<div class="example lecture-note">
+  <div class="label note-title">Example 5 — Gamma shape parameter</div>
+  Let
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mover><mo>∼</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mover><mo>Gamma</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">X_1,\ldots,X_n\stackrel{\mathrm{iid}}{\sim}\operatorname{Gamma}(\alpha,1),
+  \qquad \alpha&gt;0.</annotation></semantics></math></span>
+  Then
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mi>−</mi><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub></mrow></msup><mrow><mi>Γ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow></mfrac><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">L(\alpha\mid\mathbf x)
+  =
+  \frac{e^{-\sum_i x_i}}{\Gamma(\alpha)^n}
+  \prod_{i=1}^{n}x_i^{\alpha-1}.</annotation></semantics></math></span>
+</div>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>n</mi><mo>log</mo><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(\alpha)
+=
+-n\log\Gamma(\alpha)
++
+(\alpha-1)\sum_{i=1}^{n}\log x_i
+-
+\sum_{i=1}^{n}x_i.</annotation></semantics></math></span>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mo>ℓ</mo></mrow><mrow><mi>d</mi><mi>α</mi></mrow></mfrac><mo>=</mo><mi>−</mi><mi>n</mi><mfrac><mrow><mi>Γ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{d\ell}{d\alpha}
+=
+-n\frac{\Gamma'(\alpha)}{\Gamma(\alpha)}
++
+\sum_{i=1}^{n}\log x_i.</annotation></semantics></math></span>
+
+<p>Define the digamma function</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>Γ</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>Γ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\psi(\alpha)
+=
+\frac{\Gamma'(\alpha)}{\Gamma(\alpha)}.</annotation></semantics></math></span>
+
+<p>The MLE must solve</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>ψ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><msub><mi>x</mi><mi>i</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\psi(\alpha)
+=
+\frac1n\sum_{i=1}^{n}\log x_i.
+}</annotation></semantics></math></span>
+
+<p>There is no elementary closed-form inverse of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>, so the parameter cannot be isolated by ordinary algebra.</p>
+
+<h3>8.1 But the objective is still well behaved</h3>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>ℓ</mo></mrow><mrow><mi>d</mi><msup><mi>α</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mi>−</mi><mi>n</mi><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{d^2\ell}{d\alpha^2}
+=
+-n\psi_1(\alpha),</annotation></semantics></math></span>
+
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\psi_1(\alpha)</annotation></semantics></math> is the trigamma function. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\psi_1(\alpha)&gt;0</annotation></semantics></math> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha&gt;0</annotation></semantics></math>,</p>
+
+<span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mo>ℓ</mo></mrow><mrow><mi>d</mi><msup><mi>α</mi><mn>2</mn></msup></mrow></mfrac><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+\frac{d^2\ell}{d\alpha^2}&lt;0.
+}</annotation></semantics></math></span>
+
+<p>Thus the log-likelihood is strictly concave: the optimum is unique, but it is not available in closed form.</p>
+
+<div class="callout key lecture-note">
+  <div class="label note-title">This is the bridge to Lecture 6</div>
+  We now have exactly the situation that motivates numerical optimization:
+  <ul>
+    <li>we know the objective;</li>
+    <li>we know the gradient;</li>
+    <li>we know the curvature;</li>
+    <li>a unique optimum exists;</li>
+    <li>but algebra cannot give the optimizer explicitly.</li>
+  </ul>
+  Next we develop iterative methods such as <strong>gradient descent/ascent</strong> and <strong>Newton--Raphson</strong>.
+</div>
+
+<div class="theorem lecture-note">
+  <div class="label note-title">Preview of the numerical idea</div>
+  Instead of solving once for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>θ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\widehat\theta</annotation></semantics></math>, construct a sequence
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>0</mn></msub><mo>,</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">\theta_0,\theta_1,\theta_2,\ldots</annotation></semantics></math></span>
+  whose objective values improve until the iterates approach the optimum.
+</div>
+
+<h2 id="summary">9. Summary and Concept Checks</h2>
+
+<table>
+<thead><tr><th>Statistical idea</th><th>Optimization interpretation</th></tr></thead>
+<tbody>
+<tr><td>Likelihood <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>∣</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(\theta\mid x)</annotation></semantics></math></td><td>Objective function to maximize</td></tr>
+<tr><td>Log-likelihood <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell(\theta)</annotation></semantics></math></td><td>Equivalent objective with products turned into sums</td></tr>
+<tr><td>Negative log-likelihood <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-\ell(\theta)</annotation></semantics></math></td><td>Objective function to minimize</td></tr>
+<tr><td>Concave log-likelihood</td><td>No bad local maxima</td></tr>
+<tr><td>Bernoulli MLE</td><td>Closed-form optimum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\widehat p=\bar x</annotation></semantics></math></td></tr>
+<tr><td>Gaussian regression</td><td>MLE for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> = least-squares minimization</td></tr>
+<tr><td>Ridge regression</td><td>Least squares + convex quadratic penalty</td></tr>
+<tr><td>Gamma shape MLE</td><td>Unique optimum but no closed-form solution</td></tr>
+</tbody>
+</table>
+
+<div class="summary">
+  <h3 style="margin-top:0;">The conceptual chain of Lecture 5</h3>
+  <span class="display-equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mtext mathvariant="normal">Probability model</mtext><mo>→</mo><mtext mathvariant="normal">Likelihood</mtext><mo>→</mo><mtext mathvariant="normal">Log-likelihood</mtext><mo>→</mo><mtext mathvariant="normal">Optimization</mtext><mo>→</mo><mtext mathvariant="normal">Numerical methods when closed form fails</mtext><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{
+  \text{Probability model}
+  \rightarrow
+  \text{Likelihood}
+  \rightarrow
+  \text{Log-likelihood}
+  \rightarrow
+  \text{Optimization}
+  \rightarrow
+  \text{Numerical methods when closed form fails}.
+  }</annotation></semantics></math></span>
+</div>
+
+<div class="exercise lecture-note">
+  <div class="label note-title">Concept checks</div>
+  <ol>
+    <li>Why does taking a logarithm not change the MLE?</li>
+    <li>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>∼</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">X_i\sim N(\mu,\sigma^2)</annotation></semantics></math> with known <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>, derive the MLE of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.</li>
+    <li>In the Bernoulli example, why is the stationary point a global maximum?</li>
+    <li>Explain why Gaussian maximum likelihood leads to least squares.</li>
+    <li>Show that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">X^\top X+\lambda I</annotation></semantics></math> is positive definite for every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>.</li>
+    <li>What is the optimization difficulty in the Gamma-shape example?</li>
+    <li>What should we do when the optimum exists but the score equation has no closed-form solution?</li>
+  </ol>
+</div>
+Some examples are adapted from Dootika Vats’s Statistical Computing course.
+</article>
+        <nav aria-label="Related tutorial exercises" class="practice-links"><strong>Practice</strong><a href="../tutorials/tutorial-2.html#problem-1" class="">Tutorial 2, problem 1 · Maximum likelihood as optimization</a></nav>
+        <nav class="pager" aria-label="Previous and next pages"><a href="lecture-04.html" class="page-turn previous"><small>← Previous</small><strong>Convex analysis</strong></a><a href="lecture-06.html" class="page-turn next"><small>Next →</small><strong>Newton–Raphson</strong></a></nav>
+      </main>
+      <aside class="right-rail">
+        <nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#motivation">Why Likelihood Belongs in an Optimization Course</a></li><li><a href="#likelihood">Likelihood Function</a></li><li><a href="#mle">Maximum Likelihood Estimation = Optimization</a></li><li><a href="#bernoulli">Bernoulli Example: MLE in Closed Form</a></li><li><a href="#exponential">Two-Parameter Exponential Example</a></li><li><a href="#regression">Linear Regression as Likelihood Optimization</a></li><li><a href="#penalized">Penalized Regression = Regularized Optimization</a></li><li><a href="#noclosed">When No Closed-Form MLE Exists</a></li><li><a href="#summary">Summary and Concept Checks</a></li></ol></nav>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <div><a href="../index.html" class="">MATH-224 · Introduction to Optimization</a><a href="https://www.ctanujit.org/teaching/">Tanujit Chakraborty · Teaching ↗</a></div>
+    </footer>
+  </body>
+</html>

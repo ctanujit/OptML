@@ -1,0 +1,252 @@
+[
+  {
+    "key": "lec00",
+    "short": "Probability refresher",
+    "description": "Probability models, expectation, and Gaussian maximum likelihood.",
+    "group": "Foundations",
+    "label": "Lecture 0",
+    "path": "chapters/lecture-00.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-1",
+        "label": "Tutorial 2, problem 1 · Maximum likelihood and probability models"
+      }
+    ]
+  },
+  {
+    "key": "lec01",
+    "short": "Introduction to optimization",
+    "description": "Objectives, feasible sets, ridge regression, and curvature.",
+    "group": "Foundations",
+    "label": "Lecture 1",
+    "path": "chapters/lecture-01.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-1.html#problem-1",
+        "label": "Tutorial 1, problem 1 · Extrema of functions of two variables"
+      }
+    ]
+  },
+  {
+    "key": "lec02",
+    "short": "Multivariable optimization",
+    "description": "Classify stationary points and impose equality constraints with Lagrange multipliers.",
+    "group": "Foundations",
+    "label": "Lecture 2",
+    "path": "chapters/lecture-02.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-1.html#problem-2",
+        "label": "Tutorial 1, problem 2 · Extrema in several variables"
+      },
+      {
+        "path": "tutorials/tutorial-1.html#problem-3",
+        "label": "Tutorial 1, problem 3 · Lagrange multipliers"
+      }
+    ]
+  },
+  {
+    "key": "lec03",
+    "short": "Mathematical programming",
+    "description": "Model continuous and integer decisions with linear and quadratic objectives.",
+    "group": "Foundations",
+    "label": "Lecture 3",
+    "path": "chapters/lecture-03.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-1.html#problem-4",
+        "label": "Tutorial 1, problem 4 · Geometry of linear and quadratic programs"
+      }
+    ]
+  },
+  {
+    "key": "lec04",
+    "short": "Convex analysis",
+    "description": "Convex sets, convex functions, and Jensen’s inequality.",
+    "group": "Foundations",
+    "label": "Lecture 4",
+    "path": "chapters/lecture-04.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-1.html#problem-5",
+        "label": "Tutorial 1, problem 5 · Proving convexity"
+      },
+      {
+        "path": "tutorials/tutorial-2.html#problem-5",
+        "label": "Tutorial 2, problem 5 · Convex sets, functions, and models"
+      }
+    ]
+  },
+  {
+    "key": "lec05",
+    "short": "Likelihood and estimation",
+    "description": "Derive estimators for Bernoulli, exponential, and regression models.",
+    "group": "Estimation and algorithms",
+    "label": "Lecture 5",
+    "path": "chapters/lecture-05.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-1",
+        "label": "Tutorial 2, problem 1 · Maximum likelihood as optimization"
+      }
+    ]
+  },
+  {
+    "key": "lec06",
+    "short": "Newton–Raphson",
+    "description": "Use curvature to estimate parameters in Gamma and Cauchy models.",
+    "group": "Estimation and algorithms",
+    "label": "Lecture 6",
+    "path": "chapters/lecture-06.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-2",
+        "label": "Tutorial 2, problem 2 · Newton–Raphson for likelihoods"
+      },
+      {
+        "path": "tutorials/tutorial-2.html#problem-3",
+        "label": "Tutorial 2, problem 3 · Numerical optimization in practice"
+      }
+    ]
+  },
+  {
+    "key": "lec07",
+    "short": "Gradient ascent and descent",
+    "description": "Trace first-order updates and test how step size changes convergence.",
+    "group": "Estimation and algorithms",
+    "label": "Lecture 7",
+    "path": "chapters/lecture-07.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-3",
+        "label": "Tutorial 2, problem 3 · Gradient descent in practice"
+      }
+    ]
+  },
+  {
+    "key": "lec08",
+    "short": "Regression as optimization",
+    "description": "Fit linear, logistic, and Poisson regressions from their objectives.",
+    "group": "Estimation and algorithms",
+    "label": "Lecture 8",
+    "path": "chapters/lecture-08.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-2",
+        "label": "Tutorial 2, problem 2 · Logistic and Poisson regression"
+      }
+    ]
+  },
+  {
+    "key": "lec09",
+    "short": "The MM algorithm",
+    "description": "Construct surrogate objectives for Cauchy location and bridge regression.",
+    "group": "Estimation and algorithms",
+    "label": "Lecture 9",
+    "path": "chapters/lecture-09.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-4",
+        "label": "Tutorial 2, problem 4 · Constructing and minimizing a surrogate"
+      }
+    ]
+  },
+  {
+    "key": "lec10",
+    "short": "Stochastic gradient descent",
+    "description": "Compare full-batch, mini-batch, and single-observation updates.",
+    "group": "Estimation and algorithms",
+    "label": "Lecture 10",
+    "path": "chapters/lecture-10.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-4",
+        "label": "Tutorial 2, problem 4 · Stochastic gradient descent for regression"
+      }
+    ]
+  },
+  {
+    "key": "lec11",
+    "short": "Smooth optimization",
+    "description": "Quadratic models, quasi-Newton methods, and constrained optimality.",
+    "group": "Advanced methods and synthesis",
+    "label": "Lecture 11",
+    "path": "chapters/lecture-11.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-1.html#problem-3",
+        "label": "Tutorial 1, problem 3 · Constrained optimization"
+      },
+      {
+        "path": "tutorials/tutorial-2.html#problem-3",
+        "label": "Tutorial 2, problem 3 · Newton steps on a quadratic"
+      }
+    ]
+  },
+  {
+    "key": "lec11-extra",
+    "short": "Quadratic optimization lab",
+    "description": "Compare fixed steps, exact line search, and Newton steps on a quadratic.",
+    "group": "Advanced methods and synthesis",
+    "label": "Lecture 11 companion",
+    "path": "chapters/lecture-11-companion.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-3",
+        "label": "Tutorial 2, problem 3 · Newton and gradient descent on quadratic objectives"
+      }
+    ]
+  },
+  {
+    "key": "lec12",
+    "short": "Nonsmooth and proximal methods",
+    "description": "Subgradients, soft-thresholding, and proximal descent for LASSO.",
+    "group": "Advanced methods and synthesis",
+    "label": "Lecture 12",
+    "path": "chapters/lecture-12.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-5",
+        "label": "Tutorial 2, problem 5 · Convexity and constrained models"
+      }
+    ]
+  },
+  {
+    "key": "lec13",
+    "short": "Optimization for machine learning",
+    "description": "Review optimization methods through the objectives used in machine learning.",
+    "group": "Advanced methods and synthesis",
+    "label": "Lecture 13",
+    "path": "chapters/lecture-13.html",
+    "practice": [
+      {
+        "path": "tutorials/tutorial-2.html#problem-4",
+        "label": "Tutorial 2, problem 4 · MM and stochastic gradients"
+      }
+    ]
+  },
+  {
+    "key": "td1",
+    "short": "Extrema and convexity",
+    "description": "Stationary points, Lagrange multipliers, and convexity proofs.",
+    "group": "Tutorials",
+    "label": "Tutorial 1",
+    "path": "tutorials/tutorial-1.html"
+  },
+  {
+    "key": "td2",
+    "short": "Estimation and numerical methods",
+    "description": "Likelihood, Newton–Raphson, gradient methods, and MM.",
+    "group": "Tutorials",
+    "label": "Tutorial 2",
+    "path": "tutorials/tutorial-2.html"
+  },
+  {
+    "key": "references",
+    "short": "References",
+    "description": "Books, course materials, videos, and software cited throughout the course.",
+    "group": "Further reading",
+    "label": "Resources",
+    "path": "references.html"
+  }
+]

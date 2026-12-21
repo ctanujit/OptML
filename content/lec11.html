@@ -1,0 +1,532 @@
+<article class="late-chapter"><h1>Smooth Optimization: Quadratics, Quasi-Newton, and Constraints</h1><p class="lead">Explore how curvature, feasible directions, and starting values affect an optimizer. Compare exact line search, Newton, and BFGS before testing optimality on the boundary.</p><section>
+<h2 id="l9-overview">1. Where this lecture fits</h2>
+<p>In Lectures 5–8, we constructed likelihoods and used derivatives to estimate parameters. Gradient descent gave a simple update, and Newton's method used curvature to refine that update. We now ask three further questions: <strong>How should we choose the step? What if the Hessian is inconvenient? What changes when parameters must satisfy a constraint?</strong></p>
+<p>A small quadratic problem will connect these questions. It is simple enough to solve by hand, yet rich enough to show why gradient descent can zigzag and why Newton's method can behave differently. We then extend the ideas to constraints and to an objective with more than one local minimum.</p>
+<div class="definition"><strong>Learning outcomes.</strong> By the end, you should be able to compute a quadratic's gradient and Hessian; derive the best step along a negative-gradient direction; carry out a matrix Newton update; explain what quasi-Newton methods approximate; solve a small constrained problem using Lagrange multipliers or KKT conditions; and use multiple starts to investigate a nonconvex objective.</div>
+<div class="callout"><strong>One sign convention throughout.</strong> We minimize an objective \(f\). For maximum likelihood estimation, take \(f(\theta)=-\ell(\theta)\), where \(\ell\) is the log-likelihood. A decrease in \(f\) then means an increase in the log-likelihood. The optimization ideas do not require Fisher information, confidence intervals, or hypothesis tests.</div>
+<p><strong>Study route.</strong> Work through the examples and the four experiments. Expand the optional derivations when reviewing the notes. The Python companion reproduces the numerical examples and saves four figures; it is also available using the download button above. Its BFGS calculation uses SciPy, while the other algorithms expose their update steps directly.</p>
+</section>
+
+<section>
+<h2 id="l9-quadratic">2. A quadratic objective in matrix form</h2>
+<p>Let \(x\in\mathbb R^d\), let \(A\in\mathbb R^{d\times d}\) be symmetric, and let \(b\in\mathbb R^d\). Consider</p>
+\[f(x)=\frac12x^TAx-b^Tx+c.\]
+<p>The factor \(1/2\) makes differentiation convenient; the constant \(c\) changes function values but does not change the minimizer. For a symmetric matrix,</p>
+\[\nabla f(x)=Ax-b,\qquad \nabla^2f(x)=A.\]
+<p>These are the matrix versions of differentiating \(ax^2/2-bx+c\). If \(A\) were not symmetric, the gradient of the quadratic term would involve \((A+A^T)/2\). In this lecture, symmetry is part of the model.</p>
+<div class="definition"><strong>Positive definite.</strong> A symmetric matrix \(A\) is positive definite, written \(A\succ0\), when \(v^TAv&gt;0\) for every nonzero \(v\). For this quadratic, positive definiteness gives strict convexity and a unique minimizer. Setting the gradient equal to zero gives \(Ax^*=b\). In computation, solve this linear system; do not explicitly construct \(A^{-1}\).</div>
+<div class="example">
+<h3>Running example</h3>
+\[A=\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix},\qquad b=\begin{pmatrix}1\\2\end{pmatrix},\qquad c=0.\]
+<p>Expanding the matrix product gives</p>
+\[f(x_1,x_2)=2x_1^2+x_1x_2+\frac32x_2^2-x_1-2x_2.\]
+<p>Hence</p>
+\[\nabla f(x)=\begin{pmatrix}4x_1+x_2-1\\x_1+3x_2-2\end{pmatrix}.\]
+<p>The two equations \(4x_1+x_2=1\) and \(x_1+3x_2=2\) give</p>
+\[x^*=\begin{pmatrix}1/11\\7/11\end{pmatrix}\approx\begin{pmatrix}0.090909\\0.636364\end{pmatrix},\qquad f(x^*)=-\frac{15}{22}.\]
+<p>Here \(A\succ0\): its leading principal minors are \(4&gt;0\) and \(\det(A)=11&gt;0\). Thus the stationary point is the unique global minimum.</p>
+</div>
+<p>Subtracting the optimum gives a useful expression:</p>
+\[f(x)-f(x^*)=\frac12(x-x^*)^TA(x-x^*).\]
+<p>Every level curve is an ellipse centred at \(x^*\). Directions of large curvature are steep; directions of small curvature are flatter. This geometry will determine how an algorithm moves.</p>
+<div class="callout"><strong>Connection to Lecture 8.</strong> For a least-squares objective \(f(\beta)=\|X\beta-y\|_2^2/(2n)\), we have \(A=X^TX/n\) and \(b=X^Ty/n\). Positive definiteness requires linearly independent columns of \(X\). A rank-deficient design can have multiple minimizers, so the unique-minimum and one-step-solve statements below need that qualification.</div>
+</section>
+
+<section>
+<h2 id="l9-steps">3. Gradient descent and the optimal step along its direction</h2>
+<h3>3.1 Fixed-step gradient descent</h3>
+<p>At the current point \(x_k\), write \(g_k=\nabla f(x_k)=Ax_k-b\). Gradient descent uses</p>
+\[x_{k+1}=x_k-\alpha g_k.\]
+<p>The direction is \(-g_k\). The positive number \(\alpha\) controls how far we travel. Choosing a direction and choosing a distance are separate decisions.</p>
+<div class="example"><strong>First two fixed steps.</strong> Start at \(x_0=(0,0)^T\), with \(\alpha=1/4\). Then \(g_0=(-1,-2)^T\), so \(x_1=(1/4,1/2)^T\). At this new point, \(g_1=(1/2,-1/4)^T\). Therefore \(x_2=x_1-\frac14g_1=(1/8,9/16)^T\). We recompute the gradient after each update; we do not repeatedly use \(g_0\).</div>
+<p>For a positive-definite quadratic, the fixed-step iteration converges from every initial point whenever</p>
+\[0\lt\alpha\lt\frac{2}{\lambda_{\max}(A)}.\]
+<p>In our example, the largest eigenvalue is \((7+\sqrt5)/2\approx4.618034\), so the upper limit is approximately \(0.433085\). A step of \(0.25\) is safe. A step larger than the limit can amplify error. Even a stable step can produce alternating directions or slow progress along a flat direction.</p>
+<details class="optional"><summary>Optional derivation: where does the step-size bound come from?</summary>
+<p>Let \(e_k=x_k-x^*\). Since \(Ax^*=b\), we get \(e_{k+1}=(I-\alpha A)e_k\). Along an eigenvector of \(A\) with eigenvalue \(\lambda_i&gt;0\), the corresponding error is multiplied by \(1-\alpha\lambda_i\). It decreases in magnitude when \(|1-\alpha\lambda_i|\lt1\). Requiring this in every eigendirection gives \(0\lt\alpha\lt2/\lambda_{\max}(A)\). At the upper boundary, a component in the largest-eigenvalue direction alternates without shrinking. A specially chosen start can miss an unstable direction, which is why this is the condition for convergence <em>from every start</em>.</p>
+</details>
+<h3>3.2 Exact line search: optimize a one-variable function</h3>
+<p>Instead of fixing the same distance each time, minimize the objective along the chosen line. For \(g_k\ne0\), define</p>
+\[\phi(\alpha)=f(x_k-\alpha g_k).\]
+<p>Because \(f\) is quadratic, expansion is exact:</p>
+\[\phi(\alpha)=f(x_k)-\alpha g_k^Tg_k+\frac{\alpha^2}{2}g_k^TAg_k.\]
+<p>Differentiating this scalar function gives</p>
+\[\phi'(\alpha)=-g_k^Tg_k+\alpha g_k^TAg_k.\]
+<p>The denominator \(g_k^TAg_k\) is positive because \(A\succ0\) and \(g_k\ne0\). Thus</p>
+<div class="theorem">\[\boxed{\alpha_k=\frac{g_k^Tg_k}{g_k^TAg_k},\qquad x_{k+1}=x_k-\alpha_k g_k.}\]
+<p>This is <strong>steepest descent with exact line search</strong> in the Euclidean norm. The step is optimal along the current negative-gradient line. It is not generally the step that reaches the global minimizer in one iteration.</p></div>
+<div class="warning"><strong>Stop before dividing.</strong> If \(g_k=0\), the optimum has already been reached for this positive-definite quadratic. The step formula would become \(0/0\), so check the gradient norm first.</div>
+<div class="example"><strong>Exact steps for the running example.</strong> At \(x_0=0\), \(g_0^Tg_0=5\) and \(g_0^TAg_0=20\). Hence \(\alpha_0=1/4\) and \(x_1=(1/4,1/2)^T\), the same first step as before. At \(x_1\), \(g_1=(1/2,-1/4)^T\), giving \(\alpha_1=1/3\) and \(x_2=(1/12,7/12)^T\). The second step changes because the local direction has changed.</div>
+<h3>3.3 Why can the path zigzag?</h3>
+<p>Exact line search stops when further movement along the current line would not improve the objective. Consequently,</p>
+\[g_{k+1}^Tg_k=0.\]
+<p>Consecutive gradients are perpendicular. This does not mean that the path heads directly toward \(x^*\); in a long, narrow valley, successive directions can cross the valley repeatedly. A large ratio \(\lambda_{\max}/\lambda_{\min}\), called the spectral condition number here, signals very different curvatures in different directions.</p>
+<details class="optional"><summary>Optional two-line verification of orthogonality</summary><p>For a quadratic, \(g_{k+1}=A(x_k-\alpha_k g_k)-b=g_k-\alpha_k Ag_k\). Therefore \(g_k^Tg_{k+1}=g_k^Tg_k-\alpha_k g_k^TAg_k=0\). The result uses the exact step; it need not hold for a fixed or approximate step.</p></details>
+<div class="demo" id="l9-matrix-demo">
+<h3>Experiment 1 — Compare paths on the same quadratic</h3>
+<p>Choose the geometry and method. Adjust a fixed step, then run 12 updates. Try the elongated case with a step above its displayed stability limit. Controls restart the calculation so comparisons always begin at the chosen initial point.</p>
+<div class="controls">
+<label class="control">Geometry <select id="l9-q-case"><option value="standard">Running example: A = [[4,1],[1,3]]</option><option value="elongated">Elongated: A = [[10,9],[9,10]]</option><option value="round">Round: A = 3I</option></select></label>
+<label class="control">Method <select id="l9-q-method"><option value="exact">GD with exact line search</option><option value="fixed">GD with fixed step</option><option value="newton">Newton, full step</option></select></label>
+<label class="control">Fixed step <input id="l9-q-alpha" type="range" min="0.01" max="0.7" step="0.01" value="0.25"><output id="l9-q-alpha-val">0.25</output></label>
+<label class="control">Starting x₁ <input id="l9-q-x" type="number" min="-3" max="3" step="0.25" value="0"></label>
+<label class="control">Starting x₂ <input id="l9-q-y" type="number" min="-3" max="3" step="0.25" value="0"></label>
+<button type="button" id="l9-q-step">One update</button><button type="button" id="l9-q-run">Run 12 updates</button><button type="button" id="l9-q-reset">Reset path</button>
+</div>
+<div class="grid-2"><div class="figure-card"><canvas id="l9-q-plot" height="340" aria-label="Quadratic contours with the algorithm path" role="img"></canvas><p class="small">Blue: iterates. Green star: exact minimizer. Pale ellipses: constant objective values. A path leaving the plot is explicitly reported.</p></div><div><div class="metric-grid" id="l9-q-metrics" aria-live="polite"></div><p id="l9-q-status" class="callout" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th>k</th><th>x₁</th><th>x₂</th><th>f\(x\)</th><th>Step used</th></tr></thead><tbody id="l9-q-table"></tbody></table></div></div></div>
+<p><strong>Discuss:</strong> Why does Newton need one update here? Why does exact line search still need several updates? In the round case, which single fixed step reaches the optimum?</p>
+</div>
+</section>
+
+<section>
+<h2 id="l9-newton">4. Newton and quasi-Newton methods</h2>
+<h3>4.1 Newton minimizes a local quadratic model</h3>
+<p>For a twice differentiable objective, Taylor's approximation near \(x_k\) is</p>
+\[m_k(p)=f(x_k)+g_k^Tp+\frac12p^TH_kp,\qquad H_k=\nabla^2f(x_k).\]
+<p>If \(H_k\succ0\), this model has a unique minimizer. Differentiating with respect to \(p\) gives \(g_k+H_kp=0\). Newton's direction therefore solves</p>
+\[H_kp_k=-g_k,\qquad x_{k+1}=x_k+\alpha_kp_k.\]
+<p>A full Newton step takes \(\alpha_k=1\). In the running quadratic, the model is the objective itself and \(H_k=A\). Thus</p>
+\[x_{k+1}=x_k-A^{-1}(Ax_k-b)=A^{-1}b=x^*.\]
+<p>This algebra explains the one-step result from <em>any</em> initial point. It assumes a nonsingular positive-definite quadratic and a full step. A general nonlinear objective is only approximated by its Taylor model, so one-step convergence is not expected.</p>
+<pre class="python"><code>g = A @ x - b
+p = np.linalg.solve(A, -g)
+x = x + p</code></pre>
+<div class="warning"><strong>Safeguard nonlinear Newton updates.</strong> Far from a minimum, a nonlinear objective's Hessian may be singular or indefinite. A computed Newton direction may then fail to be a descent direction. Check \(g_k^Tp_k\lt0\). If it fails, one simple teaching safeguard is to use \(p_k=-g_k\) instead. Reducing the length of a direction with \(g_k^Tp_k&gt;0\) does not turn it into a descent direction. Backtracking can then choose a suitable positive step along a descent direction.</div>
+<h3>4.2 Why use a quasi-Newton method?</h3>
+<p>A large Hessian can be expensive to derive, store, or factor. Quasi-Newton methods build an approximation from information already observed while moving. In one variable, a second derivative measures how quickly the first derivative changes. Two points suggest the estimate</p>
+\[f''(x)\ \text{approximately}\ \frac{f'(x_b)-f'(x_a)}{x_b-x_a}.\]
+<p>In several variables, define the displacement \(s_k=x_{k+1}-x_k\) and the change in gradient \(y_k=g_{k+1}-g_k\). An approximate Hessian \(B_{k+1}\) is designed to satisfy the <strong>secant equation</strong></p>
+\[B_{k+1}s_k=y_k.\]
+<p>This equation says that the matrix should reproduce the curvature observed along the latest displacement. It supplies information in one direction, not every direction at once.</p>
+<div class="definition"><strong>BFGS.</strong> Broyden–Fletcher–Goldfarb–Shanno is a widely used quasi-Newton method. It combines previous curvature information with the newest \(s_k,y_k\) pair and uses a line search. With a positive-definite initial approximation and appropriate curvature conditions such as \(s_k^Ty_k&gt;0\), the update preserves positive definiteness. We study its purpose and use it computationally; deriving the full matrix update is outside this lecture's core material.</div>
+<div class="demo" id="l9-curvature-demo">
+<h3>Experiment 2 — Estimate curvature from two gradients</h3>
+<p>For \(q(t)=t^4/4+t^2/2\), the gradient is \(q'(t)=t^3+t\). Change two evaluation points. The dashed secant line estimates how rapidly the gradient changes between them. This is a one-dimensional illustration of the information used by a quasi-Newton method; it is not a complete BFGS iteration.</p>
+<div class="controls"><label class="control">Point a <input id="l9-curv-a" type="range" min="-1.5" max="1.5" step="0.05" value="-0.5"><output id="l9-curv-av">-0.50</output></label><label class="control">Point b <input id="l9-curv-b" type="range" min="-1.5" max="1.5" step="0.05" value="1"><output id="l9-curv-bv">1.00</output></label></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l9-curv-plot" height="320" aria-label="Gradient curve and secant line through two points" role="img"></canvas><p class="small">Blue: gradient q′\(t\). Orange dashed: secant line.</p></div><div id="l9-curv-result" class="callout" aria-live="polite"></div></div>
+<p><strong>Discuss:</strong> Does the secant estimate have to equal \(q''(b)=3b^2+1\)? What happens when a and b approach each other? Why is using exactly the same point twice insufficient?</p>
+</div>
+<h3>4.3 The quasi-Newton workflow</h3>
+<p>Think of the approximate Hessian as a model that improves as the algorithm gathers information. A typical iteration has five stages. Begin with a positive-definite matrix, often the identity. Compute a search direction using the current approximation. Choose a step by a line search. Evaluate the new gradient. Finally, use the observed displacement and gradient change to update the approximation.</p>
+<p>This differs from recomputing the exact Hessian at every step. It also differs from choosing an arbitrary scalar learning rate: a matrix can rescale and mix directions, making movement in a steep direction different from movement in a flat direction. BFGS uses a specific matrix update designed to incorporate the secant information while preserving useful structure. In practice, software often stores an inverse-Hessian approximation directly, so it need not invert a matrix from scratch at each iteration.</p>
+<p>The approximation is learned from a path. It is not guaranteed to equal the full Hessian after one observation. Two gradient evaluations along a single displacement do not reveal curvature in every direction. This is why the secant equation describes a requirement on an approximation rather than a formula for the entire unknown Hessian.</p>
+<h3>4.4 BFGS in Python</h3>
+<p>Supply both the objective and its gradient to SciPy. The call below does not supply a Hessian. Always inspect the reported status as well as the final point.</p>
+<pre class="python"><code>import numpy as np
+from scipy.optimize import minimize
+
+A = np.array([[4.0, 1.0], [1.0, 3.0]])
+b = np.array([1.0, 2.0])
+result = minimize(
+    fun=lambda x: 0.5 * x @ A @ x - b @ x,
+    x0=np.zeros(2),
+    jac=lambda x: A @ x - b,
+    method="BFGS",
+    options={"gtol": 1e-9, "maxiter": 200},
+)
+print(result.x, result.success, result.message)</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Information used</th><th>Key decision or cost</th></tr></thead><tbody><tr><td>Fixed-step GD</td><td>Gradient</td><td>Choose a stable and useful step size.</td></tr><tr><td>Exact-line-search GD</td><td>Gradient and the quadratic's A</td><td>Choose the best distance on the current line.</td></tr><tr><td>Newton</td><td>Gradient and Hessian</td><td>Solve a linear system; safeguard unsuitable curvature.</td></tr><tr><td>BFGS</td><td>Objective, gradient, accumulated curvature approximation</td><td>Update an approximation and perform a line search.</td></tr></tbody></table></div>
+<p>Iteration counts alone do not measure computational cost. One Newton iteration can cost more than one GD iteration. A good comparison considers accuracy, objective/gradient evaluations, matrix work, and memory, together with the problem size.</p>
+</section>
+
+<section>
+<h2 id="l9-equality">5. Equality constraints: connect back to Lagrange multipliers</h2>
+<p>A parameter may be required to satisfy a relation such as \(x_1+x_2=1\). The unconstrained optimum can then be infeasible. We search among allowed points, and the ordinary condition \(\nabla f=0\) is no longer the correct general test.</p>
+<div class="example"><h3>Minimize a quadratic on a line</h3>
+\[\min_{x,y}\ x^2+y^2\qquad\text{subject to }x+y=1.\]
+<p>Using the convention “objective plus multiplier times constraint,” form</p>
+\[\mathcal L(x,y,\nu)=x^2+y^2+\nu(x+y-1).\]
+<p>The Lagrange equations are</p>
+\[2x+\nu=0,\qquad 2y+\nu=0,\qquad x+y=1.\]
+<p>The first two equations give \(x=y\). Feasibility then gives \(x=y=1/2\), and \(\nu=-1\). Equality multipliers have no nonnegativity restriction. To verify this is the minimum, substitute \(y=1-x\): \(x^2+(1-x)^2=2(x-1/2)^2+1/2\), which is minimized at \(x=1/2\).</p></div>
+<p>Geometrically, the objective cannot decrease along the feasible line at the optimum. Its gradient is perpendicular to that line, rather than necessarily equal to zero. This is the same geometric idea used in Lecture 2.</p>
+<details class="optional"><summary>Optional matrix extension: a quadratic with linear equalities</summary>
+<p>For \(\min\frac12x^TAx-b^Tx\) subject to \(Cx=d\), the equations become</p>
+\[\begin{pmatrix}A&amp;C^T\\C&amp;0\end{pmatrix}\begin{pmatrix}x\\\nu\end{pmatrix}=\begin{pmatrix}b\\d\end{pmatrix}.\]
+<p>With \(A\succ0\) and independent rows of \(C\), this system has a unique solution. It links constrained optimization directly to the matrix linear systems already used for Newton updates.</p>
+</details>
+</section>
+
+<section>
+<h2 id="l9-kkt">6. Inequalities and the KKT conditions</h2>
+<h3>6.1 A boundary can stop improvement</h3>
+<p>Consider \(\min (x-2)^2\) subject to \(x\le1\). The unconstrained minimum is at \(2\), which is forbidden. Among feasible values, moving toward \(1\) reduces the objective, so the constrained optimum is \(x^*=1\). Its derivative is \(f'(1)=-2\ne0\). There is no contradiction: the useful direction to the right is blocked by the constraint.</p>
+<p>Write the inequality as \(g(x)=x-1\le0\). The Lagrangian is \(\mathcal L(x,\lambda)=(x-2)^2+\lambda(x-1)\). Four conditions describe the solution:</p>
+<div class="definition"><strong>Karush–Kuhn–Tucker (KKT) conditions for this example</strong>
+<ol><li><strong>Stationarity:</strong> \(2(x-2)+\lambda=0\).</li><li><strong>Primal feasibility:</strong> \(x-1\le0\).</li><li><strong>Dual feasibility:</strong> \(\lambda\ge0\).</li><li><strong>Complementary slackness:</strong> \(\lambda(x-1)=0\).</li></ol>
+<p>The last condition says that an inactive inequality, with \(x-1\lt0\), must have multiplier zero. A positive multiplier can occur only when the constraint is active.</p></div>
+<p>If we try \(\lambda=0\), stationarity gives \(x=2\), which is infeasible. Thus the constraint must be active: \(x=1\). Stationarity then gives \(\lambda=2\). All four conditions hold.</p>
+<h3>6.2 General form and what it guarantees</h3>
+<p>For differentiable functions, consider</p>
+\[\min_x f(x)\quad\text{subject to }g_j(x)\le0\ (j=1,\ldots,m),\qquad h_i(x)=0\ (i=1,\ldots,r).\]
+<p>Define</p>
+\[\mathcal L(x,\lambda,\nu)=f(x)+\sum_{j=1}^m\lambda_jg_j(x)+\sum_{i=1}^r\nu_i h_i(x).\]
+<p>The KKT conditions are</p>
+\[\nabla_x\mathcal L=0,\quad g_j(x)\le0,\quad h_i(x)=0,\quad\lambda_j\ge0,\quad\lambda_jg_j(x)=0.\]
+<div class="callout"><strong>Use the conditions with their assumptions.</strong> At a local minimum, KKT conditions are necessary when an appropriate regularity condition holds; independent gradients of the active constraints and equalities provide one familiar sufficient condition for that regularity. If \(f\) and the \(g_j\) are convex and the \(h_i\) are affine, any feasible point satisfying KKT is a global minimum. This sufficiency statement does not need an extra regularity assumption. For a nonconvex problem, solving KKT equations alone does not certify a global minimum.</div>
+<p>In simple exercises, identify possible active constraints, solve the corresponding equations, and check all conditions afterward. Do not keep a candidate with a negative inequality multiplier or a violated constraint.</p>
+<details class="optional"><summary>Optional explanation: why is KKT sufficient in the convex case?</summary><p>Fix multipliers satisfying the stated signs. The Lagrangian is convex in \(x\), and stationarity makes \(x^*\) a global minimizer of that Lagrangian. For any feasible \(z\), inequality multipliers are nonnegative and equality constraints vanish, so \(f(z)\ge\mathcal L(z,\lambda,\nu)\ge\mathcal L(x^*,\lambda,\nu)=f(x^*)\). The last equality uses feasibility and complementary slackness. Thus no feasible \(z\) has a smaller objective.</p></details>
+<div class="demo" id="l9-kkt-demo">
+<h3>Experiment 3 — Move the boundary</h3>
+<p>Minimize \(f(x)=(x-2)^2\) subject to \(x\le c\). The solution is \(x^*=\min(2,c)\), and \(\lambda^*=\max(0,2(2-c))\). Move c past the unconstrained optimum and watch the active constraint change.</p>
+<div class="controls"><label class="control">Upper bound c <input id="l9-bound" type="range" min="-0.5" max="3.5" step="0.1" value="1"><output id="l9-bound-val">1.0</output></label><button type="button" id="l9-bound-reset">Reset c = 1</button></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l9-kkt-plot" height="320" aria-label="Quadratic objective, feasible interval, upper bound and constrained optimum" role="img"></canvas><p class="small">Green shading: feasible x. Dashed vertical line: upper bound. Green dot: constrained optimum.</p></div><div id="l9-kkt-result" class="callout" aria-live="polite"></div></div>
+<p><strong>Check the special case c = 2.</strong> The constraint is active because \(x^*=c\), but its multiplier is zero. Therefore “active” does not mean “strictly positive multiplier.”</p>
+</div>
+<details class="optional"><summary>Optional numerical extension: projected gradient descent</summary><p>For this feasible interval, one can take a gradient step and then replace any infeasible value by the nearest feasible point:</p>\[x_{k+1}=\min\{c,\ x_k-2\alpha(x_k-2)\}.\]<p>This is projected gradient descent. The projection onto \(( -\infty,c]\) is simply clipping at c. With \(0\lt\alpha\lt1\), this example converges to its constrained solution. Starting from a feasible point keeps all iterates feasible. In the next chapter, a proximal operator will generalize this “gradient step, then correction” structure.</p></details>
+</section>
+
+<section>
+<h2 id="l9-nonconvex">7. Nonconvex objectives: inspect, safeguard, and use multiple starts</h2>
+<p>For a convex differentiable objective, a zero gradient identifies a global minimum when an unconstrained minimizer exists. Without convexity, a stationary point may be a local minimum, a local maximum, or a saddle. An algorithm's endpoint can depend on its initial point.</p>
+<div class="example"><h3>A tilted double well</h3>
+\[f(x)=\frac{x^4}{4}-\frac{x^2}{2}+0.15x,\qquad f'(x)=x^3-x+0.15,\qquad f''(x)=3x^2-1.\]
+<p>There are two local minima, approximately \(x=-1.067923\) and \(x=0.914297\). Their objective values are approximately \(-0.405256\) and \(-0.106126\). The left minimum is lower. Between them lies a local maximum near \(x=0.153626\).</p>
+<p>This example demonstrates a real distinction between local minima: finding the right-hand minimum does not give the lowest objective value. For this one-variable polynomial, examining all stationary points and observing that \(f(x)\to+\infty\) as \(|x|\to\infty\) establishes that the lower left minimum is global. A multistart computation by itself does not provide that proof.</p></div>
+<h3>7.1 Gradient descent with backtracking</h3>
+<p>Use \(p_k=-f'(x_k)\). Begin with a trial step \(\alpha_0&gt;0\), then halve it until an adequate decrease is observed. One common check, called the Armijo condition, is</p>
+\[f(x_k-\alpha f'(x_k))\le f(x_k)-\eta\alpha[f'(x_k)]^2,\qquad\eta=10^{-4}.\]
+<p>The right side requests a decrease proportional to the predicted local improvement. For a nonzero gradient and a continuously differentiable objective, sufficiently small steps satisfy this condition. A practical implementation still limits the number of halvings and reports failure instead of looping forever.</p>
+<p>Backtracking addresses the step-length problem. It does not remove multiple local minima, and it does not guarantee that every start reaches the same point.</p>
+<div class="example"><strong>Why a shorter Newton step may still be unsuitable.</strong> At \(x=0\) for the double well, \(f'(0)=0.15\) and \(f''(0)=-1\). The raw Newton direction is \(p=-f'(0)/f''(0)=0.15\), so \(f'(0)p=0.0225&gt;0\). A sufficiently short move in this direction increases the objective. A fallback gradient direction is \(p=-0.15\), for which \(f'(0)p=-0.0225\lt0\). Backtracking can choose a decreasing step along that direction. The issue was the direction before it was the distance.</div>
+<h3>7.2 A simple multistart procedure</h3>
+<ol><li>Choose several starting points spread across a meaningful region.</li><li>Run the same safeguarded local algorithm from each point.</li><li>Inspect the stopping status and gradient; classify stationary points when possible.</li><li>Compare objective values among valid local-minimum candidates.</li><li>Report the best candidate found, together with the starts used.</li></ol>
+<p>For constrained problems, also check feasibility before comparing candidates. For likelihood estimation, run the procedure on the negative log-likelihood. This connects to the different Cauchy likelihood peaks encountered earlier in the course.</p>
+<div class="warning"><strong>A small gradient is not a minimum certificate.</strong> Starting exactly at the middle local maximum in this example gives a zero gradient, so plain GD has no direction to move. Check curvature or perturb the start. In higher dimensions an indefinite Hessian indicates a saddle, and a semidefinite Hessian can leave the second-order test inconclusive.</div>
+<div class="demo" id="l9-nonconvex-demo">
+<h3>Experiment 4 — One start or many?</h3>
+<p>Every run uses GD with Armijo backtracking, initial trial step 0.25, gradient tolerance \(10^{-8}\), and at most 1,000 updates. Try starts on both sides of the central maximum. “Run five starts” compares \(-1.5,-0.5,0,0.5,1.5\) using the same rule.</p>
+<div class="controls"><label class="control">Starting x <input id="l9-nc-start" type="range" min="-1.8" max="1.8" step="0.05" value="0.5"><output id="l9-nc-start-val">0.50</output></label><button type="button" id="l9-nc-run">Run selected start</button><button type="button" id="l9-nc-multi">Run five starts</button><button type="button" id="l9-nc-maximum">Start at local maximum</button></div>
+<div class="figure-card"><canvas id="l9-nc-plot" height="340" aria-label="Double-well objective and gradient descent paths from chosen initial points" role="img"></canvas><p class="small">Coloured dots and segments show iterates on the objective curve. Crosses mark the three stationary points.</p></div>
+<p id="l9-nc-status" class="callout" aria-live="polite"></p>
+<div class="table-wrap"><table><thead><tr><th>Start</th><th>Endpoint</th><th>Objective</th><th>Updates</th><th>Endpoint classification</th><th>Stopping status</th></tr></thead><tbody id="l9-nc-table"></tbody></table></div>
+</div>
+</section>
+
+<section>
+<h2 id="l9-python">8. Python practical: make the numerical result interpretable</h2>
+<p>The companion script contains the quadratic solver, SciPy BFGS calculation, equality and inequality examples, and the nonconvex multistart experiment. Run it in an environment containing NumPy, SciPy, and Matplotlib. No R translation or extra data download is needed.</p>
+<pre class="python"><code>python smooth-optimization.py
+# Save plots without opening windows:
+python smooth-optimization.py --no-show --save-dir smooth_figures</code></pre>
+<p>For the quadratic, the essential distinction between the three updates is small:</p>
+<pre class="python"><code>g = A @ x - b
+if np.linalg.norm(g) &lt;= tolerance:
+    break
+
+# Fixed-step gradient descent:
+x_next = x - alpha * g
+
+# Exact line search for an SPD quadratic:
+alpha_exact = (g @ g) / (g @ A @ g)
+x_next = x - alpha_exact * g
+
+# Full Newton step:
+p = np.linalg.solve(A, -g)
+x_next = x + p</code></pre>
+<p>The complete solver also checks dimensions, positive definiteness, iteration limits, and nonfinite values. These checks help distinguish a mathematical convergence result from a program that simply stopped running.</p>
+<div class="proposition"><strong>Expected numerical checks.</strong> With \(x_0=0\), all converged quadratic methods should approach \((0.090909,0.636364)\). Newton needs one full update. The equality example returns \((x,y,\nu)=(0.5,0.5,-1)\). The inequality example with \(c=1\) returns \(x=1,\lambda=2\), with zero stationarity, feasibility-violation, and complementarity residuals up to roundoff. Multistart should discover the two different local minima of the double well.</div>
+<h3>Reading a solver output</h3>
+<p>A numerical estimate and a stopping message answer different questions. The estimate tells us where the algorithm ended. The message tells us why it ended. If the iteration limit was reached while the gradient remained large, increasing the limit may help, but a poor step size or scaling may be the real issue. If the line search failed, inspect the direction and the objective evaluations. If a tiny gradient was reached in a nonconvex problem, investigate curvature and other starts before calling it a minimum.</p>
+<p>On a constrained problem, use the constraint residual as an additional diagnostic. For \(x\le c\), a nonnegative violation measure is \(\max(x-c,0)\). For KKT, check stationarity, feasibility, the multiplier sign, and the product \(\lambda(x-c)\). A tiny ordinary gradient is neither required nor sufficient to establish the constrained solution. In the worked boundary example, \(f'(1)=-2\) is balanced by the multiplier \(\lambda=2\).</p>
+<p>Keep the objective scaling consistent. Multiplying an objective by a positive constant does not change its minimizer, but it rescales its gradient, Hessian, and constraint multipliers. A fixed GD learning rate may need to change. A full Newton step is unchanged because the common factor cancels in its linear system. These are useful checks when comparing summed and averaged negative log-likelihoods from earlier lectures.</p>
+<p>Exact iteration counts can depend on the stopping tolerance and numerical library. When comparing methods, use the same initial point and objective scaling, and report the stopping criterion. A small change in successive iterates can also mean that the step size is tiny; it should not be the only diagnostic.</p>
+</section>
+
+<section>
+<h2 id="l9-practice">9. Practice and self-check</h2>
+<p>Attempt each exercise before opening its solution. The examples are intentionally small so that the geometry, equations, and numerical updates can be checked by hand.</p>
+<div class="exercise"><h3>Exercise 1 — A diagonal quadratic</h3><p>For \(f(x)=\tfrac12x^T\operatorname{diag}(2,8)x-(2,8)x\), find the unique minimizer and an interval of fixed step sizes that guarantees GD convergence from every initial point.</p><details class="solution"><summary>Solution</summary><p>Here \(b=(2,8)^T\). Solving \(Ax=b\) gives \(x^*=(1,1)^T\). The largest eigenvalue is 8, so \(0\lt\alpha\lt1/4\). At \(\alpha=1/4\), the error in the second coordinate alternates without shrinking unless that coordinate already equals its optimum.</p></details></div>
+<div class="exercise"><h3>Exercise 2 — Compute an exact step</h3><p>For the running example at \(x_1=(1/4,1/2)^T\), calculate \(g_1\), the exact-line-search step, and \(x_2\). Verify that \(g_1^Tg_2=0\).</p><details class="solution"><summary>Solution</summary><p>\(g_1=(1/2,-1/4)^T\), \(g_1^Tg_1=5/16\), and \(g_1^TAg_1=15/16\). Thus \(\alpha_1=1/3\) and \(x_2=(1/12,7/12)^T\). Substitution gives \(g_2=(-1/12,-1/6)^T\), so \(g_1^Tg_2=-1/24+1/24=0\).</p></details></div>
+<div class="exercise"><h3>Exercise 3 — Equality constraint</h3><p>Minimize \(x^2+2y^2\) subject to \(x+y=3\) using a Lagrange multiplier. Use \(\mathcal L=x^2+2y^2+\nu(x+y-3)\).</p><details class="solution"><summary>Solution</summary><p>Stationarity gives \(2x+\nu=0\) and \(4y+\nu=0\), hence \(x=2y\). Together with \(x+y=3\), this gives \(x=2,y=1,\nu=-4\). Substitution into the constraint reduces the objective to a strictly convex quadratic, so this is the unique constrained minimum.</p></details></div>
+<div class="exercise"><h3>Exercise 4 — Inactive, active, and zero multiplier</h3><p>For \(\min(x-2)^2\) subject to \(x\le c\), solve the KKT conditions for \(c=1,2,3\). Identify whether the constraint is active.</p><details class="solution"><summary>Solution</summary><p>For \(c=1\), \(x^*=1,\lambda^*=2\), active. For \(c=2\), \(x^*=2,\lambda^*=0\), active. For \(c=3\), \(x^*=2,\lambda^*=0\), inactive. In every case, \(2(x^*-2)+\lambda^*=0\) and \(\lambda^*(x^*-c)=0\).</p></details></div>
+<div class="exercise"><h3>Exercise 5 — A misleading stopping rule</h3><p>A GD program for the double well stops near \(x=0.153626\) because the gradient is nearly zero. Has it found a minimum? How would you investigate?</p><details class="solution"><summary>Solution</summary><p>No. The second derivative is \(3x^2-1\approx-0.9292\lt0\), identifying a strict local maximum at the exact stationary point. Inspect the graph and run from perturbed or additional starting points. Compare valid local-minimum candidates using their objective values.</p></details></div>
+<h3>Five quick questions</h3>
+<ol><li>What is optimized by an “optimal” exact-line-search step?</li><li>What makes one-step Newton convergence valid for our quadratic?</li><li>What extra information is captured by a quasi-Newton approximation?</li><li>Why may the gradient be nonzero at a constrained optimum?</li><li>What can multistart tell us, and what does it not prove?</li></ol>
+<details class="solution"><summary>Suggested answers</summary><ol><li>The objective along the current negative-gradient line.</li><li>The objective is exactly its quadratic Taylor model, the Hessian is nonsingular positive definite, and a full step is taken.</li><li>Changes in gradient relative to changes in position, which estimate curvature.</li><li>Feasible directions can exclude the direction of further decrease.</li><li>It can reveal multiple local solutions and find a better candidate; it generally cannot certify global optimality.</li></ol></details>
+</section>
+
+<section>
+<h2 id="l9-summary">10. What to carry into the next chapter</h2>
+<p>The same optimization problem can be approached by choosing a direction and then a distance. Gradient descent uses first derivatives. Newton uses a local quadratic model. BFGS learns curvature from changes in gradients. Constraints replace unrestricted movement with feasible movement, and multipliers describe the first-order balance at a constrained optimum. Nonconvexity requires us to investigate what kind of point an algorithm has reached.</p>
+<p>So far, these derivative-based updates assume that the objective is differentiable at the relevant points. What if we add an absolute-value penalty such as \(\lambda\|\beta\|_1\)? What if evaluating the full gradient requires a very large data set? <strong>The next chapter develops subgradients, proximal gradient descent, and stochastic gradient descent.</strong> The final synthesis will connect each method to the structure of the objective and constraints.</p>
+<div class="callout"><strong>Core results to remember.</strong> For \(f(x)=x^TAx/2-b^Tx\) with \(A\succ0\): \(\nabla f=Ax-b\); \(Ax^*=b\); exact GD uses \(\alpha_k=g_k^Tg_k/(g_k^TAg_k)\) when \(g_k\ne0\); and a full Newton step solves \(Ap_k=-g_k\). For inequalities written \(g_j\le0\), the KKT multipliers satisfy \(\lambda_j\ge0\) and \(\lambda_jg_j=0\).</div>
+<h3>Sources and further reading</h3>
+<p>These notes continue the course's matrix-quadratic examples and earlier Lagrange-multiplier, likelihood, Newton, and GD material. The new methods and assumptions are supported by the following primary references:</p>
+<ul><li>Stephen Boyd and Lieven Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf" target="_blank" rel="noopener">Convex Optimization</a>, Chapters 5, 9, and 10: optimality conditions, unconstrained minimization, and equality-constrained minimization. The book contains more theory than is required here.</li><li>SciPy documentation, <a href="https://docs.scipy.org/doc/scipy/reference/optimize.minimize-bfgs.html" target="_blank" rel="noopener">minimize with method='BFGS'</a>: arguments, stopping controls, and numerical implementation notes.</li></ul>
+</section>
+
+<section class="python-download-section">
+  <h2 id="python-download">Complete Python companion</h2>
+  <p>The file below contains the numerical examples and plotting routines used in this lecture. The browser demonstrations run immediately; Python runs separately in your usual Python environment.</p>
+  <div class="companion-downloads"><a href="../assets/late/smooth-optimization.py" download="smooth-optimization.py">Download Python script</a></div>
+  <details class="code-details"><summary>View code</summary><pre><code id="complete-python">"""MATH-224: Smooth optimization, constraints, and nonconvexity.
+
+Requirements: Python 3, NumPy, SciPy, Matplotlib.
+Run: python smooth-optimization.py
+Save figures without opening windows:
+    python smooth-optimization.py --no-show --save-dir smooth_figures
+
+Every objective below is MINIMIZED. For likelihood problems, use f = -log L.
+The browser demos are small teaching implementations; SciPy may take a
+slightly different path because its line search and stopping rules differ.
+"""
+from pathlib import Path
+import argparse
+import numpy as np
+from scipy.optimize import minimize
+
+A = np.array([[4.0, 1.0], [1.0, 3.0]])
+b = np.array([1.0, 2.0])
+
+
+def quadratic(x, matrix=A, linear=b):
+    x = np.asarray(x, dtype=float)
+    return float(0.5 * x @ matrix @ x - linear @ x)
+
+
+def quadratic_gradient(x, matrix=A, linear=b):
+    return matrix @ np.asarray(x, dtype=float) - linear
+
+
+def solve_quadratic(matrix, linear, x0, method="exact", alpha=0.25,
+                    tol=1e-9, max_iter=200):
+    """Fixed GD, exact-line-search GD, or full Newton on an SPD quadratic.
+
+    Status is explicit: reaching max_iter is not called convergence.
+    The exact step formula is evaluated only when the gradient is nonzero.
+    """
+    matrix = np.asarray(matrix, dtype=float)
+    linear = np.asarray(linear, dtype=float)
+    x = np.asarray(x0, dtype=float).copy()
+    if matrix.shape != (x.size, x.size) or linear.shape != x.shape:
+        raise ValueError("The matrix, vector, and initial point have incompatible shapes.")
+    if not np.allclose(matrix, matrix.T) or np.linalg.eigvalsh(matrix).min() &lt;= 0:
+        raise ValueError("This exercise requires a symmetric positive-definite matrix.")
+    if method not in {"fixed", "exact", "newton"}:
+        raise ValueError("Choose fixed, exact, or newton.")
+    if alpha &lt;= 0 or max_iter &lt; 1 or tol &lt;= 0:
+        raise ValueError("alpha, max_iter, and tol must be positive.")
+    path, steps = [x.copy()], []
+    status = "maximum iterations reached"
+    for _ in range(max_iter):
+        g = matrix @ x - linear
+        if np.linalg.norm(g) &lt;= tol:
+            status = "gradient tolerance reached"
+            break
+        if method == "newton":
+            direction = np.linalg.solve(matrix, -g)  # do not form an inverse
+            step = 1.0
+        else:
+            direction = -g
+            step = float(g @ g / (g @ matrix @ g)) if method == "exact" else alpha
+        x = x + step * direction
+        if not np.all(np.isfinite(x)) or np.linalg.norm(x) &gt; 1e8:
+            status = "divergence safeguard triggered"
+            break
+        path.append(x.copy())
+        steps.append(step)
+    if np.all(np.isfinite(x)) and np.linalg.norm(matrix @ x - linear) &lt;= tol:
+        status = "gradient tolerance reached"
+    return {"path": np.array(path), "steps": np.array(steps),
+            "status": status, "iterations": len(steps)}
+
+
+def fit_bfgs(matrix=A, linear=b, x0=None):
+    """SciPy BFGS uses objective and gradient evaluations, not a supplied Hessian."""
+    if x0 is None:
+        x0 = np.zeros(len(linear))
+    path = [np.array(x0, dtype=float)]
+    result = minimize(
+        lambda x: quadratic(x, matrix, linear), x0,
+        jac=lambda x: quadratic_gradient(x, matrix, linear),
+        method="BFGS", callback=lambda x: path.append(x.copy()),
+        options={"gtol": 1e-9, "maxiter": 200},
+    )
+    return result, np.array(path)
+
+
+def equality_example():
+    """Minimize x^2+y^2 subject to x+y=1 using the Lagrange equations."""
+    # Unknowns are x, y, nu. Equality multipliers can have either sign.
+    system = np.array([[2.0, 0.0, 1.0],
+                       [0.0, 2.0, 1.0],
+                       [1.0, 1.0, 0.0]])
+    return np.linalg.solve(system, np.array([0.0, 0.0, 1.0]))
+
+
+def bound_example(c=1.0):
+    """Minimize (x-2)^2 subject to g(x)=x-c &lt;= 0.
+
+    At c=2 the constraint is active but the multiplier is zero.
+    """
+    x = min(2.0, float(c))
+    multiplier = max(0.0, 2.0 * (2.0 - c))
+    residuals = {
+        "stationarity": 2.0 * (x - 2.0) + multiplier,
+        "primal_violation": max(x - c, 0.0),
+        "dual_violation": max(-multiplier, 0.0),
+        "complementarity": multiplier * (x - c),
+    }
+    return x, multiplier, residuals
+
+
+def double_well(x):
+    return 0.25 * np.asarray(x)**4 - 0.5 * np.asarray(x)**2 + 0.15 * np.asarray(x)
+
+
+def double_well_gradient(x):
+    return x**3 - x + 0.15
+
+
+def double_well_hessian(x):
+    return 3.0 * x**2 - 1.0
+
+
+def backtracking_gd(x0, alpha0=0.25, tol=1e-8, max_iter=1000):
+    """Scalar gradient descent with Armijo backtracking on the double well.
+
+    A tiny gradient is a stationarity test, not a minimum certificate.
+    We classify the endpoint using the second derivative afterward.
+    """
+    x = float(x0)
+    path, steps = [x], []
+    status = "maximum iterations reached"
+    for _ in range(max_iter):
+        g = double_well_gradient(x)
+        if abs(g) &lt;= tol:
+            status = "gradient tolerance reached"
+            break
+        step = alpha0
+        accepted = False
+        for _ in range(60):
+            trial = x - step * g
+            if np.isfinite(trial) and double_well(trial) &lt;= double_well(x) - 1e-4 * step * g*g:
+                accepted = True
+                break
+            step *= 0.5
+        if not accepted:
+            status = "line search failed"
+            break
+        x = float(trial)
+        path.append(x)
+        steps.append(step)
+    if abs(double_well_gradient(x)) &lt;= tol:
+        status = "gradient tolerance reached"
+    curvature = double_well_hessian(x)
+    if abs(double_well_gradient(x)) &gt; 1e-6:
+        classification = "not yet stationary"
+    elif curvature &gt; 1e-7:
+        classification = "strict local minimum"
+    elif curvature &lt; -1e-7:
+        classification = "strict local maximum"
+    else:
+        classification = "second-derivative test inconclusive"
+    return {"path": np.array(path), "steps": np.array(steps), "x": x,
+            "f": float(double_well(x)), "gradient": double_well_gradient(x),
+            "status": status, "classification": classification}
+
+
+def make_figures():
+    import matplotlib.pyplot as plt
+    figures = {}
+    optimum = np.linalg.solve(A, b)
+    paths = {m: solve_quadratic(A, b, [0, 0], m, max_iter=20)["path"]
+             for m in ("fixed", "exact", "newton")}
+    bfgs_result, paths["BFGS"] = fit_bfgs()
+    xx, yy = np.meshgrid(np.linspace(-0.55, 0.65, 160), np.linspace(-0.25, 1.05, 160))
+    zz = 0.5*(4*xx*xx + 2*xx*yy + 3*yy*yy) - xx - 2*yy
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ax.contour(xx, yy, zz, levels=14, colors="#bdc7d5", linewidths=0.7)
+    for method, path in paths.items():
+        ax.plot(path[:, 0], path[:, 1], ".-", label=method)
+    ax.plot(*optimum, "k*", ms=13, label="exact minimizer")
+    ax.set(xlabel="x1", ylabel="x2", title="One quadratic, four update rules")
+    ax.set_aspect("equal", adjustable="box")
+    ax.legend(); fig.tight_layout(); figures["quadratic_paths"] = fig
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    t = np.linspace(-1.7, 1.7, 350)
+    a, z = -0.5, 1.0
+    ga, gz = a**3+a, z**3+z
+    curvature = (gz-ga)/(z-a)
+    ax.plot(t, t**3+t, label="gradient f'(t) = t³+t")
+    ax.plot(t, ga+curvature*(t-a), "--", label=f"secant slope B = {curvature:.2f}")
+    ax.scatter([a,z],[ga,gz])
+    ax.set(xlabel="t", ylabel="gradient", title="Curvature estimated from two gradients")
+    ax.legend(); fig.tight_layout(); figures["secant_curvature"] = fig
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    t = np.linspace(-1, 4, 400); c = 1.0
+    x, multiplier, _ = bound_example(c)
+    ax.plot(t, (t-2)**2, label="f(x)=(x-2)²")
+    ax.axvspan(-1, c, alpha=.12, color="green", label="feasible: x ≤ 1")
+    ax.axvline(c, color="gray", ls="--")
+    ax.scatter([x], [(x-2)**2], c="green", zorder=4)
+    ax.set(xlabel="x", ylabel="f(x)", title=f"Constrained optimum x={x:g}, multiplier={multiplier:g}")
+    ax.legend(); fig.tight_layout(); figures["kkt_bound"] = fig
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    t = np.linspace(-1.8, 1.8, 500)
+    ax.plot(t, double_well(t), color="#263c55", label="double-well objective")
+    for start in (-1.5, 0.0, 0.5, 1.5):
+        run = backtracking_gd(start)
+        path = run["path"]
+        ax.plot(path, double_well(path), ".-", alpha=.7, label=f"start {start:g}")
+    stationary = np.sort(np.roots([1,0,-1,.15]).real)
+    ax.scatter(stationary, double_well(stationary), marker="x", color="black", zorder=5)
+    ax.set(xlabel="x", ylabel="f(x)", title="Different starts can lead to different local minima")
+    ax.legend(); fig.tight_layout(); figures["nonconvex_multistart"] = fig
+    return figures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save-dir", type=Path, help="Save PNG figures in this directory.")
+    parser.add_argument("--no-show", action="store_true", help="Do not open plot windows.")
+    args = parser.parse_args()
+    if args.no_show:
+        import matplotlib
+        matplotlib.use("Agg")
+    optimum = np.linalg.solve(A, b)
+    print("Quadratic minimizer:", optimum)
+    print("Eigenvalues:", np.linalg.eigvalsh(A))
+    print("Fixed GD: choose 0 &lt; alpha &lt;", 2 / np.linalg.eigvalsh(A).max())
+    for method in ("fixed", "exact", "newton"):
+        result = solve_quadratic(A, b, [0, 0], method)
+        endpoint = result["path"][-1]
+        print(f"{method:&gt;7}: x={endpoint}, steps={result['iterations']}, {result['status']}")
+    result, _ = fit_bfgs()
+    print("BFGS:", result.x, "success =", result.success, "message =", result.message)
+    print("Equality (x,y,nu):", equality_example())
+    for c in (1.0, 2.0, 3.0):
+        x, multiplier, residuals = bound_example(c)
+        print(f"Bound c={c:g}: x={x:g}, multiplier={multiplier:g}, residuals={residuals}")
+    starts = [-1.5, -0.5, 0.0, 0.5, 1.5]
+    runs = [backtracking_gd(start) for start in starts]
+    print("\nNonconvex multistart (no global guarantee from multistart alone):")
+    for start, run in zip(starts, runs):
+        print(f"start={start: .1f}: x={run['x']: .8f}, f={run['f']: .8f}; "
+              f"{run['classification']}; {run['status']}")
+    candidates = [run for run in runs if run["classification"] == "strict local minimum"]
+    if candidates:
+        best = min(candidates, key=lambda run: run["f"])
+        print("Best local minimum found:", best["x"], "objective =", best["f"])
+    figures = make_figures()
+    if args.save_dir is not None:
+        args.save_dir.mkdir(parents=True, exist_ok=True)
+        for name, fig in figures.items():
+            fig.savefig(args.save_dir / (name + ".png"), dpi=160)
+        print("Saved", len(figures), "figures to", args.save_dir)
+    import matplotlib.pyplot as plt
+    if args.no_show:
+        plt.close("all")
+    else:
+        plt.show()
+
+
+if __name__ == "__main__":
+    main()
+</code></pre></details>
+</section>
+<script src="../assets/late/smooth-optimization.js" defer></script></article>

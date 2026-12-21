@@ -1,0 +1,492 @@
+<article class="first-chapter"><h1 id="chapter-title" tabindex="-1">Introduction to Optimization</h1>
+<p class="lead">A parabola reaches its lowest point at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math>. What should we choose if we can only go as far as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=1</annotation></semantics></math>?</p>
+<p>That small change separates two ideas we will use throughout the course. The <strong>objective</strong> tells us what makes one choice better than another. The <strong>constraints</strong> tell us which choices we can make.</p>
+<div id="lab-feasible" class="lab" data-lab="feasible">
+<p><span class="figure-number">Figure 1.1</span></p>
+<h3 class="lab-title" id="feasible-title">Where is the minimum?</h3>
+<p>Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=(x-2)^2</annotation></semantics></math> on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0\le x\le b</annotation></semantics></math>.</p>
+<div class="chart-stage" data-chart="feasible">
+<img src="../assets/first/figure-4224637e5b8e.png" alt="The feasible part of a parabola ends at x = 1. Its lowest feasible point is (1, 1).">
+</div>
+<div class="lab-controls">
+<div class="control">
+<label for="bound">Upper bound <i>b</i></label>
+<output for="bound" id="bound-out">
+1.0
+</output>
+<input id="bound" type="range" min="0" max="4" step="0.1" value="1" aria-label="Upper bound b">
+</div>
+</div>
+<p class="readout" id="feasible-result" aria-live="polite">
+Best feasible x = 1.0 · Minimum value = 1.00
+</p>
+</div>
+<h2 id="formulation"><span class="sec-no">1.1</span> The optimization problem</h2>
+<p>Choose a decision variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}\in\mathbb R^d</annotation></semantics></math>, a set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒞</mi><annotation encoding="application/x-tex">\mathcal C</annotation></semantics></math> of feasible choices, and a real-valued objective <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. A minimization problem asks for the smallest value that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> attains on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒞</mi><annotation encoding="application/x-tex">\mathcal C</annotation></semantics></math>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mi>𝐱</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_{\mathbf{x}\in\mathcal C} f(\mathbf{x}).
+</annotation></semantics></math></p>
+<p>The <strong>minimum</strong> is a value. The <strong>argmin</strong> is the set of choices that attain it. If there is a unique minimizer, we usually denote it by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">\mathbf{x}^\star</annotation></semantics></math>. For a maximization problem we look for the largest value. Equivalently, we can minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>f</mi></mrow><annotation encoding="application/x-tex">-f</annotation></semantics></math>.</p>
+<div class="worked">
+<p><strong>Work through Figure 1.1.</strong> At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math> the curve is still descending when it reaches the boundary. The best feasible choice is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>⋆</mo></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^\star=1</annotation></semantics></math>, with value <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f(1)=1</annotation></semantics></math>. Increase <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> to 2 and then to 3. The interval grows both times, but the second change leaves the minimum at zero. For every bound in the figure, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>⋆</mo></msup><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">x^\star=\min\{b,2\}</annotation></semantics></math>.</p>
+</div>
+<p>A minimum need not exist. For example, the values of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">f(x)=x</annotation></semantics></math> on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(0,1]</annotation></semantics></math> approach zero, but no point in the interval gives value zero. The <strong>infimum</strong> is zero. A continuous function on a nonempty, closed and bounded subset of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℝ</mi><mi>d</mi></msup><annotation encoding="application/x-tex">\mathbb R^d</annotation></semantics></math> always attains its minimum and maximum.</p>
+<h3 id="three-families-of-models">Three families of models</h3>
+<p>In each row, ask what we choose and which features of the formula determine its shape.</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Objective and constraints</th>
+<th style="text-align: left;">What to notice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Linear program (LP)</td>
+<td style="text-align: left;">Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\mathbf a^\top\mathbf x</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝐛</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝐱</mi><mo>≤</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf b_i^\top\mathbf x\le c_i</annotation></semantics></math>.</td>
+<td style="text-align: left;">The objective has flat level sets. The constraints are half-spaces whose intersection is a polyhedron.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quadratic program (QP)</td>
+<td style="text-align: left;">Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>A</mi><mi>𝐱</mi><mo>+</mo><msup><mi>𝐚</mi><mi>⊤</mi></msup><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\tfrac12\mathbf x^\top A\mathbf x+\mathbf a^\top\mathbf x</annotation></semantics></math> with the same linear constraints, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is symmetric.</td>
+<td style="text-align: left;">If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is positive semidefinite, the objective is convex. Zero curvature in some directions is allowed.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Semidefinite program (SDP)</td>
+<td style="text-align: left;">Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>A</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle A,X\rangle</annotation></semantics></math> subject to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msub><mi>B</mi><mi>i</mi></msub><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">⟩</mo><mo>≤</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\langle B_i,X\rangle\le c_i</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≽</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X\succeq0</annotation></semantics></math>.</td>
+<td style="text-align: left;">The variable is a symmetric matrix. The matrix inner product is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>A</mi><mo>,</mo><mi>X</mi><mo stretchy="false" form="postfix">⟩</mo><mo>=</mo><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>X</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\langle A,X\rangle=\operatorname{tr}(A^\top X)</annotation></semantics></math>. The feasible set is convex.</td>
+</tr>
+</tbody>
+</table>
+<p>The notation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≽</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X\succeq0</annotation></semantics></math> means <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐯</mi><mi>⊤</mi></msup><mi>X</mi><mi>𝐯</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf v^\top X\mathbf v\ge0</annotation></semantics></math> for every vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf v</annotation></semantics></math>. We will use the same test for the curvature of a regression loss in <a href="#convexity">Section 1.6</a>.</p>
+<h2 id="applications"><span class="sec-no">1.2</span> Models in practice</h2>
+<h3 id="allocate-a-limited-resource">Allocate a limited resource</h3>
+<p>An advertising platform shows one ad to each arriving user. At time <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, user <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>t</mi></msub><annotation encoding="application/x-tex">i_t</annotation></semantics></math> arrives, the platform selects advertiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>j</mi><mi>t</mi></msub><annotation encoding="application/x-tex">j_t</annotation></semantics></math>, and that choice earns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>i</mi><mi>t</mi></msub><mo>,</mo><msub><mi>j</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v(i_t,j_t)</annotation></semantics></math>. Advertiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> can receive at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>j</mi></msub><annotation encoding="application/x-tex">G_j</annotation></semantics></math> impressions. For a given sequence of users and known values, the allocation problem is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mrow><msub><mi>j</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>j</mi><mi>T</mi></msub></mrow></munder><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>i</mi><mi>t</mi></msub><mo>,</mo><msub><mi>j</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">subject to</mtext><mspace width="1.0em"></mspace><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mn>𝟏</mn><mo stretchy="false" form="prefix">{</mo><msub><mi>j</mi><mi>t</mi></msub><mo>=</mo><mi>j</mi><mo stretchy="false" form="postfix">}</mo><mo>≤</mo><msub><mi>G</mi><mi>j</mi></msub><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for each </mtext><mspace width="0.333em"></mspace></mrow><mi>j</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\max_{j_1,\ldots,j_T}\sum_{t=1}^T v(i_t,j_t)
+\quad\text{subject to}\quad
+\sum_{t=1}^T \mathbf 1\{j_t=j\}\le G_j\quad\text{for each }j .
+</annotation></semantics></math></p>
+<p>Here the indicator counts one impression whenever advertiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> is chosen. Suppose each advertiser has <strong>one</strong> impression available and the revenues are as follows.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">User</th>
+<th style="text-align: right;">Advertiser A</th>
+<th style="text-align: right;">Advertiser B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Giving A to the first user earns 6 immediately but leaves only 1 for the second. Giving B to the first user leaves A for the second and earns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">5+9=14</annotation></semantics></math> altogether. A capacity constraint makes the first decision depend on what comes later.</p>
+<h3 id="fit-data-classify-transactions-partition-images">Fit data, classify transactions, partition images</h3>
+<p><strong>Finance and economics.</strong> To model consumption, supply, demand or trends, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf x_i</annotation></semantics></math> describe observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> be its measured response. A least-squares fit with a coefficient budget solves</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mi>𝐰</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>𝐱</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mspace width="1.0em"></mspace><mtext mathvariant="normal">subject to</mtext><mspace width="1.0em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>𝐰</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≤</mo><mi>R</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_{\mathbf w}\sum_{i=1}^n (y_i-\mathbf x_i^\top\mathbf w)^2
+\quad\text{subject to}\quad \|\mathbf w\|_2\le R .
+</annotation></semantics></math></p>
+<p>The squared residual measures the discrepancy for one observation. The radius <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> controls how large the coefficients can become. Investment risk is another setting where we fit a model to economic data.</p>
+<p><strong>Fraud detection.</strong> A transaction has features <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf x_i</annotation></semantics></math> and a label <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>. Choose a prediction rule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> from a family <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℱ</mi><annotation encoding="application/x-tex">\mathcal F</annotation></semantics></math> by minimizing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i\ell(y_i,g(\mathbf x_i))</annotation></semantics></math>. The loss <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>ℓ</mo><annotation encoding="application/x-tex">\ell</annotation></semantics></math> specifies the cost of a poor prediction. The choice of loss and model family determines the optimization problem.</p>
+<p><strong>Image segmentation.</strong> Represent pixels or small regions by vertices of a graph <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">G=(V,E)</annotation></semantics></math>. Give similar neighbours a large edge weight. For a nonempty proper subset <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> of vertices, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cut</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>,</mo><mi>V</mi><mo>\</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{cut}(S,V\setminus S)</annotation></semantics></math> is the total weight crossing the split. One objective for splitting the graph is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mi>⌀</mi><mo>≠</mo><mi>S</mi><mo>⊊</mo><mi>V</mi></mrow></munder><mfrac><mrow><mo>cut</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>,</mo><mi>V</mi><mo>\</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>V</mi><mo>\</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_{\varnothing\ne S\subsetneq V}
+\frac{\operatorname{cut}(S,V\setminus S)}
+     {\min\{|S|,\ |V\setminus S|\}} .
+</annotation></semantics></math></p>
+<p>A low crossing weight favours separation along weak connections. The denominator discourages peeling off a tiny part simply because it has few edges.</p>
+<figure class="source-plate segment-plate">
+<div class="pair-images">
+<div>
+<img src="../assets/first/figure-e44b8b015a97.jpg" alt="Three photographs showing a street scene, a parked car and a building."><span>Input images</span>
+</div>
+<div>
+<img src="../assets/first/figure-90d2251e5158.png" alt="The same photographs divided into coloured regions for objects, roads, buildings and sky."><span>Segmented regions</span>
+</div>
+</div>
+<figcaption>
+Compare each photograph with its segmentation. The colours identify regions in the partition.
+</figcaption>
+</figure>
+<h3 id="why-nonconvex-models-arise">Why nonconvex models arise</h3>
+<p>Sometimes the restriction that matches the scientific question is discrete. For example, the average of two coefficient vectors that each use only one gene may use two genes. The following examples are variations on this idea.</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Application</th>
+<th style="text-align: left;">Decision and loss</th>
+<th style="text-align: left;">Structural restriction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Gene expression</td>
+<td style="text-align: left;">Predict <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> from expression measurements <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf x_i</annotation></semantics></math> by minimizing squared residuals.</td>
+<td style="text-align: left;">At most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> genes have nonzero coefficients, written <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐰</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>0</mn></msub><mo>≤</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">\|\mathbf w\|_0\le s</annotation></semantics></math>. For two one-gene fits, the active genes can differ.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Recommendations</td>
+<td style="text-align: left;">Estimate the rating matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> by minimizing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>Ω</mi></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum_{(i,j)\in\Omega}(X_{ij}-L_{ij})^2</annotation></semantics></math>. The set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> contains the observed ratings.</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>rank</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">\operatorname{rank}(L)\le k</annotation></semantics></math> models a small number of latent factors. A blank rating is excluded from the loss.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Image denoising and robust face reconstruction</td>
+<td style="text-align: left;">Reconstruct a pixel vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf y</annotation></semantics></math> using a collection of images <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> and a corruption vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐛</mi><annotation encoding="application/x-tex">\mathbf b</annotation></semantics></math>. Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐛</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\|\mathbf y-X\mathbf w-\mathbf b\|_2^2</annotation></semantics></math>.</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐛</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>0</mn></msub><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">\|\mathbf b\|_0\le k</annotation></semantics></math> allows large errors on a small number of pixels.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Video foreground and background</td>
+<td style="text-align: left;">Stack frames into the columns of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. Approximate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>+</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">L+S</annotation></semantics></math> by minimizing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mo>−</mo><mi>L</mi><mo>−</mo><mi>S</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\|X-L-S\|_F^2</annotation></semantics></math>.</td>
+<td style="text-align: left;">Low rank in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> captures a stable background. A small number of nonzero entries in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> can capture a moving foreground.</td>
+</tr>
+</tbody>
+</table>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mo>⋅</mo><msub><mo stretchy="false" form="postfix">∥</mo><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\|\cdot\|_0</annotation></semantics></math> counts nonzero entries, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>M</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\|M\|_F^2</annotation></semantics></math> sums the squares of all entries of a matrix. For recommendations, writing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>U</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">L=UV^\top</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> columns in each factor enforces the rank bound. Even when the loss is quadratic in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>, its dependence on the pair <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>,</mo><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(U,V)</annotation></semantics></math> is generally nonconvex.</p>
+<h2 id="ridge"><span class="sec-no">1.3</span> Ridge regression</h2>
+<p>Suppose we have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> observations and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> features. Put <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>𝐱</mi><mi>n</mi><mi>⊤</mi></msubsup><annotation encoding="application/x-tex">\mathbf x_n^\top</annotation></semantics></math> in row <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> of the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">N\times D</annotation></semantics></math> design matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> and collect the responses in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf y</annotation></semantics></math>. <strong>Ridge regression</strong> balances squared residuals against the size of the coefficient vector. For a chosen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda\ge0</annotation></semantics></math>, its objective is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>λ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>n</mi></msub><mo>−</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><msub><mi>𝐱</mi><mi>n</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>𝐰</mi><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝐰</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐰</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_\lambda(\mathbf w)=
+\sum_{n=1}^N(y_n-\mathbf w^\top\mathbf x_n)^2+\lambda\mathbf w^\top\mathbf w
+=\|\mathbf y-X\mathbf w\|_2^2+\lambda\|\mathbf w\|_2^2 .
+</annotation></semantics></math></p>
+<p>In the example below, there is one coefficient, the fitted line goes through the origin, and the four observations are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1,1),(2,3),(3,2),(4,5)</annotation></semantics></math>. Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>x</mi><mi>n</mi><mn>2</mn></msubsup><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\sum x_n^2=30</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>y</mi><mi>n</mi></msub><mo>=</mo><mn>33</mn></mrow><annotation encoding="application/x-tex">\sum x_n y_n=33</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>y</mi><mi>n</mi><mn>2</mn></msubsup><mo>=</mo><mn>39</mn></mrow><annotation encoding="application/x-tex">\sum y_n^2=39</annotation></semantics></math>. Expanding gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>λ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>39</mn><mo>−</mo><mn>66</mn><mi>w</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>30</mn><mo>+</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>w</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>λ</mi></msub><mo>=</mo><mfrac><mn>33</mn><mrow><mn>30</mn><mo>+</mo><mi>λ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_\lambda(w)=39-66w+(30+\lambda)w^2,
+\qquad w_\lambda=\frac{33}{30+\lambda}.
+</annotation></semantics></math></p>
+<div id="lab-ridge" class="lab" data-lab="ridge">
+<p><span class="figure-number">Figure 1.2</span></p>
+<h3 class="lab-title" id="how-much-does-the-line-shrink">How much does the line shrink?</h3>
+<p>Move the penalty from 0 to 30. Compare the fitted slope with the unpenalized line.</p>
+<div class="key">
+<span><i class="swatch solid"></i>Ridge fit</span><span><i class="swatch dash"></i>Unpenalized fit</span><span><i class="swatch point"></i>Observation</span>
+</div>
+<div class="chart-stage" data-chart="ridge">
+<img src="../assets/first/figure-2fd445c0e2ec.png" alt="Four observations and their fitted ridge and unpenalized lines. At penalty 3 the fitted slope is 1.">
+</div>
+<div class="lab-controls">
+<div class="control">
+<label for="penalty">Ridge penalty λ</label>
+<output id="penalty-out" for="penalty">
+3
+</output>
+<input type="range" id="penalty" min="0" max="60" step="1" value="3">
+</div>
+</div>
+<p class="readout" id="ridge-result" aria-live="polite">
+Slope = 1.00 · Squared residuals = 3.000 · Penalty term = 3.000
+</p>
+</div>
+<p>At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>, the slope is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.10</mn><annotation encoding="application/x-tex">1.10</annotation></semantics></math>. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\lambda=30</annotation></semantics></math>, the slope is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.55</mn><annotation encoding="application/x-tex">0.55</annotation></semantics></math>. The second line fits the observed responses less closely. Its smaller coefficient receives a smaller penalty <strong>than the steeper line would receive at the same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></strong>.</p>
+<details class="reveal code-fold">
+<summary><span class="view-label">View code</span><span class="hide-label">Hide code</span><span class="language">Python</span></summary><pre class="python"><code>import numpy as np
+
+X = np.array([[1.], [2.], [3.], [4.]])
+y = np.array([1., 3., 2., 5.])
+
+for penalty in (0, 3, 30):
+    system = X.T @ X + penalty * np.eye(X.shape[1])
+    weights = np.linalg.solve(system, X.T @ y)
+    residual_sum = np.sum((y - X @ weights) ** 2)
+    print(penalty, round(weights[0], 2), round(residual_sum, 3))</code></pre>
+<p>The printed rows give the penalty, fitted slope and residual sum of squares.</p>
+<pre class="text"><code>0 1.1 2.7
+3 1.0 3.0
+30 0.55 11.775</code></pre>
+</details>
+<p>With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> coefficients, setting the gradient to zero gives the <strong>normal equations</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>D</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(X^\top X+\lambda I_D)\mathbf w=X^\top\mathbf y .
+</annotation></semantics></math></p>
+<p>If the matrix is invertible, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐰</mi><mi>λ</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mi>λ</mi><msub><mi>I</mi><mi>D</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>⊤</mi></msup><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\mathbf w_\lambda=(X^\top X+\lambda I_D)^{-1}X^\top\mathbf y</annotation></semantics></math>. The code solves the linear system directly. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> is large, even forming and storing the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>×</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">D\times D</annotation></semantics></math> matrix can be costly. This motivates the iterative methods later in the course. <a href="#ridge-proof">Section 1.6</a> proves when this stationary point is the unique minimizer.</p>
+<h2 id="derivatives"><span class="sec-no">1.4</span> Slopes and stationary points</h2>
+<p>A <strong>global minimizer</strong> has a value no larger than that of any feasible point. A <strong>local minimizer</strong> satisfies the same comparison within some neighbourhood of the point, restricted to feasible choices. Replace “no larger” by “no smaller” for maxima. On a landscape with several valleys, the bottom of a valley can be a local minimizer even if another valley is deeper.</p>
+<details class="reveal">
+<summary>
+Work through an example with two valleys of different depths
+</summary>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>4</mn></msup><mi>/</mi><mn>4</mn><mo>−</mo><msup><mi>x</mi><mn>3</mn></msup><mi>/</mi><mn>3</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">g(x)=x^4/4-x^3/3-x^2</annotation></semantics></math>. Its derivative factors as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g'(x)=x(x-2)(x+1)</annotation></semantics></math>. From left to right, the derivative has signs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo>,</mo><mi>+</mi><mo>,</mo><mi>−</mi><mo>,</mo><mi>+</mi></mrow><annotation encoding="application/x-tex">-,+,-,+</annotation></semantics></math> across the stationary points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-1,0,2</annotation></semantics></math>. Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> are local minimizers and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> is a local maximizer. The two valley floors have heights <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>5</mn><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">g(-1)=-5/12</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>8</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">g(2)=-8/3</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(x)</annotation></semantics></math> tends to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math> at both ends, the deeper valley at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math> gives the unique global minimum.</p>
+</details>
+<p>For a differentiable scalar function, the derivative is the limiting slope of a secant through two points on the graph.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>lim</mo><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>h</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}.
+</annotation></semantics></math></p>
+<p>The sign gives the direction of first-order change, and the magnitude gives its rate. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(x)=x^2</annotation></semantics></math>, expanding <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(x_0+h)^2</annotation></semantics></math> gives a secant slope of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">2x_0+h</annotation></semantics></math> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h\ne0</annotation></semantics></math>. Its limit is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">2x_0</annotation></semantics></math>.</p>
+<div id="lab-tangent" class="lab" data-lab="tangent">
+<p><span class="figure-number">Figure 1.3</span></p>
+<h3 class="lab-title" id="from-a-secant-to-a-tangent">From a secant to a tangent</h3>
+<p>Keep <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math> fixed and bring <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> toward zero from either side. Then move <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math> to the bottom of the parabola.</p>
+<div class="key">
+<span><i class="swatch solid"></i>Function</span><span><i class="swatch secant"></i>Secant</span><span><i class="swatch tangent"></i>Tangent</span>
+</div>
+<div class="chart-stage" data-chart="tangent">
+<img src="../assets/first/figure-59b41b8e0740.png" alt="A secant joins two points of a parabola. A tangent touches the parabola at the first point.">
+</div>
+<div class="lab-controls two">
+<div class="control">
+<label for="atpoint">Point x₀</label>
+<output id="atpoint-out" for="atpoint">
+0.5
+</output>
+<input type="range" id="atpoint" min="-1.5" max="1.5" step="0.1" value="0.5">
+</div>
+<div class="control">
+<label for="increment">Increment h</label>
+<output id="increment-out" for="increment">
+1.0
+</output>
+<input type="range" id="increment" min="-1.2" max="1.2" step="0.1" value="1">
+</div>
+</div>
+<p class="readout" id="tangent-result" aria-live="polite">
+Secant slope = 2.00 · Tangent slope = 1.00
+</p>
+</div>
+<h3 id="five-derivative-rules">Five derivative rules</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: left;">Derivative</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sum</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo>+</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>′</mi><mo>=</mo><mi>f</mi><mi>′</mi><mo>+</mo><mi>g</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">(f+g)'=f'+g'</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Constant multiple</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>′</mi><mo>=</mo><mi>a</mi><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">(af)'=af'</annotation></semantics></math> for constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Product</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>′</mi><mo>=</mo><mi>f</mi><mi>′</mi><mi>g</mi><mo>+</mo><mi>f</mi><mi>g</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">(fg)'=f'g+fg'</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quotient</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mi>/</mi><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>′</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mi>′</mi><mi>g</mi><mo>−</mo><mi>f</mi><mi>g</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msup><mi>g</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(f/g)'=(f'g-fg')/g^2</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g\ne0</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Chain</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo>∘</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>g</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(f\circ g)'(x)=f'(g(x))g'(x)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>For a single squared residual, the chain rule gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>w</mi></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>x</mi><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>−</mi><mn>2</mn><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><mi>x</mi><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{d}{dw}(y-xw)^2=-2x(y-xw)</annotation></semantics></math>. Summing these derivatives and adding <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>λ</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">2\lambda w</annotation></semantics></math> yields the one-feature ridge solution above.</p>
+<h3 id="what-does-a-zero-slope-tell-us">What does a zero slope tell us?</h3>
+<p>An interior local extremum of a differentiable function satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f'(x^\star)=0</annotation></semantics></math>. Such points are called <strong>stationary</strong>. A minimum may also occur at a boundary, as Figure 1.1 shows, or at a corner, as for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x|</annotation></semantics></math> at zero.</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Behaviour near a stationary point</th>
+<th style="text-align: left;">Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f'</annotation></semantics></math> changes from negative to positive</td>
+<td style="text-align: left;">Strict local minimum</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f'</annotation></semantics></math> changes from positive to negative</td>
+<td style="text-align: left;">Strict local maximum</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f''(x^\star)&gt;0</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f''(x^\star)&lt;0</annotation></semantics></math></td>
+<td style="text-align: left;">Strict local minimum or strict local maximum, respectively</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>″</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mo>⋆</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f''(x^\star)=0</annotation></semantics></math></td>
+<td style="text-align: left;">Inspect the function or the signs of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f'</annotation></semantics></math> on either side</td>
+</tr>
+</tbody>
+</table>
+<p>At zero, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>4</mn></msup><annotation encoding="application/x-tex">x^4</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>x</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">-x^4</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>3</mn></msup><annotation encoding="application/x-tex">x^3</annotation></semantics></math> all have the same first and second derivatives, both zero. Their shapes give a minimum, a maximum and a stationary inflection point, respectively. In several variables, a stationary point with both uphill and downhill directions is called a <strong>saddle</strong>.</p>
+<h2 id="hessian"><span class="sec-no">1.5</span> Gradients and Hessians</h2>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>:</mo><msup><mi>ℝ</mi><mi>D</mi></msup><mo>→</mo><mi>ℝ</mi></mrow><annotation encoding="application/x-tex">f:\mathbb R^D\to\mathbb R</annotation></semantics></math>, the <strong>gradient</strong> collects first derivatives into a column vector. The <strong>Hessian</strong> collects second derivatives into a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>×</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">D\times D</annotation></semantics></math> matrix.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>∂</mi><mi>f</mi><mi>/</mi><mi>∂</mi><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>⋮</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>∂</mi><mi>f</mi><mi>/</mi><mi>∂</mi><msub><mi>x</mi><mi>D</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>f</mi></mrow><mrow><mi>∂</mi><msub><mi>x</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mi>∂</mi><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\nabla f(\mathbf x)=
+\begin{bmatrix}\partial f/\partial x_1\\ \vdots\\ \partial f/\partial x_D\end{bmatrix},
+\qquad
+[\nabla^2f(\mathbf x)]_{ij}=
+\frac{\partial^2f}{\partial x_i\,\partial x_j}.
+</annotation></semantics></math></p>
+<p>For a unit direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐝</mi><annotation encoding="application/x-tex">\mathbf d</annotation></semantics></math>, the slope along that direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mi>𝐝</mi></mrow><annotation encoding="application/x-tex">\nabla f(\mathbf x)^\top\mathbf d</annotation></semantics></math>, and the curvature along it is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐝</mi><mi>⊤</mi></msup><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐝</mi></mrow><annotation encoding="application/x-tex">\mathbf d^\top\nabla^2 f(\mathbf x)\mathbf d</annotation></semantics></math>. With continuous second partial derivatives the Hessian is symmetric. A vector-valued function has a separate Hessian for each scalar output.</p>
+<div id="lab-curvature" class="lab" data-lab="curvature">
+<p><span class="figure-number">Figure 1.4</span></p>
+<h3 class="lab-title" id="when-does-a-bowl-become-a-saddle">When does a bowl become a saddle?</h3>
+<p>The surface is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><mi>κ</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">q(u,v)=u^2+\kappa v^2</annotation></semantics></math>. Lower <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math> from 1 through zero. The surface and its level curves show the same function.</p>
+<div class="paired-plots">
+<div>
+<p class="plot-label">
+Surface
+</p>
+<div class="chart-stage compact" data-chart="surface">
+<img src="../assets/first/figure-c7f7068ab189.png" alt="A bowl-shaped surface for curvature parameter one.">
+</div>
+</div>
+<div>
+<p class="plot-label">
+Level curves in the (u, v) plane
+</p>
+<div class="chart-stage compact" data-chart="contours">
+<img src="../assets/first/figure-dd9b8ec6aebe.png" alt="Concentric circles are level curves of the same bowl at curvature parameter one.">
+</div>
+</div>
+</div>
+<div class="key contour-key">
+<span><i class="swatch solid"></i>Levels 0.5, 1, 2</span><span><i class="swatch tangent"></i>Levels −0.5, −1, −2 when present</span><span><i class="swatch zero"></i>Level 0</span>
+</div>
+<div class="lab-controls">
+<div class="control">
+<label for="curvature">Curvature parameter κ</label>
+<output id="curvature-out" for="curvature">
+1.00
+</output>
+<input type="range" id="curvature" min="-2" max="2" step="0.25" value="1">
+</div>
+</div>
+<p class="readout" id="curvature-result" aria-live="polite">
+Hessian eigenvalues 2 and 2.00 · Strict global minimum at the origin
+</p>
+</div>
+<p>The gradient of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>u</mi><mo>,</mo><mspace width="0.167em"></mspace><mn>2</mn><mi>κ</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><annotation encoding="application/x-tex">(2u,\,2\kappa v)^\top</annotation></semantics></math> and its Hessian is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mi>κ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{diag}(2,2\kappa)</annotation></semantics></math>. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa=-1</annotation></semantics></math>, moving along the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>-axis raises the function and moving along the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>-axis lowers it. Both paths pass through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math>, so the origin is a saddle. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\kappa=0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">q=u^2</annotation></semantics></math> and every point with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u=0</annotation></semantics></math> minimizes it.</p>
+<p><strong>Second-order test.</strong> At an interior stationary point of a twice continuously differentiable function, positive definite curvature gives a strict local minimum, negative definite curvature gives a strict local maximum, and an indefinite Hessian gives a saddle. If the Hessian is semidefinite with zero eigenvalues, this test alone does not settle the classification.</p>
+<p><strong>A link to machine learning.</strong> Consider two scalar layers whose combined prediction at input 1 is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">ab</annotation></semantics></math>. For a target of 1, the loss is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L(a,b)=(1-ab)^2</annotation></semantics></math>. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> the gradient vanishes and the loss is 1. Along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t,t)</annotation></semantics></math> the loss is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(1-t^2)^2</annotation></semantics></math>, which falls below 1 for small nonzero <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>−</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t,-t)</annotation></semantics></math> it is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(1+t^2)^2</annotation></semantics></math>, which rises above 1. Even this tiny model has a saddle.</p>
+<details class="reveal">
+<summary>
+View the surface and its contour map
+</summary>
+<figure class="source-plate landscape-plate">
+<div>
+<img src="../assets/first/figure-6e7b474e7c17.png" alt="A surface with several hills and valleys."><img class="scale" src="../assets/first/figure-49dba1b7cdf4.png" alt="Surface height colour scale running from zero to two."><img src="../assets/first/figure-488a09af384f.png" alt="Overhead contour map of the same hills and valleys.">
+</div>
+<figcaption>
+A contour joins points of equal height. A closed contour can surround a hill or a valley. The heights of the neighbouring contours distinguish the two.
+</figcaption>
+</figure>
+</details>
+<h2 id="convexity"><span class="sec-no">1.6</span> Convexity</h2>
+<p>A set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒞</mi><annotation encoding="application/x-tex">\mathcal C</annotation></semantics></math> is <strong>convex</strong> if the straight segment joining any two of its points stays in the set. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>,</mo><mi>𝐛</mi><mo>∈</mo><mi>𝒞</mi></mrow><annotation encoding="application/x-tex">\mathbf a,\mathbf b\in\mathcal C</annotation></semantics></math> this means <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐚</mi><mo>+</mo><mi>t</mi><mi>𝐛</mi><mo>∈</mo><mi>𝒞</mi></mrow><annotation encoding="application/x-tex">(1-t)\mathbf a+t\mathbf b\in\mathcal C</annotation></semantics></math> for every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">t\in[0,1]</annotation></semantics></math>. More generally, a convex combination <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_i\alpha_i\mathbf x_i</annotation></semantics></math> uses nonnegative weights with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_i\alpha_i=1</annotation></semantics></math>.</p>
+<figure class="source-plate sets-plate">
+<img src="../assets/first/figure-3b399e84871c.png" alt="In the convex green region the segment between two points stays inside. In the indented region part of a segment lies outside.">
+<figcaption>
+The segment stays inside the green region. In the indented region, part of the segment lies outside, which proves that the region is nonconvex.
+</figcaption>
+</figure>
+<p>A function on a convex domain is <strong>convex</strong> if the following inequality holds for every pair of points and every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">t\in[0,1]</annotation></semantics></math>.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐚</mi><mo>+</mo><mi>t</mi><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐚</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>t</mi><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f((1-t)\mathbf a+t\mathbf b)
+\le (1-t)f(\mathbf a)+t f(\mathbf b).
+</annotation></semantics></math></p>
+<p>The expression on the left evaluates the function at the mixed input. The expression on the right mixes the endpoint heights and lies on the chord. Extending this to any finite convex combination gives <strong>Jensen’s inequality</strong>.</p>
+<div id="lab-chord" class="lab" data-lab="chord">
+<p><span class="figure-number">Figure 1.5</span></p>
+<h3 class="lab-title" id="test-the-chord-inequality">Test the chord inequality</h3>
+<p>The endpoints are fixed at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">a=-1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math>. Change the function, then move <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. The gap is the chord height minus the function height at the same input.</p>
+<div class="key">
+<span><i class="swatch solid"></i>Function</span><span><i class="swatch tangent"></i>Chord</span>
+</div>
+<div class="chart-stage" data-chart="chord">
+<img src="../assets/first/figure-62958985ba2a.png" alt="For x squared, the horizontal chord at height one lies above the parabola between minus one and one.">
+</div>
+<div class="lab-controls mixed">
+<div class="select-control">
+<label for="family">Function</label><select id="family"><option value="quadratic">Quadratic · x²</option><option value="well">Double well · (x² − 1)²</option><option value="flat">Constant · 1</option></select>
+</div>
+<div class="control">
+<label for="mix">Mixing weight t</label>
+<output id="mix-out" for="mix">
+0.50
+</output>
+<input type="range" id="mix" min="0" max="1" step="0.01" value="0.5">
+</div>
+</div>
+<p class="readout" id="chord-result" aria-live="polite">
+Input = 0.00 · Function = 0.00 · Chord = 1.00 · Gap = 1.00
+</p>
+</div>
+<p>For the double well at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">t=\tfrac12</annotation></semantics></math>, both endpoints have height zero while the midpoint has height one. This one counterexample disproves convexity. For the quadratic, the inequality for arbitrary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math> follows from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><mi>t</mi><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>a</mi><mo>+</mo><mi>t</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(1-t)a^2+tb^2-((1-t)a+tb)^2=t(1-t)(a-b)^2\ge0</annotation></semantics></math>.</p>
+<h3 id="convexity-minima-and-uniqueness">Convexity, minima and uniqueness</h3>
+<p>On a convex feasible set, every local minimum of a convex function is global. To see why, suppose a feasible point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf y</annotation></semantics></math> has smaller value than a proposed local minimizer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math>. For small <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math>, the feasible point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐱</mi><mo>+</mo><mi>t</mi><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">(1-t)\mathbf x+t\mathbf y</annotation></semantics></math> is arbitrarily close to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math>. Convexity makes its value smaller than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(\mathbf x)</annotation></semantics></math>, a contradiction.</p>
+<p>If the chord inequality is strict for distinct inputs and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>t</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;t&lt;1</annotation></semantics></math>, the function is <strong>strictly convex</strong> and has at most one minimizer. A constant function is convex and every feasible point minimizes it. A concave function is the negative of a convex function, with the analogous statements for maxima. A nonconvex objective can have several local optima. It can also have a unique global minimizer.</p>
+<p>For a differentiable function on an open convex domain, convexity is equivalent to the tangent inequality</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>∇</mi><mi>f</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>−</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for all </mtext><mspace width="0.333em"></mspace></mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f(\mathbf y)\ge f(\mathbf x)+\nabla f(\mathbf x)^\top(\mathbf y-\mathbf x)\quad\text{for all }\mathbf x,\mathbf y.
+</annotation></semantics></math></p>
+<p>For a twice continuously differentiable function on such a domain, convexity is equivalent to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>∇</mi><mn>2</mn></msup><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≽</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla^2 f(\mathbf x)\succeq0</annotation></semantics></math> <strong>at every point</strong>. A symmetric matrix is positive semidefinite when all its eigenvalues are nonnegative and positive definite when all are positive. Reversing the inequalities gives negative semidefiniteness and negative definiteness.</p>
+<h3 id="ridge-proof">Return to ridge regression</h3>
+<p>To prove convexity of the ridge objective, examine its Hessian. Differentiating the loss from <a href="#ridge">Section 1.3</a> gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><msub><mi>F</mi><mi>λ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><msup><mi>X</mi><mi>⊤</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mi>λ</mi><mi>𝐰</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><msub><mi>F</mi><mi>λ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><mn>2</mn><mi>λ</mi><msub><mi>I</mi><mi>D</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\nabla F_\lambda(\mathbf w)=2X^\top(X\mathbf w-\mathbf y)+2\lambda\mathbf w,\qquad
+\nabla^2F_\lambda(\mathbf w)=2X^\top X+2\lambda I_D .
+</annotation></semantics></math></p>
+<p>For every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>D</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf v\in\mathbb R^D</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐯</mi><mi>⊤</mi></msup><msup><mi>∇</mi><mn>2</mn></msup><msub><mi>F</mi><mi>λ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐰</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝐯</mi><mo>=</mo><mn>2</mn><mo stretchy="false" form="postfix">∥</mo><mi>X</mi><mi>𝐯</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><mi>λ</mi><mo stretchy="false" form="postfix">∥</mo><mi>𝐯</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbf v^\top\nabla^2F_\lambda(\mathbf w)\mathbf v
+=2\|X\mathbf v\|_2^2+2\lambda\|\mathbf v\|_2^2 .
+</annotation></semantics></math></p>
+<p>Both terms are nonnegative when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda\ge0</annotation></semantics></math>, proving convexity. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf v\ne0</annotation></semantics></math>, the second term is strictly positive. The Hessian is positive definite, the normal equations have a unique solution, and that solution is the unique global minimizer. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>, uniqueness holds exactly when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> has full column rank. This explains why ridge still produces a unique fit in coefficient space when two predictors are identical and the penalty is positive.</p>
+<h2 id="practice"><span class="sec-no">1.7</span> Practice</h2>
+<p>Try these chapter exercises before opening the worked solutions.</p>
+<h3 id="a-boundary-optimum">1. A boundary optimum</h3>
+<p>Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">(x-2)^2</annotation></semantics></math> over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1.5</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1.5]</annotation></semantics></math>. Find the argmin, the minimum value, and the derivative at the minimizer. Why is the derivative allowed to be nonzero?</p>
+<details class="reveal">
+<summary>
+Show worked solution
+</summary>
+<p>The function decreases throughout the feasible interval since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2(x-2)&lt;0</annotation></semantics></math> there. The argmin is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1.5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1.5\}</annotation></semantics></math> and the minimum is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.5</mn><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">(1.5-2)^2=0.25</annotation></semantics></math>. The derivative is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>. Moving right would decrease the objective but would leave the interval. The zero-derivative condition applies to an interior local minimum.</p>
+</details>
+<h3 id="a-stationary-point-with-a-singular-hessian">2. A stationary point with a singular Hessian</h3>
+<p>Compare <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">g(u,v)=u^2+v^4</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup><mo>−</mo><msup><mi>v</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">h(u,v)=u^2-v^4</annotation></semantics></math> at the origin. Can their Hessians alone distinguish them?</p>
+<details class="reveal">
+<summary>
+Show worked solution
+</summary>
+<p>Both gradients vanish and both Hessians at the origin are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{diag}(2,0)</annotation></semantics></math>. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, both terms are nonnegative and both vanish together only at the origin, so the origin is a strict global minimum. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>, the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>-axis gives positive values away from zero and the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>-axis gives negative values. Thus the origin is a saddle.</p>
+</details>
+<h3 id="repeated-predictors">3. Repeated predictors</h3>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">X=\begin{bmatrix}1&amp;1\\2&amp;2\end{bmatrix}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐲</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf y=(1,2)^\top</annotation></semantics></math>. Find all least-squares minimizers at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>. For a fixed sum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">w_1+w_2=s</annotation></semantics></math>, which pair has the smallest ridge penalty? Use that fact to solve the penalized problem for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>.</p>
+<details class="reveal">
+<summary>
+Show worked solution
+</summary>
+<p>The squared loss is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">5(1-w_1-w_2)^2</annotation></semantics></math>, so every pair with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w_1+w_2=1</annotation></semantics></math> attains zero loss. For fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>, the identity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>w</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">w_1^2+w_2^2=\tfrac12s^2+\tfrac12(w_1-w_2)^2</annotation></semantics></math> shows that the penalty is smallest at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mi>s</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">w_1=w_2=s/2</annotation></semantics></math>. Minimize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><msup><mi>s</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">5(1-s)^2+\lambda s^2/2</annotation></semantics></math> over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>. The derivative is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">10(s-1)+\lambda s</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>10</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>+</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s=10/(10+\lambda)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo>+</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_1=w_2=5/(10+\lambda)</annotation></semantics></math>.</p>
+</details>
+<h2 id="reading"><span class="sec-no">1.8</span> Course map and reading</h2>
+<p>The course develops vector calculus, optimization basics and convexity before studying gradient descent, proximal gradient descent and stochastic gradient descent. It then turns to Newton and quasi-Newton methods, constrained optimization and Lagrange multipliers, and nonconvex methods.</p>
+<p><strong>Python tools and solvers.</strong> For specifying optimization problems, see <a href="https://www.cvxpy.org/">CVXPY</a>, <a href="https://www.pyomo.org/">Pyomo</a> and <a href="https://cvxopt.org/">CVXOPT</a>. Solver resources include <a href="https://www.mosek.com/">MOSEK</a>, <a href="https://www.gurobi.com/">Gurobi</a>, <a href="https://github.com/coin-or/Ipopt">Ipopt</a> and the <a href="https://github.com/coin-or">COIN-OR collection</a>.</p>
+<p><strong>Further reading</strong></p>
+<ul>
+<li>Marc Peter Deisenroth, A. Aldo Faisal and Cheng Soon Ong, <em>Mathematics for Machine Learning</em>. Chapters 5 and 7 connect vector calculus and continuous optimization. <a href="https://mml-book.github.io/">Book website</a></li>
+<li>Stephen Boyd and Lieven Vandenberghe, <em>Convex Optimization</em>. Chapters 2 and 3 develop convex sets and convex functions. <a href="https://web.stanford.edu/~boyd/cvxbook/">Book website</a></li>
+<li>Steve Brunton, <em>Optimization Bootcamp</em>. <a href="https://www.youtube.com/playlist?list=PLMrJAkhIeNNS3UT10txhV70ZwIeIjkMQp">Video playlist on optimization</a></li>
+</ul>
+<p><strong>Acknowledgments.</strong> The optimization examples draw on teaching materials by <a href="https://www.iitk.ac.in/purushottam-kar">Purushottam Kar</a> and the machine learning examples draw on teaching materials by <a href="https://www.cse.iitk.ac.in/users/piyush/">Piyush Rai</a>.</p>
+<script src="../assets/first/figures.js" defer></script></article>

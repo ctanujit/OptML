@@ -1,0 +1,493 @@
+<article class="late-chapter"><h1>Regression Models as Optimization Problems</h1><p class="lead">Fit Gaussian, Bernoulli, and Poisson models by minimizing their negative log-likelihoods. Compare the path of gradient descent with the path of Newton’s method on the same observations.</p><div class="callout key"><div class="label">Main objective</div>
+In Lecture 5, we turned probability models into likelihood optimization problems. Lectures 6 and 7 introduced Newton–Raphson (NR) and Gradient Descent (GD). Today we <strong>put all of this together</strong> using three regression models: one for continuous responses, one for binary responses, and one for counts. Every model will be treated with the same mathematical steps: <strong>model → likelihood → gradient/Hessian → minimization → Python</strong>.
+</div>
+<h2 id="ingredients">1. The Common Regression Framework</h2>
+<p>Suppose we have observations <span>\((x_i,y_i)\)</span> for \(i=1,\ldots,n\). For the moment, let \(x_i\) be a single predictor (e.g., temperature, advertising budget, or stimulus intensity) and include an intercept:</p>
+\[
+\eta_i=\beta_0+\beta_1 x_i.
+\]
+<p>The quantity \(\eta_i\) is called a <strong>linear predictor</strong>. It has the same form in all three models; what changes is how \(\eta_i\) determines the distribution of \(Y_i\).</p>
+<div class="definition"><div class="label">Matrix notation</div>
+\[
+X=\begin{pmatrix}1&amp;x_1\\\vdots&amp;\vdots\\1&amp;x_n\end{pmatrix},\qquad
+\boldsymbol\beta=\begin{pmatrix}\beta_0\\\beta_1\end{pmatrix},\qquad
+\boldsymbol\eta=X\boldsymbol\beta.
+\]
+For several predictors, the same derivations hold: \(X\in\mathbb R^{n\times p}\) includes an intercept column, and \(\boldsymbol\beta\in\mathbb R^p\). Throughout this lecture we use <strong>two coefficients</strong> in the interactive examples so students can see the optimization geometry.
+</div>
+<div class="callout note"><div class="label">What you already know</div>In Lecture 2, you learned gradients, Hessians, and stationary points. Lecture 4 explained why convexity matters. In Lecture 5, you derived Gaussian likelihood and least squares. Lectures 6–7 taught the NR and GD updates. We will <strong>reuse</strong> those results, not introduce confidence intervals, hypothesis tests, Fisher information, or other inferential topics.</div>
+
+<h2 id="why-three">2. Which Model Should We Use?</h2>
+<table><thead><tr><th>Response</th><th>Assumption and conditional mean</th><th>Link to linear predictor</th><th>Application</th></tr></thead><tbody>
+<tr><td><strong>Continuous</strong> \(Y_i\in\mathbb R\)</td><td>Normal errors; \(E(Y_i\mid x_i)=\mu_i\)</td><td>\(\mu_i=\eta_i\)</td><td>Sound wave from a vibrating instrument</td></tr>
+<tr><td><strong>Binary</strong> \(Y_i\in\{0,1\}\)</td><td>Bernoulli; \(P(Y_i=1\mid x_i)=p_i\)</td><td>\(p_i=1/(1+e^{-\eta_i})\)</td><td>Click or no click on an advertisement</td></tr>
+<tr><td><strong>Count</strong> \(Y_i\in\{0,1,2,\ldots\}\)</td><td>Poisson; \(E(Y_i\mid x_i)=\lambda_i\)</td><td>\(\lambda_i=e^{\eta_i}\)</td><td>Number of neuron spikes in a time window</td></tr>
+</tbody></table>
+<div class="callout good"><div class="label">The common optimization idea</div>
+For each model, define a <strong>negative log-likelihood</strong> \(F(\boldsymbol\beta)\). We will minimize it using <em>the same two algorithms</em>. The model determines the formula for \(F\), its gradient \(g\), and its Hessian \(H\):
+\[
+\boxed{\text{GD: }\boldsymbol\beta_{k+1}=\boldsymbol\beta_k-t_k g(\boldsymbol\beta_k)}
+\qquad
+\boxed{\text{NR: }H_k\mathbf d_k=-g_k,\quad\boldsymbol\beta_{k+1}=\boldsymbol\beta_k+t_k\mathbf d_k.}
+\]
+</div>
+
+<h2 id="linear">3. Linear Regression — Gaussian Likelihood and Least Squares</h2>
+<h3>3.1 Motivation: a sound wave is linear in unknown coefficients</h3>
+<p>A string instrument does not produce a perfectly pure sine wave. Several harmonics may be present. Model a measurement at time \(t_i\) using terms such as \(\sin(t_i)\), \(\cos(t_i)\), \(\sin(2t_i)\), and \(\cos(2t_i)\):</p>
+<div class="example"><div class="label">Harmonic regression example</div>
+\[
+Y_i=\beta_1\sin(t_i)+\beta_2\cos(t_i)+\beta_3\sin(2t_i)+\beta_4\cos(2t_i)+\varepsilon_i.
+\]
+The function is <em>nonlinear in time</em> because it contains sine and cosine, but it is <strong>linear in the unknown coefficients</strong> \(\beta_1,\ldots,\beta_4\). Thus it is still a linear regression model. Its design matrix has columns \(\sin(t_i),\cos(t_i),\sin(2t_i),\cos(2t_i)\).
+</div>
+<p>For the numerical demonstration, we simplify to one ordinary predictor and an intercept. The mathematics is identical when the design matrix has many columns.</p>
+<h3>3.2 Probability model and likelihood</h3>
+<p>Assume the observations are conditionally independent and</p>
+\[
+Y_i=\mathbf x_i^\top\boldsymbol\beta+\varepsilon_i,\qquad
+\varepsilon_i\overset{\mathrm{iid}}{\sim}N(0,\sigma^2),
+\qquad \mathbf x_i=(1,x_i)^\top.
+\]
+<p>For known \(\sigma^2&gt;0\), the joint Gaussian log-likelihood is</p>
+<div class="math-result math-small">\[
+\ell(\boldsymbol\beta)=-\frac n2\log(2\pi\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{i=1}^n(y_i-\mathbf x_i^\top\boldsymbol\beta)^2.
+\]</div>
+<p>The first term is constant in \(\boldsymbol\beta\); the factor \(1/\sigma^2\) does not change its minimizer. Therefore, we can minimize the simpler <strong>mean squared objective</strong></p>
+\[
+\boxed{F_{\mathrm{lin}}(\boldsymbol\beta)=\frac{1}{2n}\|\mathbf y-X\boldsymbol\beta\|_2^2.}
+\]
+<div class="callout good"><div class="label">Result you met in Lecture 5</div>Maximizing the Gaussian likelihood in \(\boldsymbol\beta\) is equivalent to minimizing the residual sum of squares. That is why <strong>ordinary least squares</strong> is a maximum-likelihood calculation under Normal errors.</div>
+<h3>3.3 Gradient, Hessian, and MLE</h3>
+<p>Expanding the quadratic objective and differentiating with respect to the coefficient vector gives</p>
+\[
+\boxed{g_{\mathrm{lin}}(\boldsymbol\beta)=\frac1nX^\top(X\boldsymbol\beta-\mathbf y),\qquad
+H_{\mathrm{lin}}=\frac1nX^\top X.}
+\]
+<p>The Hessian is positive semidefinite, so the objective is convex. The first-order condition is</p>
+\[X^\top X\widehat{\boldsymbol\beta}=X^\top\mathbf y.\]
+<p>If \(X\) has full column rank, this has the unique solution</p>
+\[\boxed{\widehat{\boldsymbol\beta}_{\mathrm{MLE}}=(X^\top X)^{-1}X^\top\mathbf y.}\]
+<div class="callout note"><div class="label">What if \(\sigma^2\) is unknown?</div>The coefficient MLE still minimizes the same squared error. Once \(\widehat{\boldsymbol\beta}\) is found, the Gaussian MLE of the variance is \(\widehat{\sigma}^2=\|\mathbf y-X\widehat{\boldsymbol\beta}\|^2/n\) when the residual sum of squares is positive. We keep the focus on optimizing the coefficient vector.</div>
+<h3>3.4 GD versus NR for linear regression</h3>
+<p>Gradient descent makes repeated adjustments to the coefficients:</p>
+\[
+\boxed{\boldsymbol\beta_{k+1}=\boldsymbol\beta_k-\frac{t_k}{n}X^\top(X\boldsymbol\beta_k-\mathbf y).}
+\]
+<p>Newton's method instead uses the Hessian. Because the Hessian of a quadratic is constant, a <strong>full Newton step</strong> gives</p>
+<div class="math-small">\[
+\begin{aligned}
+\boldsymbol\beta_{k+1}
+&amp;=\boldsymbol\beta_k-(X^\top X)^{-1}(X^\top X\boldsymbol\beta_k-X^\top\mathbf y)\\
+&amp;=\boxed{(X^\top X)^{-1}X^\top\mathbf y}.
+\end{aligned}
+\]</div>
+<p>Hence, when \(X^\top X\) is invertible, <strong>NR reaches the coefficient MLE in one full step</strong> from any starting value (in exact arithmetic). This is an exceptional property of quadratic objectives.</p>
+
+<h2 id="logistic">4. Logistic Regression — A Binary Response</h2>
+<h3>4.1 Why not use a straight line to model a probability?</h3>
+<p>An advertising platform records \(Y_i=1\) if an impression leads to a click and \(Y_i=0\) otherwise. A straight-line prediction \(\beta_0+\beta_1x_i\) could be negative or exceed one, so we need a transformation that always returns a valid probability.</p>
+<div class="definition"><div class="label">Logistic model and sigmoid function</div>
+\[
+p_i=P(Y_i=1\mid x_i)=\sigma(\eta_i),\qquad
+\sigma(z)=\frac{1}{1+e^{-z}},\qquad \eta_i=\mathbf x_i^\top\boldsymbol\beta.
+\]
+Equivalently,
+\[\boxed{\log\left(\frac{p_i}{1-p_i}\right)=\mathbf x_i^\top\boldsymbol\beta.}\]
+The sigmoid maps any real linear predictor into the interval \((0,1)\). The term \(p_i/(1-p_i)\) is the <em>odds</em>; taking a logarithm lets us relate an unrestricted real number to those odds.
+</div>
+<p>At the classification boundary, \(p_i=0.5\), and therefore \(\eta_i=0\). With one predictor this is a point; with two predictors it is a line, and more generally it is a hyperplane—connecting back to Lecture 4.</p>
+<h3>4.2 Bernoulli log-likelihood</h3>
+<p>Assuming independent Bernoulli responses,</p>
+\[
+L(\boldsymbol\beta)=\prod_{i=1}^n p_i^{y_i}(1-p_i)^{1-y_i}.
+\]
+<p>Substituting \(p_i=e^{\eta_i}/(1+e^{\eta_i})\), and taking logarithms,</p>
+<div class="math-small">\[
+\begin{aligned}
+\ell(\boldsymbol\beta)
+&amp;=\sum_i\left[y_i\log p_i+(1-y_i)\log(1-p_i)\right]\\
+&amp;=\sum_i\left[y_i\eta_i-\log(1+e^{\eta_i})\right].
+\end{aligned}
+\]</div>
+<p>We minimize the <strong>mean negative log-likelihood</strong>, often called binary cross-entropy:</p>
+\[
+\boxed{F_{\mathrm{log}}(\boldsymbol\beta)=\frac1n\sum_{i=1}^n\big[\log(1+e^{\eta_i})-y_i\eta_i\big].}
+\]
+<h3>4.3 Derive the gradient and Hessian</h3>
+<p>Use the two derivatives</p>
+\[\frac{d}{dz}\log(1+e^z)=\sigma(z),\qquad \sigma'(z)=\sigma(z)(1-\sigma(z)).\]
+<p>By the chain rule,</p>
+\[
+\boxed{g_{\mathrm{log}}(\boldsymbol\beta)=\frac1n X^\top(\mathbf p-\mathbf y),\qquad
+H_{\mathrm{log}}(\boldsymbol\beta)=\frac1n X^\top W X,}
+\]
+<p>where \(\mathbf p=(p_1,\ldots,p_n)^\top\) and \(W=\operatorname{diag}(p_i(1-p_i))\).</p>
+<p>For any vector \(\mathbf v\),</p>
+\[
+\mathbf v^\top H_{\mathrm{log}}\mathbf v
+=\frac1n\sum_{i=1}^n p_i(1-p_i)(\mathbf x_i^\top\mathbf v)^2\ge0.
+\]
+<p>Thus the negative log-likelihood is convex. Any finite stationary point is a global minimizer; however, not every dataset has a finite MLE (for example, perfectly separated binary classes may cause coefficients to diverge).</p>
+<h3>4.4 NR and GD updates</h3>
+<div class="math-result math-small">\[
+\boxed{\begin{aligned}
+\text{GD: }\;\boldsymbol\beta_{k+1}&amp;=\boldsymbol\beta_k-\frac{t_k}{n}X^\top(\mathbf p_k-\mathbf y),\\[4pt]
+\text{NR: }\;\boldsymbol\beta_{k+1}&amp;=\boldsymbol\beta_k-t_k(X^\top W_kX)^{-1}X^\top(\mathbf p_k-\mathbf y).
+\end{aligned}}
+\]</div>
+<p>Unlike the linear regression case, there is generally <strong>no closed-form solution</strong> to the likelihood equations. Here the Hessian changes with the coefficients, so Newton usually needs more than one iteration.</p>
+
+<h2 id="poisson">5. Poisson Regression — A Count Response</h2>
+<h3>5.1 Why a different model for counts?</h3>
+<p>A neuroscience experiment measures the number of spikes from a neuron during a fixed time window, under different experimental stimuli. Those responses are counts \(0,1,2,\ldots\). A linear prediction could be negative, so we need a model that always produces a <strong>positive expected count</strong>.</p>
+<div class="definition"><div class="label">Poisson log-linear model</div>
+\[
+Y_i\mid x_i\sim\operatorname{Poisson}(\lambda_i),\qquad
+\boxed{\lambda_i=E(Y_i\mid x_i)=e^{\mathbf x_i^\top\boldsymbol\beta}.}
+\]
+Equivalently, \(\log\lambda_i=\eta_i=\beta_0+\beta_1x_i\). We use equal-duration observation windows in this lecture, so no additional exposure term is needed.
+</div>
+<div class="callout note"><div class="label">Interpret the slope</div>If \(x_i\) increases by one unit, the expected count is multiplied by \(e^{\beta_1}\). This is different from linear regression, where the same one-unit change adds \(\beta_1\) to the conditional mean.</div>
+<h3>5.2 Likelihood and negative log-likelihood</h3>
+<p>Since the independent Poisson observations have probability mass function \(P(Y_i=y_i)=e^{-\lambda_i}\lambda_i^{y_i}/y_i!\),</p>
+\[
+\ell(\boldsymbol\beta)=\sum_{i=1}^n\left[y_i\mathbf x_i^\top\boldsymbol\beta-e^{\mathbf x_i^\top\boldsymbol\beta}-\log(y_i!)\right].
+\]
+<p>The terms \(\log(y_i!)\) are constant in \(\boldsymbol\beta\), so the minimization objective can be written as</p>
+\[
+\boxed{F_{\mathrm{pois}}(\boldsymbol\beta)=\frac1n\sum_{i=1}^n\left[e^{\eta_i}-y_i\eta_i\right].}
+\]
+<p>This is the mean negative Poisson log-likelihood <em>up to an additive constant</em>. Therefore, this objective can be negative; only differences in its value matter for optimization.</p>
+<h3>5.3 Gradient and Hessian</h3>
+<p>Since \(\frac{d}{d\eta}e^{\eta}=e^{\eta}\), write \(\boldsymbol\lambda=(\lambda_1,\ldots,\lambda_n)^\top\). Differentiating gives</p>
+\[
+\boxed{g_{\mathrm{pois}}(\boldsymbol\beta)=\frac1nX^\top(\boldsymbol\lambda-\mathbf y),\qquad
+H_{\mathrm{pois}}(\boldsymbol\beta)=\frac1nX^\top D X,}
+\]
+<p>where \(D=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)\). For any \(\mathbf v\),</p>
+\[
+\mathbf v^\top H_{\mathrm{pois}}\mathbf v
+=\frac1n\sum_{i=1}^n\lambda_i(\mathbf x_i^\top\mathbf v)^2\ge0.
+\]
+<p>Thus the negative log-likelihood is convex. A finite stationary point, when it exists, is globally optimal.</p>
+<h3>5.4 GD and NR updates</h3>
+<div class="math-result math-small">\[
+\boxed{\begin{aligned}
+\text{GD: }\;\boldsymbol\beta_{k+1}&amp;=\boldsymbol\beta_k-\frac{t_k}{n}X^\top(\boldsymbol\lambda_k-\mathbf y),\\[4pt]
+\text{NR: }\;\boldsymbol\beta_{k+1}&amp;=\boldsymbol\beta_k-t_k(X^\top D_kX)^{-1}X^\top(\boldsymbol\lambda_k-\mathbf y).
+\end{aligned}}
+\]</div>
+<p>Poisson regression also requires iterative estimation in general. A large step can produce very large \(\eta_i\), and then \(e^{\eta_i}\) can overflow numerically. In practice, step halving and checks for finite objective values are useful.</p>
+
+<h2 id="algorithm">6. One Optimization Recipe for All Three Models</h2>
+<p>We have deliberately defined <em>mean</em> negative log-likelihood objectives. Dividing the objective by \(n\) does not change the minimizer, but puts the scale of a gradient step on more comparable terms across samples of different sizes.</p>
+<div class="theorem"><div class="label">Full-batch Gradient Descent (GD)</div>
+Begin with \(\boldsymbol\beta_0=\mathbf0\). At iteration \(k\), calculate \(F_k=F(\boldsymbol\beta_k)\) and \(g_k=\nabla F(\boldsymbol\beta_k)\), then update
+\[\boxed{\boldsymbol\beta_{k+1}=\boldsymbol\beta_k-t_k g_k.}\]
+Choose a suitable positive step size \(t_k\). A step that is too large may increase the objective.
+</div>
+<div class="theorem"><div class="label">Newton–Raphson (NR)</div>
+Calculate the Hessian \(H_k=\nabla^2 F(\boldsymbol\beta_k)\), solve the linear system \(H_k\mathbf d_k=-g_k\), and update
+\[\boxed{\boldsymbol\beta_{k+1}=\boldsymbol\beta_k+t_k\mathbf d_k.}\]
+For a full Newton step, \(t_k=1\). In Python, use <span class="code-inline">np.linalg.solve(H, g)</span> rather than explicitly forming a matrix inverse.
+</div>
+<div class="callout warn"><div class="label">Why we sometimes halve the step size</div>NR does not automatically decrease the loss from every starting point, even on a convex objective. In our experiments, the optional safeguard begins with the chosen \(t_k\) and halves it until the candidate objective is no greater than the current one. Turn this option off to investigate overshooting. A small gradient is evidence of stationarity, but a finite solution must still exist and appropriate matrix conditions are needed for uniqueness.</div>
+
+<h2 id="labs">7. Interactive Experiments — Fit the Three Models Yourself</h2>
+<p>The following datasets are <strong>fixed, reproducible synthetic teaching examples</strong>. The Python file at the end generates exactly the same examples using NumPy. Each experiment lets you change the optimizer, learning rate, and starting coefficients, then inspect how the fit and objective evolve.</p>
+
+<section class="interactive regression-lab" id="linear-lab" data-model="linear">
+<div class="widget-head"><h3>Experiment A — Linear Regression</h3><span class="mini">Continuous response · Gaussian likelihood · one-step Newton</span></div>
+<p>Fit a line through noisy observations. Try NR from \((\beta_0,\beta_1)=(-2,3)\) with a full step. Then compare several GD steps. Observe the residuals between the points and the fitted line.</p>
+<div class="controls">
+<label>Optimization method<select class="method"><option value="gd">Gradient Descent</option><option value="newton">Newton–Raphson</option></select></label>
+<label>Starting β₀<input class="b0" type="number" step="0.25" value="0" min="-8" max="8"></label>
+<label>Starting β₁<input class="b1" type="number" step="0.25" value="0" min="-8" max="8"></label>
+<label>Step size t<input class="rate" type="range" min="0.1" max="3" step="0.05" value="0.55"><span class="rate-label rate-readout">0.55</span></label>
+<label class="checklabel"><input class="safeguard" type="checkbox" checked> Step halving</label>
+<button class="reset ghost">Reset</button><button class="step">One step</button><button class="run primary">Run 40 steps</button>
+</div>
+<div class="metrics"><div><small>Current β₀, β₁</small><b class="beta-metric">—</b></div><div><small>Mean loss F(β)</small><b class="loss-metric">—</b></div><div><small>Gradient norm</small><b class="grad-metric">—</b></div><div><small>Steps taken</small><b class="step-metric">0</b></div></div>
+<div class="plot-grid"><div><canvas class="fit-plot" width="750" height="375" aria-label="Linear regression points and fitted line" role="img"></canvas><div class="caption">The data and fitted line; short grey segments show residuals.</div></div><div><canvas class="loss-plot" width="750" height="375" aria-label="Linear mean loss over iterations" role="img"></canvas><div class="caption">Objective value over the optimization iterations.</div></div></div>
+<div class="oneplot"><canvas class="path-plot" width="1100" height="355" aria-label="Linear model objective heatmap and parameter path" role="img"></canvas><div class="caption">The optimizer moves through the \((\beta_0,\beta_1)\) plane. The black cross marks the numerical MLE; gold points mark the iterates.</div></div>
+<p class="status" aria-live="polite"></p>
+<div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>β₀</th><th>β₁</th><th>F(β)</th><th>‖∇F‖</th></tr></thead><tbody class="rows"></tbody></table></div>
+</section>
+
+<section class="interactive regression-lab" id="logistic-lab" data-model="logistic">
+<div class="widget-head"><h3>Experiment B — Logistic Regression</h3><span class="mini">Binary response · Bernoulli likelihood · sigmoid</span></div>
+<p>Fit a sigmoid to observed 0/1 labels. Change the starting coefficients and compare GD with NR. Watch the curve become steeper and shift as the likelihood improves; not all classifications are necessarily correct.</p>
+<div class="controls"><label>Optimization method<select class="method"><option value="gd">Gradient Descent</option><option value="newton">Newton–Raphson</option></select></label>
+<label>Starting β₀<input class="b0" type="number" step="0.25" value="0" min="-8" max="8"></label>
+<label>Starting β₁<input class="b1" type="number" step="0.25" value="0" min="-8" max="8"></label>
+<label>Step size t<input class="rate" type="range" min="0.1" max="3" step="0.05" value="1"><span class="rate-label rate-readout">1.00</span></label>
+<label class="checklabel"><input class="safeguard" type="checkbox" checked> Step halving</label>
+<button class="reset ghost">Reset</button><button class="step">One step</button><button class="run primary">Run 40 steps</button></div>
+<div class="metrics"><div><small>Current β₀, β₁</small><b class="beta-metric">—</b></div><div><small>Mean loss F(β)</small><b class="loss-metric">—</b></div><div><small>Gradient norm</small><b class="grad-metric">—</b></div><div><small>Steps taken</small><b class="step-metric">0</b></div></div>
+<div class="plot-grid"><div><canvas class="fit-plot" width="750" height="375" aria-label="Observed binary labels and fitted sigmoid" role="img"></canvas><div class="caption">Observed 0/1 labels; the curve represents the estimated probability of class 1.</div></div><div><canvas class="loss-plot" width="750" height="375" aria-label="Binary cross entropy over iterations" role="img"></canvas><div class="caption">Mean negative Bernoulli log-likelihood as fitting progresses.</div></div></div>
+<div class="oneplot"><canvas class="path-plot" width="1100" height="355" aria-label="Logistic model parameter-space objective heatmap" role="img"></canvas><div class="caption">Trajectory through coefficient space toward a finite global minimizer for this particular sample.</div></div>
+<p class="status" aria-live="polite"></p>
+<div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>β₀</th><th>β₁</th><th>F(β)</th><th>‖∇F‖</th></tr></thead><tbody class="rows"></tbody></table></div>
+</section>
+
+<section class="interactive regression-lab" id="poisson-lab" data-model="poisson">
+<div class="widget-head"><h3>Experiment C — Poisson Regression</h3><span class="mini">Count response · Poisson likelihood · log link</span></div>
+<p>Fit a positive expected-count curve to observed counts. Compare GD and NR from \(\boldsymbol\beta_0=(0,0)^\top\). Test a larger step size with and without step halving to see what an excessive update can do.</p>
+<div class="controls"><label>Optimization method<select class="method"><option value="gd">Gradient Descent</option><option value="newton">Newton–Raphson</option></select></label>
+<label>Starting β₀<input class="b0" type="number" step="0.25" value="0" min="-8" max="8"></label>
+<label>Starting β₁<input class="b1" type="number" step="0.25" value="0" min="-8" max="8"></label>
+<label>Step size t<input class="rate" type="range" min="0.1" max="3" step="0.05" value="0.35"><span class="rate-label rate-readout">0.35</span></label>
+<label class="checklabel"><input class="safeguard" type="checkbox" checked> Step halving</label>
+<button class="reset ghost">Reset</button><button class="step">One step</button><button class="run primary">Run 40 steps</button></div>
+<div class="metrics"><div><small>Current β₀, β₁</small><b class="beta-metric">—</b></div><div><small>Mean loss F(β)</small><b class="loss-metric">—</b></div><div><small>Gradient norm</small><b class="grad-metric">—</b></div><div><small>Steps taken</small><b class="step-metric">0</b></div></div>
+<div class="plot-grid"><div><canvas class="fit-plot" width="750" height="375" aria-label="Observed count data and fitted Poisson mean curve" role="img"></canvas><div class="caption">Observed counts; the curve is the model's expected count, not an exact prediction of every count.</div></div><div><canvas class="loss-plot" width="750" height="375" aria-label="Poisson negative log-likelihood over iterations" role="img"></canvas><div class="caption">Poisson mean negative log-likelihood, omitting terms constant in β.</div></div></div>
+<div class="oneplot"><canvas class="path-plot" width="1100" height="355" aria-label="Poisson regression parameter-space objective heatmap" role="img"></canvas><div class="caption">Poisson likelihood geometry and the iterative parameter path.</div></div>
+<p class="status" aria-live="polite"></p>
+<div class="table-scroll"><table class="iter-table"><thead><tr><th>k</th><th>β₀</th><th>β₁</th><th>F(β)</th><th>‖∇F‖</th></tr></thead><tbody class="rows"></tbody></table></div>
+</section>
+
+<h2 id="python">8. Python Practical — Fit All Three Models from Scratch</h2>
+<p>The accompanying script uses <span class="code-inline">numpy</span>, <span class="code-inline">scipy</span> (for a stable logistic sigmoid), and <span class="code-inline">matplotlib</span>. It implements the same objectives, gradients, and Hessians you derived above. In Python, the response vector and predicted values are consistently one-dimensional arrays to avoid unintended broadcasting.</p>
+<div class="callout note"><div class="label">A compact pattern for all three models</div>
+<pre style="white-space:pre-wrap;margin:0;font-size:.9em"><code>f, g, H = objective_gradient_hessian(model, beta, X, y)
+# Gradient descent:
+beta = beta - t * g
+# Newton-Raphson (solve, do not explicitly invert):
+beta = beta - t * np.linalg.solve(H, g)</code></pre>
+<p>For stable fitting, use the provided <span class="code-inline">fit()</span> function, which can halve an update until it decreases the objective.</p>
+</div>
+<div class="companion-downloads"><a href="../assets/late/regression-optimization.py" download="regression-optimization.py">Download Python script</a></div>
+<details class="code-details"><summary>View code</summary><pre id="py-source">"""MATH-224: Regression Models as Optimization Problems.
+
+Linear (Gaussian), logistic (Bernoulli), and Poisson regression, fitted using
+full-batch gradient descent and damped Newton's method.
+
+Requirements: numpy, scipy, matplotlib.
+
+All numerical methods optimize a *mean* negative log-likelihood, up to terms
+constant in beta. This scaling leaves the MLE unchanged. An intercept is the
+first column of the design matrix; the Python and browser examples use the
+same fixed synthetic datasets and the same model conventions.
+
+No Fisher information, confidence intervals, hypothesis tests, or other
+uncovered inference material is required.
+"""
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.special import expit
+
+SEED = 2248
+
+
+def make_data():
+    """Return a small, reproducible dataset for each model."""
+    rng = np.random.default_rng(SEED)
+    x_linear = np.linspace(-2.25, 2.25, 18)
+    y_linear = 0.9 + 1.55*x_linear + rng.normal(0, 0.65, x_linear.size)
+
+    x_logistic = np.linspace(-3, 3, 32)
+    prob = expit(-0.25 + 1.12*x_logistic)
+    y_logistic = rng.binomial(1, prob).astype(float)
+
+    x_poisson = np.linspace(-1.65, 1.65, 28)
+    rate = np.exp(0.42 + 0.70*x_poisson)
+    y_poisson = rng.poisson(rate).astype(float)
+    return {
+        "linear": (x_linear, y_linear),
+        "logistic": (x_logistic, y_logistic),
+        "poisson": (x_poisson, y_poisson),
+    }
+
+
+def with_intercept(x):
+    """Build the n-by-2 design matrix: [1, x]."""
+    x = np.asarray(x, dtype=float).reshape(-1)
+    return np.column_stack([np.ones(x.size), x])
+
+
+def objective_gradient_hessian(model, beta, X, y):
+    """Return f(beta), grad f(beta), Hessian f(beta).
+
+    f is mean negative log-likelihood *without beta-independent terms*.
+    For 'linear' Gaussian regression we set the noise variance to 1;
+    the resulting coefficient MLE is ordinary least squares.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float).reshape(-1)
+    beta = np.asarray(beta, dtype=float).reshape(-1)
+    assert X.ndim == 2 and len(y) == len(X) and len(beta) == X.shape[1]
+
+    n = y.size
+    eta = X @ beta
+    if model == "linear":
+        error = eta - y
+        f = 0.5 * np.mean(error**2)
+        grad = X.T @ error / n
+        H = X.T @ X / n
+    elif model == "logistic":
+        p = expit(eta)
+        f = np.mean(np.logaddexp(0.0, eta) - y*eta)
+        grad = X.T @ (p - y) / n
+        weights = p*(1.0-p)
+        H = X.T @ (weights[:, None] * X) / n
+    elif model == "poisson":
+        # Do not allow exponential overflow during an exploratory update.
+        if np.max(eta) &gt; 40:
+            return np.inf, np.full_like(beta, np.nan), np.full((len(beta),len(beta)), np.nan)
+        mu = np.exp(eta)
+        f = np.mean(mu - y*eta)
+        grad = X.T @ (mu - y) / n
+        H = X.T @ (mu[:, None] * X) / n
+    else:
+        raise ValueError("model must be linear, logistic, or poisson")
+    return float(f), grad, H
+
+
+def fit(model, X, y, method="newton", beta0=None, step_size=1.0,
+        max_iter=3000, tol=1e-9, backtracking=True):
+    """Fit by gradient descent or Newton with optional step halving.
+
+    Newton solves H*d = grad instead of explicitly forming H^{-1}.
+    With backtracking, an update must decrease the mean objective.
+    """
+    beta = np.zeros(X.shape[1]) if beta0 is None else np.array(beta0, dtype=float)
+    path = [beta.copy()]
+    history = []
+    status = "maximum iterations reached"
+    for _ in range(max_iter):
+        f, grad, H = objective_gradient_hessian(model, beta, X, y)
+        history.append(f)
+        if not np.isfinite(f) or not np.all(np.isfinite(grad)):
+            status = "non-finite objective/gradient"
+            break
+        if np.linalg.norm(grad) &lt; tol:
+            status = "gradient tolerance reached"
+            break
+        if method == "gd":
+            direction = -grad
+        elif method == "newton":
+            try:
+                direction = -np.linalg.solve(H, grad)
+            except np.linalg.LinAlgError:
+                status = "singular Hessian"
+                break
+        else:
+            raise ValueError("method must be 'gd' or 'newton'")
+
+        t = float(step_size)
+        candidate = beta + t*direction
+        if backtracking:
+            accepted = False
+            for _ in range(45):
+                newf, _, _ = objective_gradient_hessian(model, candidate, X, y)
+                if np.isfinite(newf) and newf &lt;= f + 1e-12:
+                    accepted = True
+                    break
+                t *= 0.5
+                candidate = beta + t*direction
+            if not accepted:
+                status = "backtracking could not find an improving step"
+                break
+        else:
+            newf, _, _ = objective_gradient_hessian(model, candidate, X, y)
+            if not np.isfinite(newf):
+                status = "non-finite trial step"
+                break
+
+        if np.linalg.norm(candidate-beta) &lt; tol*(1 + np.linalg.norm(beta)):
+            beta = candidate
+            path.append(beta.copy())
+            history.append(objective_gradient_hessian(model, beta, X, y)[0])
+            status = "small parameter step"
+            break
+        beta = candidate
+        path.append(beta.copy())
+    else:
+        history.append(objective_gradient_hessian(model, beta, X, y)[0])
+    return np.asarray(beta), np.asarray(history), np.asarray(path), status
+
+
+def plot_fit(model, x, y, beta):
+    xgrid = np.linspace(x.min()-0.3, x.max()+0.3, 400)
+    eta = beta[0] + beta[1]*xgrid
+    if model == "linear":
+        fitted = eta
+        ylabel = "Continuous response"
+    elif model == "logistic":
+        fitted = expit(eta)
+        ylabel = "Probability / binary response"
+    else:
+        fitted = np.exp(eta)
+        ylabel = "Expected count / observed count"
+    plt.figure(figsize=(7,4.3))
+    plt.scatter(x, y, label="Observed data", s=35)
+    plt.plot(xgrid, fitted, label="Fitted model", linewidth=2)
+    plt.title(model.title() + " regression: fitted relationship")
+    plt.xlabel("Predictor x")
+    plt.ylabel(ylabel)
+    plt.legend()
+    plt.tight_layout()
+
+
+def plot_loss(model, gd_hist, newton_hist):
+    plt.figure(figsize=(7,4.3))
+    plt.plot(gd_hist, label="Gradient descent")
+    plt.plot(newton_hist, label="Newton-Raphson")
+    plt.xlabel("Iteration")
+    plt.ylabel("Mean negative log-likelihood (up to constant)")
+    plt.title(model.title() + ": objective by iteration")
+    plt.legend()
+    plt.tight_layout()
+
+
+def main():
+    for model, (x,y) in make_data().items():
+        X = with_intercept(x)
+        gd_steps = {"linear":0.55, "logistic":1.0, "poisson":0.35}
+        beta_gd, gd_hist, _, gd_status = fit(
+            model, X, y, "gd", step_size=gd_steps[model], max_iter=3000, tol=1e-8)
+        beta_newton, nr_hist, _, nr_status = fit(
+            model, X, y, "newton", step_size=1.0, max_iter=35, tol=1e-10)
+        print(f"\n{model.upper()} (n={len(y)})")
+        print("  GD beta:     ", np.round(beta_gd, 6), "steps:", len(gd_hist)-1, gd_status)
+        print("  Newton beta: ", np.round(beta_newton, 6), "steps:", len(nr_hist)-1, nr_status)
+        print("  ||GD-NR||:   ", np.linalg.norm(beta_gd - beta_newton))
+        if model == "linear":
+            beta_ols = np.linalg.lstsq(X, y, rcond=None)[0]
+            print("  OLS beta:    ", np.round(beta_ols, 6))
+            assert np.allclose(beta_newton, beta_ols, atol=1e-8)
+            print("  Residual sum of squares:", np.sum((y-X@beta_ols)**2))
+        assert np.allclose(beta_gd, beta_newton, atol=1e-4), (model, beta_gd, beta_newton)
+        plot_fit(model, x, y, beta_newton)
+        plot_loss(model, gd_hist, nr_hist)
+    plt.show()
+
+
+if __name__ == "__main__":
+    main()
+</pre></details>
+<p>In your Python environment, install the packages if necessary using <span class="code-inline">pip install numpy scipy matplotlib</span>, save the script, and run <span class="code-inline">python regression-optimization.py</span>.</p>
+
+<h2 id="comparison">9. Comparing the Three Models and Both Algorithms</h2>
+<table><thead><tr><th></th><th>Linear (Normal)</th><th>Logistic (Bernoulli)</th><th>Poisson</th></tr></thead><tbody>
+<tr><th>Response</th><td>Continuous</td><td>0 or 1</td><td>0, 1, 2, …</td></tr>
+<tr><th>Fitted mean</th><td>\(X\boldsymbol\beta\)</td><td>\(\sigma(X\boldsymbol\beta)\)</td><td>\(\exp(X\boldsymbol\beta)\)</td></tr>
+<tr><th>Gradient of mean objective</th><td>\(X^\top(X\beta-y)/n\)</td><td>\(X^\top(p-y)/n\)</td><td>\(X^\top(\lambda-y)/n\)</td></tr>
+<tr><th>Hessian</th><td>\(X^\top X/n\)</td><td>\(X^\top W X/n\)</td><td>\(X^\top D X/n\)</td></tr>
+<tr><th>Closed-form coefficients?</th><td>Yes, if \(X\) has full column rank</td><td>Generally no</td><td>Generally no</td></tr>
+<tr><th>Newton from arbitrary start</th><td>One full step</td><td>Usually several</td><td>Usually several</td></tr>
+</tbody></table>
+<p>GD and NR differ in how they use information, but <strong>both attempt to minimize the same objective</strong>. The loss, the gradient, and the curvature are determined by the model; the update algorithm is reusable.</p>
+
+<h2 id="questions">10. Summary and Concept Checks</h2>
+<div class="summary"><h3 style="margin-top:0">A single mathematical story</h3>
+\[
+\boxed{\text{Statistical model}\;\longrightarrow\;\text{likelihood}\;\longrightarrow\;\text{loss}\;\longrightarrow\;\text{gradient/Hessian}\;\longrightarrow\;\text{GD or NR}\;\longrightarrow\;\widehat{\boldsymbol\beta}.}
+\]
+The important idea is not memorizing three unrelated algorithms. It is recognizing that we can change the probability model and reuse the same optimization machinery.
+</div>
+<script type="application/json" id="data-source">{"linear":{"x":[-2.25,-1.9852941176470589,-1.7205882352941178,-1.4558823529411764,-1.1911764705882353,-0.9264705882352942,-0.6617647058823528,-0.3970588235294117,-0.13235294117647056,0.13235294117647056,0.3970588235294117,0.6617647058823528,0.9264705882352944,1.1911764705882355,1.4558823529411766,1.7205882352941178,1.9852941176470589,2.25],"y":[-3.111206201635402,-2.736924930488845,-1.3707762250635709,-0.14822672732305087,0.03454119083526308,-0.9085731764811925,-0.2545694801199032,0.5196789829437956,1.0995351048381334,0.7654417304151693,0.24981882804701327,1.454776062502237,1.3431825918917615,3.8944415530109913,2.06791031133742,3.3698566830872414,2.7398363967724455,5.044678983568448],"opt":[0.7807456487854421,1.421877780899806]},"logistic":{"x":[-3.0,-2.806451612903226,-2.6129032258064515,-2.4193548387096775,-2.225806451612903,-2.032258064516129,-1.838709677419355,-1.6451612903225807,-1.4516129032258065,-1.2580645161290323,-1.064516129032258,-0.870967741935484,-0.67741935483871,-0.4838709677419355,-0.2903225806451615,-0.09677419354838701,0.09677419354838701,0.29032258064516103,0.4838709677419355,0.6774193548387095,0.870967741935484,1.064516129032258,1.258064516129032,1.451612903225806,1.64516129032258,1.838709677419355,2.032258064516129,2.225806451612903,2.419354838709677,2.612903225806451,2.806451612903226,3.0],"y":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"opt":[0.5481267449006563,1.3746308654360022]},"poisson":{"x":[-1.65,-1.5277777777777777,-1.4055555555555554,-1.2833333333333332,-1.161111111111111,-1.0388888888888888,-0.9166666666666666,-0.7944444444444444,-0.6722222222222222,-0.55,-0.4277777777777778,-0.3055555555555556,-0.18333333333333335,-0.061111111111111116,0.061111111111111116,0.18333333333333335,0.3055555555555556,0.4277777777777776,0.5499999999999998,0.672222222222222,0.7944444444444443,0.9166666666666665,1.0388888888888888,1.161111111111111,1.2833333333333332,1.4055555555555554,1.5277777777777777,1.65],"y":[1.0,2.0,4.0,1.0,0.0,0.0,2.0,2.0,0.0,0.0,3.0,1.0,2.0,2.0,1.0,1.0,2.0,3.0,2.0,1.0,3.0,2.0,2.0,2.0,8.0,3.0,4.0,7.0],"opt":[0.6668303411605416,0.48439183866684193]}}</script>
+<script src="../assets/late/regression-optimization.js" defer></script></article>

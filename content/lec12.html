@@ -1,0 +1,508 @@
+<article class="late-chapter"><h1>Beyond Smooth Optimization: Subgradients, Proximal Methods, and SGD</h1><p class="lead">What changes when an objective has a corner, or when one gradient evaluation must visit millions of observations? Study sparse least squares and mini-batch learning to see how the update changes.</p><div class="callout">
+  <strong>Where this lecture fits.</strong> In Lectures 5–8, estimation became an optimization problem: construct a likelihood, take its negative logarithm, and minimize it. The preceding chapter developed smooth methods, constraints, and the limits of local optimization. This chapter addresses two new obstacles: <em>the objective can have a corner</em>, and <em>the dataset can be too large to use in every update</em>. We finish by choosing a method from the structure of a problem.
+</div>
+<div class="grid-2">
+  <div class="definition"><strong>By the end, you should be able to</strong><ul><li>Find the subdifferential of an absolute-value term.</li><li>Compute and explain a soft-thresholding step.</li><li>Implement proximal gradient descent for LASSO.</li><li>Distinguish full-batch GD, SGD, and mini-batch GD.</li><li>Choose a suitable method and an honest stopping check.</li></ul></div>
+  <div class="callout"><strong>Reading guide.</strong> Follow the numbered sections in order. Each demo is a short experiment, not an additional prerequisite. The optional boxes contain extra justification or connections. The complete Python file reproduces the numerical examples; the visible code excerpts focus on the update rules. Excerpts assume <code>import numpy as np</code>; the companion supplies the data and parameter settings.</div>
+</div>
+
+<section>
+<h2 id="l10-corners">1. Two reasons to extend ordinary gradient descent</h2>
+<p>Recall the update for minimizing a differentiable function:</p>
+<div class="math-block">\[\boldsymbol\beta^{(k+1)}=\boldsymbol\beta^{(k)}-\alpha_k\nabla f\bigl(\boldsymbol\beta^{(k)}\bigr).\]</div>
+<p>This formula needs a gradient at the current point. It also asks us to compute that gradient before taking a step. These requirements suggest two different questions. What should we do when the derivative does not exist? What should we do when evaluating the full gradient is expensive?</p>
+<h3>1.1 A useful objective with a corner</h3>
+<p>For linear regression, a mean squared-error objective is</p>
+<div class="math-block">\[f(\boldsymbol\beta)=\frac{1}{2n}\|X\boldsymbol\beta-\mathbf y\|_2^2.\]</div>
+<p>Now add a penalty that charges for the absolute size of each coefficient:</p>
+<div class="math-block">\[F(\boldsymbol\beta)=\underbrace{\frac{1}{2n}\|X\boldsymbol\beta-\mathbf y\|_2^2}_{\text{smooth data-fitting term}}+\underbrace{\lambda\sum_{j=1}^{p}|\beta_j|}_{\text{nonsmooth penalty}},\qquad \lambda\ge0.\]</div>
+<p>This is the LASSO objective. A coefficient of exactly zero removes that predictor from the fitted linear expression. We will see how the absolute-value penalty can produce such zeros. However, \(|t|\) has left derivative \(-1\) and right derivative \(1\) at zero, so its ordinary derivative does not exist there.</p>
+<div class="warning"><strong>A statistical distinction.</strong> With a Gaussian model, the squared-error part is related to negative log-likelihood. Adding \(\lambda\|\boldsymbol\beta\|_1\) gives a <em>penalized</em> fitting problem. For \(\lambda&gt;0\), its minimizer is generally different from the unpenalized maximum-likelihood estimate. This lecture studies how to solve that penalized optimization problem.</div>
+<h3>1.2 A smooth objective with many observations</h3>
+<p>Many regression objectives have the form</p>
+<div class="math-block">\[f(\boldsymbol\beta)=\frac1n\sum_{i=1}^{n}\ell_i(\boldsymbol\beta),\qquad \nabla f(\boldsymbol\beta)=\frac1n\sum_{i=1}^{n}\nabla\ell_i(\boldsymbol\beta).\]</div>
+<p>Here \(\ell_i\) is the loss contributed by observation \(i\). For millions of observations, even one full gradient may require substantial work. An alternative is to estimate it using a randomly selected observation or a small batch. Nonsmoothness and data size are separate issues: a function can have either, both, or neither.</p>
+</section>
+
+<section>
+<h2 id="l10-subgradients">2. Subgradients: supporting slopes for convex functions</h2>
+<p>For a differentiable convex function, the tangent line or tangent plane lies below the graph. We retain that geometric property when an ordinary derivative is unavailable.</p>
+<div class="definition"><strong>Definition: subgradient and subdifferential.</strong><p>For a convex function \(f\), a vector \(\mathbf s\) is a subgradient at \(\mathbf x\) if</p><div class="math-block">\[f(\mathbf z)\ge f(\mathbf x)+\mathbf s^T(\mathbf z-\mathbf x)\quad\text{for every }\mathbf z\text{ in the domain}.\]</div><p>The set of all valid subgradients at \(\mathbf x\) is the <strong>subdifferential</strong>, written \(\partial f(\mathbf x)\). The symbol \(\partial f\) denotes a set here; it is not the ordinary partial derivative with respect to a coordinate.</p></div>
+<p>In one dimension, \(s\) is the slope of a supporting line. In several dimensions, \(\mathbf s\) determines a supporting plane. If a convex function is differentiable at an interior point, the set contains exactly one vector: \(\partial f(\mathbf x)=\{\nabla f(\mathbf x)\}\).</p>
+<div class="example"><h3>Worked example: \(f(t)=|t|\)</h3>
+<p>For \(t&gt;0\), the function is locally \(t\), so the subgradient is \(1\). For \(t&lt;0\), it is \(-t\), so the subgradient is \(-1\). At \(t=0\), the defining inequality becomes \(|z|\ge sz\) for every real \(z\).</p>
+<p>For positive \(z\), divide by \(z\) to obtain \(s\le1\). For negative \(z\), dividing reverses the inequality and gives \(s\ge-1\). Therefore</p>
+<div class="math-block">\[\boxed{\partial |t|=\begin{cases}\{-1\},&amp;t&lt;0,\\[-2pt][-1,1],&amp;t=0,\\[-2pt]\{1\},&amp;t&gt;0.\end{cases}}\]</div>
+<p>At the corner, there is a whole interval of supporting slopes. The ordinary derivative still does not exist; a set of subgradients replaces the missing single slope.</p></div>
+<div class="demo" id="l10-sub-demo">
+<h3>Demo 1 — Is this line really a supporting line?</h3>
+<p>Move the slope \(s\). The orange line is \(z\mapsto sz\), anchored at the corner of \(|z|\). A valid subgradient keeps this line at or below the blue graph for every \(z\).</p>
+<div class="controls"><label class="control">Candidate slope s <input id="l10-sub-s" type="range" min="-1.5" max="1.5" step="0.05" value="0.5"><output id="l10-sub-s-out">0.50</output></label><button id="l10-sub-reset" type="button">Reset slope</button></div>
+<div class="figure-card"><canvas id="l10-sub-canvas" aria-label="Absolute value and a candidate supporting line" role="img"></canvas></div>
+<div class="callout" id="l10-sub-status" aria-live="polite"></div>
+<p class="small"><strong>Try:</strong> \(s=0\), \(s=1\), and \(s=1.3\). At \(s=1\), the line touches the whole positive branch. At \(s=1.3\), it rises above that branch and fails the definition.</p>
+</div>
+<div class="theorem"><strong>Convex optimality condition.</strong><p>For unconstrained minimization of a convex function,</p><div class="math-block">\[\boxed{\mathbf x^*\text{ is a global minimizer}\quad\Longleftrightarrow\quad\mathbf0\in\partial f(\mathbf x^*).}\]</div><p>Substitute \(\mathbf s=\mathbf0\) into the definition: it says exactly that \(f(\mathbf z)\ge f(\mathbf x^*)\) for every \(\mathbf z\). This is the nonsmooth version of setting a gradient to zero. In particular, \(0\in[-1,1]=\partial|0|\), confirming that zero minimizes \(|t|\).</p></div>
+</section>
+
+<section>
+<h2 id="l10-subgradient-method">3. The subgradient method and its limitations</h2>
+<p>One possible extension of GD is to choose any valid subgradient at the current point and use</p>
+<div class="math-block">\[\boxed{\mathbf x^{(k+1)}=\mathbf x^{(k)}-\alpha_k\mathbf s^{(k)},\qquad\mathbf s^{(k)}\in\partial f(\mathbf x^{(k)}).}\]</div>
+<p>The formula looks familiar, but its behavior requires care. A negative subgradient is not necessarily a direction that immediately decreases the function. Subgradients give a global supporting inequality, which is different from a local first-order approximation at a corner.</p>
+<div class="example"><h3>A fixed step can oscillate</h3><p>Minimize \(|x|\), start at \(x^{(0)}=1\), and take \(\alpha=0.3\). Away from zero use \(s=\operatorname{sign}(x)\). The iterates are</p><div class="math-block">\[1\;\longrightarrow\;0.7\;\longrightarrow\;0.4\;\longrightarrow\;0.1\;\longrightarrow\;-0.2\;\longrightarrow\;0.1\;\longrightarrow\cdots\]</div><p>The objective increases from \(0.1\) to \(0.2\) during one step. The method keeps crossing the corner because the step remains too large to settle at zero.</p></div>
+<p>An even sharper warning comes from the optimum itself. At \(x=0\), choosing the valid subgradient \(s=1\) moves to \(-\alpha\), whose objective is \(\alpha&gt;0\). Once the optimality condition is known to hold, stop; do not insist on taking another arbitrary subgradient step. For \(|x|\), choosing \(s=0\) at zero makes this explicit.</p>
+<div class="callout"><strong>Practical lesson.</strong> For subgradient methods, do not expect a decreasing objective at every iteration. It can be useful to keep the best objective value found so far, and a decreasing step size can reduce oscillation. A small change in the iterate alone is not a reliable optimality certificate: it may only mean that the prescribed steps are becoming tiny.</div>
+<details class="optional"><summary>Optional: a precise statement about decreasing steps</summary><p>For an unconstrained convex problem with an attained minimum and subgradients bounded along the iterates, familiar sufficient conditions for convergence of the best objective values include</p><div class="math-block">\[\alpha_k&gt;0,\qquad\sum_{k=0}^{\infty}\alpha_k=\infty,\qquad\sum_{k=0}^{\infty}\alpha_k^2&lt;\infty.\]</div><p>The schedule \(\alpha_k=\alpha_0/(k+1)\) satisfies these two sum conditions. An arbitrary decreasing sequence need not work: steps can shrink so quickly that their total travel is finite. We use the conditions as guidance here, without proving a convergence theorem. See the subgradient-method reference at the end.</p></details>
+<details class="code-details"><summary>View code</summary><pre class="python"><code>x = 1.0
+history = [x]
+for k in range(50):
+    if x == 0.0:
+        break
+    alpha = 0.3 / (k + 1)  # use 0.3 to see fixed-step oscillation
+    s = np.sign(x)         # a subgradient; np.sign(0.0) is 0.0
+    x = x - alpha * s
+    history.append(x)</code></pre></details>
+<p>For a smooth loss plus an absolute-value penalty, we can often do better than selecting a subgradient of the entire objective. The next method handles the corner directly.</p>
+</section>
+
+<section>
+<h2 id="l10-prox">4. A proximal step and the soft-thresholding formula</h2>
+<p>Suppose a provisional update has produced a number or vector \(\mathbf v\). We want a new point that reduces a penalty \(r\), while remaining reasonably close to \(\mathbf v\). A quadratic term expresses the cost of moving too far.</p>
+<div class="definition"><strong>Definition: proximal operator.</strong><p>For \(\alpha&gt;0\),</p><div class="math-block">\[\operatorname{prox}_{\alpha r}(\mathbf v)=\arg\min_{\mathbf u}\left\{r(\mathbf u)+\frac{1}{2\alpha}\|\mathbf u-\mathbf v\|_2^2\right\}.\]</div><p>In the convex penalties used here, the quadratic makes this minimizer unique. A small \(\alpha\) makes moving away from \(\mathbf v\) expensive. This is a small optimization problem inside the larger algorithm; useful penalties have simple proximal formulas.</p></div>
+<h3>4.1 Derivation for one absolute-value penalty</h3>
+<p>Let \(r(u)=\lambda|u|\). We must solve</p>
+<div class="math-block">\[\min_{u\in\mathbb R}\;q(u)=\lambda|u|+\frac{(u-v)^2}{2\alpha}.\]</div>
+<p><strong>Case 1: suppose \(u&gt;0\).</strong> Then \(|u|=u\), so</p>
+<div class="math-block">\[q'(u)=\lambda+\frac{u-v}{\alpha}=0\quad\Longrightarrow\quad u=v-\alpha\lambda.\]</div>
+<p>This candidate belongs to the assumed positive region exactly when \(v&gt;\alpha\lambda\).</p>
+<p><strong>Case 2: suppose \(u&lt;0\).</strong> Then \(|u|=-u\), giving</p>
+<div class="math-block">\[q'(u)=-\lambda+\frac{u-v}{\alpha}=0\quad\Longrightarrow\quad u=v+\alpha\lambda.\]</div>
+<p>This candidate is negative exactly when \(v&lt;-\alpha\lambda\).</p>
+<p><strong>Case 3: consider \(u=0\).</strong> Use the convex optimality condition instead of an ordinary derivative:</p>
+<div class="math-block">\[0\in\lambda[-1,1]-\frac{v}{\alpha}\quad\Longleftrightarrow\quad |v|\le\alpha\lambda.\]</div>
+<p>Combining the three cases gives the <strong>soft-thresholding operator</strong>, with threshold \(\tau=\alpha\lambda\):</p>
+<div class="math-block">\[\boxed{S_{\tau}(v)=\begin{cases}v-\tau,&amp;v&gt;\tau,\\0,&amp;|v|\le\tau,\\v+\tau,&amp;v&lt;-\tau,\end{cases}\qquad S_{\tau}(v)=\operatorname{sign}(v)\max\{|v|-\tau,0\}.}\]</div>
+<p>Large positive entries are reduced by \(\tau\); large negative entries move toward zero by \(\tau\); entries inside \([-\tau,\tau]\) become exactly zero. This last interval is the source of sparsity. It also explains why simply subtracting \(\tau\) from every number would be incorrect.</p>
+<h3>4.2 The vector formula is componentwise</h3>
+<p>For \(r(\boldsymbol\beta)=\lambda\sum_j|\beta_j|\), both the penalty and the squared distance split into sums over coordinates. Each coordinate can therefore be minimized separately:</p>
+<div class="math-block">\[\operatorname{prox}_{\alpha\lambda\|\cdot\|_1}(\mathbf v)=\bigl(S_{\alpha\lambda}(v_1),\ldots,S_{\alpha\lambda}(v_p)\bigr)^T.\]</div>
+<div class="example"><strong>Numerical example.</strong> For \(\mathbf v=(3,-0.4,1)^T\) and \(\tau=0.6\),<div class="math-block">\[S_{0.6}(\mathbf v)=(2.4,0,0.4)^T.\]</div><p>The middle component is zero because its magnitude is below the threshold, not because we rounded it.</p></div>
+<div class="demo" id="l10-prox-demo">
+<h3>Demo 2 — Watch the proximal problem select its minimizer</h3>
+<div class="controls"><label class="control">Provisional value v <input id="l10-prox-v" type="range" min="-3" max="3" step="0.05" value="1.4"><output id="l10-prox-v-out">1.40</output></label><label class="control">Penalty λ <input id="l10-prox-lam" type="range" min="0" max="2" step="0.05" value="1"><output id="l10-prox-lam-out">1.00</output></label><label class="control">Step parameter α <input id="l10-prox-alpha" type="range" min="0.1" max="1" step="0.05" value="0.6"><output id="l10-prox-alpha-out">0.60</output></label><button id="l10-prox-reset" type="button">Reset values</button></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l10-prox-objective" role="img" aria-label="Scalar proximal objective and its minimum"></canvas></div><div class="figure-card"><canvas id="l10-prox-map" role="img" aria-label="Soft-thresholding map and selected input output pair"></canvas></div></div>
+<div class="metric-grid"><div class="metric">Threshold αλ <strong id="l10-prox-tau"></strong></div><div class="metric">Minimizer u* <strong id="l10-prox-u"></strong></div><div class="metric">What happened? <strong id="l10-prox-status"></strong></div></div>
+<p class="small"><strong>Try:</strong> hold \(v=1.4\) and \(\alpha=0.6\), then raise \(\lambda\). Next set \(v=-0.4\). The minimum should move toward zero from the correct side. The threshold is the <em>product</em> \(\alpha\lambda\).</p>
+</div>
+</section>
+
+<section>
+<h2 id="l10-proximal-gd">5. Proximal gradient descent: a smooth step, then a penalty step</h2>
+<p>Write the complete objective as \(F(\boldsymbol\beta)=f(\boldsymbol\beta)+r(\boldsymbol\beta)\), where \(f\) is differentiable and \(r\) may have corners. Linearize the smooth part at the current point, retain the penalty exactly, and keep the same quadratic step-control term used to motivate gradient descent:</p>
+<div class="math-block">\[\boldsymbol\beta^{(k+1)}=\arg\min_{\mathbf u}\left\{f(\boldsymbol\beta^{(k)})+\nabla f(\boldsymbol\beta^{(k)})^T(\mathbf u-\boldsymbol\beta^{(k)})+\frac{\|\mathbf u-\boldsymbol\beta^{(k)}\|_2^2}{2\alpha}+r(\mathbf u)\right\}.\]</div>
+<p>Completing the square in \(\mathbf u\) reveals a proximal problem centered at a gradient step. Constants independent of \(\mathbf u\) do not affect its minimizer.</p>
+<div class="proposition"><strong>The two-step update.</strong><div class="math-block">\[\boxed{\begin{aligned}\mathbf v^{(k)}&amp;=\boldsymbol\beta^{(k)}-\alpha\nabla f(\boldsymbol\beta^{(k)}),\\\boldsymbol\beta^{(k+1)}&amp;=\operatorname{prox}_{\alpha r}(\mathbf v^{(k)}).\end{aligned}}\]</div><p>First move to improve the smooth fit. Then account for the nonsmooth penalty using its proximal operator. If \(r=0\), the proximal operator returns its input, recovering ordinary GD.</p></div>
+<h3>Choosing a step size</h3>
+<p>Assume the smooth gradient is Lipschitz with constant \(L\), meaning that \(\|\nabla f(\mathbf u)-\nabla f(\mathbf v)\|_2\le L\|\mathbf u-\mathbf v\|_2\). For the convex problems here, a convenient choice is</p>
+<div class="math-block">\[0&lt;\alpha\le\frac1L.\]</div>
+<p>With an exact proximal step, this choice makes the complete objective \(F\) nonincreasing. In least squares, \(L\) is the largest eigenvalue of \(X^TX/n\). We use this simple safe choice in both the demo and Python rather than estimating a threshold by trial and error.</p>
+<details class="optional"><summary>Optional: why the complete objective decreases</summary><p>The smooth upper bound gives \(f(\mathbf u)\le f(\boldsymbol\beta)+\nabla f(\boldsymbol\beta)^T(\mathbf u-\boldsymbol\beta)+(L/2)\|\mathbf u-\boldsymbol\beta\|^2\). If \(1/\alpha\ge L\), the expression minimized in the proximal step lies above \(F(\mathbf u)\) and equals \(F(\boldsymbol\beta)\) at the old point. Minimizing that expression cannot give a value larger than its value at the old point, so \(F(\boldsymbol\beta^{(k+1)})\le F(\boldsymbol\beta^{(k)})\).</p></details>
+<h3>What should the stopping rule check?</h3>
+<p>At a penalized optimum, \(\nabla f\) need not be zero: the penalty balances it. A suitable residual is the <strong>proximal-gradient mapping</strong>, which measures the update divided by the step size:</p>
+<div class="math-block">\[G_\alpha(\boldsymbol\beta)=\frac1\alpha\left[\boldsymbol\beta-\operatorname{prox}_{\alpha r}\{\boldsymbol\beta-\alpha\nabla f(\boldsymbol\beta)\}\right].\]</div>
+<p>For our convex problems, \(G_\alpha(\boldsymbol\beta)=\mathbf0\) is equivalent to the first-order optimality condition \(\mathbf0\in\nabla f(\boldsymbol\beta)+\partial r(\boldsymbol\beta)\). The Python implementation stops when its Euclidean norm is small and reports whether the iteration limit was reached.</p>
+<details class="optional"><summary>Optional connection: a constraint can also have a proximal step</summary><p>Let \(r\) be zero on a nonempty closed convex feasible set \(C\) and \(+\infty\) outside it. Minimizing the proximal expression means finding the feasible point closest to \(\mathbf v\), so \(\operatorname{prox}_{\alpha r}(\mathbf v)=\Pi_C(\mathbf v)\). Proximal GD then becomes projected GD. For a box \(a_j\le\beta_j\le b_j\), projection clips each coordinate to its allowed interval. This connects today's method to the preceding chapter’s constraints.</p></details>
+</section>
+
+<section>
+<h2 id="l10-lasso">6. Worked application: LASSO by proximal GD</h2>
+<p>Use the mean-loss convention consistently:</p>
+<div class="math-block">\[F(\boldsymbol\beta)=\frac1{2n}\|X\boldsymbol\beta-\mathbf y\|_2^2+\lambda\|\boldsymbol\beta\|_1,\qquad\nabla f(\boldsymbol\beta)=\frac1nX^T(X\boldsymbol\beta-\mathbf y).\]</div>
+<p>The resulting algorithm is</p>
+<div class="math-block">\[\boxed{\boldsymbol\beta^{(k+1)}=S_{\alpha\lambda}\left(\boldsymbol\beta^{(k)}-\frac{\alpha}{n}X^T(X\boldsymbol\beta^{(k)}-\mathbf y)\right).}\]</div>
+<p>Only the smooth squared-error term is differentiated. The penalty is handled by thresholding after that gradient step. The \(\lambda\) that accompanies a sum of squared errors would have a different numerical scale from the one used with the mean; never switch conventions in the middle of a calculation.</p>
+<div class="callout"><strong>Intercepts and feature scales.</strong> In this example the columns of \(X\) and \(\mathbf y\) are centered, so we fit slopes without an intercept. Both features have the same mean squared size. If an intercept is included in ordinary practice, it is usually left unpenalized: retain its gradient-step value and threshold only the slopes. Centering/scaling conventions matter because the penalty acts on numerical coefficient sizes.</div>
+<div class="example"><h3>A small dataset and one update by hand</h3>
+<div class="table-wrap"><table><thead><tr><th>Observation</th><th>\(x_{i1}\)</th><th>\(x_{i2}\)</th><th>\(y_i\)</th></tr></thead><tbody><tr><td>1</td><td>−2</td><td>−1</td><td>−3.3</td></tr><tr><td>2</td><td>−1</td><td>−2</td><td>−2.2</td></tr><tr><td>3</td><td>−1</td><td>0</td><td>−1.4</td></tr><tr><td>4</td><td>0</td><td>−1</td><td>−0.3</td></tr><tr><td>5</td><td>0</td><td>1</td><td>0.3</td></tr><tr><td>6</td><td>1</td><td>0</td><td>1.4</td></tr><tr><td>7</td><td>1</td><td>2</td><td>2.2</td></tr><tr><td>8</td><td>2</td><td>1</td><td>3.3</td></tr></tbody></table></div>
+<p>The two quantities needed for every gradient evaluation are</p><div class="math-block">\[\frac{X^TX}{n}=\begin{pmatrix}1.5&amp;1\\1&amp;1.5\end{pmatrix},\qquad\frac{X^T\mathbf y}{n}=\begin{pmatrix}2.55\\2\end{pmatrix}.\]</div>
+<p>The Hessian eigenvalues are \(0.5\) and \(2.5\), so choose \(\alpha=1/2.5=0.4\). Starting from \(\boldsymbol\beta^{(0)}=\mathbf0\), with \(\lambda=0.35\), we get</p>
+<div class="math-block">\[\mathbf v^{(0)}=\mathbf0-0.4\begin{pmatrix}-2.55\\-2\end{pmatrix}=\begin{pmatrix}1.02\\0.80\end{pmatrix},\qquad\alpha\lambda=0.14,\]</div>
+<div class="math-block">\[\boldsymbol\beta^{(1)}=S_{0.14}\begin{pmatrix}1.02\\0.80\end{pmatrix}=\begin{pmatrix}0.88\\0.66\end{pmatrix}.\]</div>
+<p>Continue the same two steps until the proximal-gradient mapping is small. The minimizer is \((1.32,0.22)^T\), whereas ordinary least squares gives \((1.46,0.36)^T\). A larger penalty, \(\lambda=1.2\), gives \((0.90,0)^T\), so the second slope is removed.</p></div>
+<h3>Checking the answer coordinate by coordinate</h3>
+<p>Write \(g_j\) for the \(j\)-th component of \(\nabla f(\boldsymbol\beta)\). At a minimizer, the conditions are</p>
+<div class="math-block">\[\begin{cases}g_j+\lambda\operatorname{sign}(\beta_j)=0,&amp;\beta_j\ne0,\\|g_j|\le\lambda,&amp;\beta_j=0.\end{cases}\]</div>
+<p>For \(\lambda=1.2\) and \(\boldsymbol\beta=(0.9,0)^T\), the smooth gradient is \((-1.2,-1.1)^T\). The first coordinate balances the positive coefficient's penalty; the second lies within \([-1.2,1.2]\), so keeping that coefficient at zero is optimal. These are an explicit way to check the subgradient condition.</p>
+<div class="demo" id="l10-lasso-demo">
+<h3>Demo 3 — Fit, shrink, and check</h3>
+<div class="controls"><label class="control">Penalty λ <input id="l10-lasso-lam" type="range" min="0" max="3" step="0.05" value="0.35"><output id="l10-lasso-lam-out">0.35</output></label><label class="control">Updates displayed <input id="l10-lasso-k" type="range" min="0" max="120" step="1" value="30"><output id="l10-lasso-k-out">30</output></label><button id="l10-lasso-solve" type="button">Run to tolerance</button><button id="l10-lasso-reset" type="button">Reset experiment</button></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l10-lasso-coef" role="img" aria-label="Two LASSO coefficient trajectories"></canvas></div><div class="figure-card"><canvas id="l10-lasso-loss" role="img" aria-label="LASSO complete objective across proximal iterations"></canvas></div></div>
+<div class="metric-grid"><div class="metric">Current β₁ <strong id="l10-lasso-b1"></strong></div><div class="metric">Current β₂ <strong id="l10-lasso-b2"></strong></div><div class="metric">Complete objective F <strong id="l10-lasso-f"></strong></div><div class="metric">Mapping norm <strong id="l10-lasso-map"></strong></div></div>
+<div class="callout" id="l10-lasso-status" aria-live="polite"></div>
+<p class="small"><strong>Try:</strong> set the update count to 1 and verify \((0.88,0.66)\). Run to tolerance, then change \(\lambda\) to \(1.2\). Finally try \(\lambda=0\) and \(\lambda=2.55\). At the latter value, the zero vector already satisfies the optimality conditions.</p>
+</div>
+<details class="code-details"><summary>View code</summary><pre class="python"><code>def soft_threshold(v, threshold):
+    return np.sign(v) * np.maximum(np.abs(v) - threshold, 0.0)
+
+n = y.size
+L = np.linalg.eigvalsh(X.T @ X / n)[-1]
+alpha = 1.0 / L
+beta = np.zeros(X.shape[1])
+
+for k in range(2000):
+    grad = X.T @ (X @ beta - y) / n
+    beta_next = soft_threshold(beta - alpha * grad, alpha * lam)
+    mapping_norm = np.linalg.norm((beta - beta_next) / alpha)
+    if mapping_norm &lt;= 1e-9:
+        break
+    beta = beta_next</code></pre><p>The complete script also checks inputs, records the objective, reports a stopping status, and verifies the coordinatewise optimality residual.</p></details>
+</section>
+
+<section>
+<h2 id="l10-sgd">7. Stochastic and mini-batch gradient descent</h2>
+<p>Return to a differentiable finite-average objective \(f(\boldsymbol\beta)=n^{-1}\sum_i\ell_i(\boldsymbol\beta)\). Ordinary GD computes every observation's contribution at the same current parameter. SGD uses one randomly selected contribution; mini-batch GD averages a small number.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Gradient used in one update</th><th>Observation-gradient evaluations</th></tr></thead><tbody><tr><td>Full-batch GD</td><td>\(n^{-1}\sum_{i=1}^{n}\nabla\ell_i(\boldsymbol\beta)\)</td><td>\(n\)</td></tr><tr><td>SGD</td><td>\(\nabla\ell_I(\boldsymbol\beta)\), one uniform random index \(I\)</td><td>1</td></tr><tr><td>Mini-batch GD</td><td>\(b^{-1}\sum_{j=1}^{b}\nabla\ell_{I_j}(\boldsymbol\beta)\)</td><td>\(b\)</td></tr></tbody></table></div>
+<p>In our stochastic examples, indices are drawn independently and uniformly <em>with replacement</em> at every update. Repeated indices are allowed. At a fixed current parameter, the average over all possible single draws is</p>
+<div class="math-block">\[\mathbb E_I[\nabla\ell_I(\boldsymbol\beta)]=\frac1n\sum_{i=1}^{n}\nabla\ell_i(\boldsymbol\beta)=\nabla f(\boldsymbol\beta).\]</div>
+<p>This is why we call the sampled gradient an unbiased estimate of the full gradient. A batch average has the same property. It does not say that every sampled direction improves the full objective.</p>
+<div class="warning"><strong>Do not divide by \(n\) twice.</strong> The single-observation gradient already has the correct average over a uniform draw. Use \(\nabla\ell_I\), not \(\nabla\ell_I/n\). For a batch of \(b\) observations, divide the sum by \(b\). When computing the full gradient, divide by \(n\).</div>
+<h3>7.1 Linear regression: one observation gives one update</h3>
+<p>Include an intercept by putting a leading 1 in \(\mathbf x_i\). For \(\ell_i(\boldsymbol\beta)=\tfrac12(\mathbf x_i^T\boldsymbol\beta-y_i)^2\),</p>
+<div class="math-block">\[\nabla\ell_i(\boldsymbol\beta)=\mathbf x_i(\mathbf x_i^T\boldsymbol\beta-y_i),\qquad\boldsymbol\beta^{(k+1)}=\boldsymbol\beta^{(k)}-\alpha_k\mathbf x_I(\mathbf x_I^T\boldsymbol\beta^{(k)}-y_I).\]</div>
+<div class="example"><strong>One update by hand.</strong> Take \(\mathbf x_I=(1,2)^T\), \(y_I=3\), \(\boldsymbol\beta^{(0)}=(0,0)^T\), and \(\alpha=0.1\). The prediction is zero, the residual is \(-3\), and the sampled gradient is \((-3,-6)^T\). Therefore \(\boldsymbol\beta^{(1)}=(0.3,0.6)^T\). This uses only one observation.</div>
+<p>The same pattern applies to Lecture 8's models. For logistic regression, one observation's negative-log-likelihood gradient is \(\mathbf x_i(p_i-y_i)\), where \(p_i\) is the fitted probability. For Poisson regression it is \(\mathbf x_i(\mu_i-y_i)\), where \(\mu_i=\exp(\mathbf x_i^T\boldsymbol\beta)\). Averaging these contributions over the selected batch produces the corresponding mini-batch update.</p>
+<h3>7.2 What changes in the convergence plot?</h3>
+<p>A sampled gradient can point away from the full-data minimizer. With a constant positive step, noisy sample gradients can keep the iterates fluctuating near it. Larger batches usually make the gradient estimate less noisy, while requiring more work per update. A decreasing step can reduce late fluctuations; its tradeoff is slower movement later. Constant-step fluctuation is not universal—for example, if every observation has zero gradient at the solution, the noise can disappear there.</p>
+<p>A full-data loss curve need not decrease after each stochastic update. Plotting only a sampled observation's loss can also mislead: improving that observation does not necessarily improve the whole fit. We use full-data loss for diagnostics, while remembering that computing it has a cost of its own.</p>
+<div class="demo" id="l10-sgd-demo">
+<h3>Demo 4 — Compare equal amounts of training-gradient work</h3>
+<p>Fit an intercept and a slope to 48 fixed observations. Blue uses all 48 observations per update, orange uses one sampled observation, and purple uses a chosen mini-batch. Every plotted <strong>work epoch</strong> uses 48 observation-gradient evaluations for each method. With sampling with replacement, this need not visit every observation once.</p>
+<div class="controls"><label class="control">Initial step α₀ <input id="l10-sgd-alpha" type="range" min="0.005" max="0.3" step="0.005" value="0.08"><output id="l10-sgd-alpha-out">0.080</output></label><label class="control">Work epochs <input id="l10-sgd-epochs" type="range" min="5" max="100" step="5" value="40"><output id="l10-sgd-epochs-out">40</output></label><label class="control">Mini-batch size <select id="l10-sgd-batch"><option value="4">4</option><option value="8" selected>8</option><option value="12">12</option><option value="24">24</option></select></label><label class="control">Step schedule <select id="l10-sgd-schedule"><option value="constant">Constant α₀</option><option value="decreasing">α₀ / (1 + 0.1e)</option></select></label><label class="control">Random seed <input id="l10-sgd-seed" type="number" min="1" max="999999" step="1" value="22410"></label><label class="control"><span>Focus on final half</span><input id="l10-sgd-zoom" type="checkbox" checked></label><button id="l10-sgd-run" type="button">Run comparison</button><button id="l10-sgd-reset" type="button">Reset settings</button></div>
+<div class="grid-2"><div class="figure-card"><canvas id="l10-sgd-loss" role="img" aria-label="Full mean loss for full batch SGD and mini-batch methods at equal gradient budgets"></canvas></div><div class="figure-card"><canvas id="l10-sgd-slope" role="img" aria-label="Slope trajectories under three batch sizes"></canvas></div></div>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Intercept</th><th>Slope</th><th>Final full loss</th><th>Updates</th><th>Observation-gradients</th></tr></thead><tbody id="l10-sgd-table"></tbody></table></div>
+<div class="callout" id="l10-sgd-status" aria-live="polite"></div>
+<p class="small">Controls update the experiment immediately; uncheck “Focus on final half” to see the whole run. Here \(e=0,1,\ldots\) is the work-epoch index. The decreasing step is held constant within each work epoch and used for all three methods. Full-loss diagnostics are excluded from the training-gradient counts; those counts compare arithmetic workload, not measured wall-clock time. The full-batch row always uses the exact full gradient.</p>
+<p class="small"><strong>Try:</strong> compare constant and decreasing steps, change the seed, and increase the mini-batch size. Does the method with more updates necessarily have the largest training-gradient budget? Is the final noisy point always the best point visited?</p>
+</div>
+<details class="code-details"><summary>View code</summary><pre class="python"><code>rng = np.random.default_rng(22410)
+beta = np.zeros(X.shape[1])
+n = y.size
+batch_size = 8
+
+for k in range(1000):
+    idx = rng.integers(0, n, size=batch_size)  # independent draws, with replacement
+    X_batch, y_batch = X[idx], y[idx]
+    grad_estimate = X_batch.T @ (X_batch @ beta - y_batch) / batch_size
+    beta = beta - 0.05 * grad_estimate</code></pre><p>The downloadable companion adds equal-budget comparisons, histories, plots, and a reproducible browser-matching sampler. This excerpt shows the same update with NumPy's usual random-number interface.</p></details>
+</section>
+
+<section>
+<h2 id="l10-python-guide">8. Using the Python companion as a small numerical laboratory</h2>
+<p>The code uses one-dimensional parameter and response arrays. This keeps \(X\boldsymbol\beta\), \(\mathbf y\), and their difference the same shape. In particular, avoid combining a response of shape \((n,1)\) with predictions of shape \((n,)\), which can create an unintended matrix by broadcasting.</p>
+<div class="table-wrap"><table><thead><tr><th>Experiment</th><th>Change one thing</th><th>Inspect</th></tr></thead><tbody><tr><td>Absolute-value subgradient method</td><td>Fixed versus decreasing step</td><td>Oscillation and best objective so far</td></tr><tr><td>LASSO proximal GD</td><td>\(\lambda\), keeping mean-loss scaling fixed</td><td>Coefficients, complete objective, mapping norm</td></tr><tr><td>LASSO coefficient path</td><td>Move \(\lambda\) from 0 upward</td><td>When a coefficient becomes exactly zero</td></tr><tr><td>Stochastic regression</td><td>Batch size, seed, or step schedule</td><td>Full loss and equal observation-gradient budgets</td></tr></tbody></table></div>
+<p>The script requires NumPy and Matplotlib. Run it normally to display plots, or use <code>--no-show --save-dir proximal_figures</code> to save them without opening plot windows. A fixed seed makes an experiment reproducible; trying several seeds helps distinguish a persistent behavior from one particular random sequence.</p>
+<div class="callout"><strong>Keep these three checks together.</strong> Check the mathematical target, the update formula, and the numerical diagnostic. For LASSO the target includes the penalty and the stopping measure accounts for it. For SGD the target is the full-data loss even though an update sees only a sample. An algorithm returning a number is not, by itself, evidence that it solved the intended problem.</div>
+</section>
+
+<section>
+<h2 id="l10-exercises">9. Practice exercises with solutions</h2>
+<div class="exercise"><h3>Exercise 1 — A subdifferential and an optimum</h3><p>Find \(\partial F(0)\) for \(F(x)=\tfrac12(x-0.4)^2+|x|\). Is \(x=0\) a global minimizer?</p><details class="solution"><summary>Show solution</summary><p>The derivative of the smooth term at zero is \(-0.4\). Thus \(\partial F(0)=-0.4+[-1,1]=[-1.4,0.6]\). It contains zero, so zero is a global minimizer. The quadratic term makes \(F\) strictly convex, so this minimizer is unique.</p></details></div>
+<div class="exercise"><h3>Exercise 2 — Compute a proximal step</h3><p>Take \(\mathbf v=(2,-0.3,-1.4)^T\), \(\alpha=0.5\), and \(\lambda=0.8\). Find \(\operatorname{prox}_{\alpha\lambda\|\cdot\|_1}(\mathbf v)\).</p><details class="solution"><summary>Show solution</summary><p>The threshold is \(\alpha\lambda=0.4\). Apply it coordinate by coordinate: \(S_{0.4}(\mathbf v)=(1.6,0,-1.0)^T\).</p></details></div>
+<div class="exercise"><h3>Exercise 3 — One LASSO iteration and an optimality check</h3><p>For the dataset in Section 6, start at zero and take \(\alpha=0.4\), \(\lambda=1.2\). Compute one proximal-GD step. Then check whether \((0.9,0)^T\) is optimal.</p><details class="solution"><summary>Show solution</summary><p>The provisional value is \((1.02,0.80)^T\) and the threshold is \(0.48\), giving \(\boldsymbol\beta^{(1)}=(0.54,0.32)^T\). At \((0.9,0)^T\), the smooth gradient is \((-1.2,-1.1)^T\). The first coordinate satisfies \(-1.2+1.2=0\); the zero second coordinate satisfies \(|-1.1|\le1.2\). These conditions certify the global minimum because the objective is convex.</p></details></div>
+<div class="exercise"><h3>Exercise 4 — Average a mini-batch correctly</h3><p>A two-observation batch has \(\mathbf x_a=(1,0)^T,y_a=1\) and \(\mathbf x_b=(1,2)^T,y_b=3\). At \(\boldsymbol\beta=\mathbf0\), compute the average squared-error gradient and one update with \(\alpha=0.1\). The full dataset has 100 observations: does that change the divisor in this batch gradient?</p><details class="solution"><summary>Show solution</summary><p>The observation gradients are \((-1,0)^T\) and \((-3,-6)^T\). Their average is \((-2,-3)^T\), so the update gives \((0.2,0.3)^T\). Divide the batch sum by 2, its batch size. Dividing by 100 would incorrectly shrink this mean-loss gradient estimate.</p></details></div>
+<div class="exercise"><h3>Exercise 5 — Choose a method and a diagnostic</h3><p>Suggest a starting method and one useful diagnostic for each problem: a positive-definite quadratic with two variables; LASSO; a smooth regression loss with millions of observations; a smooth nonconvex objective.</p><details class="solution"><summary>Show solution</summary><p>For the quadratic, solve the linear system directly or use a full Newton step; check the gradient residual. For LASSO, use proximal GD; check the complete objective and proximal-gradient mapping or coordinatewise residual. For a very large regression problem, try mini-batch GD; track full-data or appropriately sampled diagnostic loss and account for training work. For a smooth nonconvex problem, try safeguarded GD or BFGS from several initial points; compare objective values and check local stationarity. Several successful runs do not prove global optimality.</p></details></div>
+</section>
+
+<section>
+<h2 id="l10-synthesis">10. Course synthesis: start from the structure of the problem</h2>
+<p>We began with derivatives, gradients, and Hessians. Convexity then told us when a local certificate could establish a global minimum. Likelihood examples supplied concrete objectives. Gradient and Newton methods turned the derivatives into algorithms. The chapters on smooth and nonsmooth methods extended this toolkit to curvature approximations, constraints, corners, large datasets, and objectives with several local optima.</p>
+<div class="table-wrap"><table><thead><tr><th>Problem structure</th><th>A sensible starting method</th><th>What to check</th></tr></thead><tbody><tr><td>Small smooth quadratic, positive-definite Hessian</td><td>Linear solve or one full Newton step</td><td>Linear-system/gradient residual; matrix assumptions</td></tr><tr><td>Smooth objective; gradient is manageable</td><td>GD with a justified step or backtracking</td><td>Objective and gradient norm; convexity before claiming global optimality</td></tr><tr><td>Smooth objective; useful curvature, expensive Hessian</td><td>BFGS as introduced in the preceding chapter</td><td>Stopping status, gradient norm, and starting-point sensitivity</td></tr><tr><td>Equalities or inequalities</td><td>Lagrange/KKT analysis; a suitable constrained algorithm</td><td>Feasibility, stationarity, multipliers, and required assumptions</td></tr><tr><td>Convex objective with a nonsmooth term and an easy proximal map</td><td>Proximal GD</td><td>Complete objective and proximal optimality residual</td></tr><tr><td>Convex nonsmooth objective with accessible subgradients</td><td>Subgradient method</td><td>Step schedule and best objective; no monotonicity assumption</td></tr><tr><td>Large finite-average smooth objective</td><td>SGD or mini-batch GD</td><td>Sampling/scaling, step schedule, and training-gradient work</td></tr><tr><td>Smooth nonconvex objective</td><td>Safeguarded local method with multiple starts</td><td>Different solutions and stationarity; no automatic global guarantee</td></tr></tbody></table></div>
+<h3>A final checklist for a new optimization problem</h3>
+<ol><li><strong>Write the target and domain.</strong> What exactly are we minimizing, and which points are allowed?</li><li><strong>Identify the structure.</strong> Smooth or nonsmooth? Convex or nonconvex? Small or large finite sum?</li><li><strong>Derive the quantities the algorithm needs.</strong> Gradient, Hessian, subgradient, proximal map, or constraint derivatives.</li><li><strong>Choose the update and step rule.</strong> Check sign conventions, factors of \(n\), and penalty scaling.</li><li><strong>Verify the result.</strong> Inspect an appropriate residual, feasibility when relevant, and the objective. State whether the evidence supports a global solution or only a local one.</li></ol>
+<p>This completes the course's introductory tour of the syllabus. You now have working examples of each main method family and the vocabulary to recognize their assumptions. The overview of BFGS, KKT, and nonconvex methods is an introduction; their general convergence and constraint theory require further study.</p>
+<details class="optional"><summary>References and optional follow-up</summary><ol><li>Stephen Boyd and Lieven Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/" target="_blank" rel="noopener">Convex Optimization</a>: convexity, optimality, unconstrained and constrained optimization.</li><li>Stephen Boyd and collaborators, <a href="https://web.stanford.edu/class/ee364b/lectures/subgradients_notes.pdf" target="_blank" rel="noopener">Subgradients</a> and <a href="https://web.stanford.edu/class/ee364b/lectures/subgrad_method_notes.pdf" target="_blank" rel="noopener">Subgradient Methods</a>: definitions and convergence conditions.</li><li>Neal Parikh and Stephen Boyd, <a href="https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf" target="_blank" rel="noopener">Proximal Algorithms</a>: proximal operators and forward-backward splitting.</li><li>Cornell CS 4787, <a href="https://www.cs.cornell.edu/courses/cs4787/2026fa/lectures/lecture6.html" target="_blank" rel="noopener">Lecture 6: Stochastic Gradient Descent</a>: stochastic gradients and computation costs.</li></ol><p>The examples and explanations here are adapted to the prerequisites and notation of MATH-224; advanced material in these references is optional.</p></details>
+</section>
+
+<section class="python-download-section">
+  <h2 id="python-download">Complete Python companion</h2>
+  <p>The file below contains the numerical examples and plotting routines used in this lecture. The browser demonstrations run immediately; Python runs separately in your usual Python environment.</p>
+  <div class="companion-downloads"><a href="../assets/late/beyond-smooth-optimization.py" download="beyond-smooth-optimization.py">Download Python script</a></div>
+  <details class="code-details"><summary>View code</summary><pre><code id="complete-python">"""MATH-224: Subgradients, proximal GD, and SGD.
+
+Run: python beyond-smooth-optimization.py
+Save plots without opening windows:
+    python beyond-smooth-optimization.py --no-show --save-dir proximal_figures
+
+Requirements: numpy, matplotlib. All losses below use a MEAN over observations.
+The deterministic data and sampling generator match the HTML demonstrations.
+"""
+from pathlib import Path
+import argparse
+import numpy as np
+
+
+def soft_threshold(v, threshold):
+    """Elementwise proximal map of threshold * ||.||_1, threshold &gt;= 0."""
+    if threshold &lt; 0:
+        raise ValueError("The threshold must be nonnegative.")
+    v = np.asarray(v, dtype=float)
+    return np.sign(v) * np.maximum(np.abs(v) - threshold, 0.0)
+
+
+def subgradient_absolute(x0=1.0, alpha0=0.3, steps=50, diminishing=False):
+    """Minimize |x| using sign(x); choose the valid subgradient 0 at x=0.
+
+    A fixed step generally oscillates near zero. The decreasing schedule is
+    alpha_k = alpha0/(k+1). Stop when zero is reached exactly.
+    """
+    x = float(x0)
+    history = [x]
+    for k in range(steps):
+        if x == 0.0:
+            break
+        alpha = alpha0 / (k + 1) if diminishing else alpha0
+        x = x - alpha * np.sign(x)
+        history.append(x)
+    return np.asarray(history)
+
+
+def lasso_data():
+    """Small centered data; neither an intercept nor a constant is penalized.
+
+    Both feature columns have mean zero and the same mean squared size, 1.5.
+    X.T @ X/n = [[1.5, 1.0], [1.0, 1.5]], so L=2.5.
+    """
+    X = np.array([[-2., -1.], [-1., -2.], [-1., 0.], [0., -1.],
+                  [0., 1.], [1., 0.], [1., 2.], [2., 1.]])
+    noise = np.array([.1, -.2, .2, -.1, .1, -.2, .2, -.1])
+    y = X @ np.array([1.6, .2]) + noise
+    return X, y
+
+
+def lasso_objective(beta, X, y, lam):
+    r = X @ beta - y
+    return 0.5 * np.mean(r * r) + lam * np.abs(beta).sum()
+
+
+def lasso_gradient(beta, X, y):
+    """Gradient of the SMOOTH mean squared-error term only."""
+    return X.T @ (X @ beta - y) / y.size
+
+
+def lasso_kkt_residual(beta, X, y, lam):
+    """Infinity-norm violation of 0 in gradient f + lam * partial ||beta||_1.
+
+    At a nonzero coordinate: gradient_j + lam*sign(beta_j) must vanish.
+    At a zero coordinate: |gradient_j| &lt;= lam must hold.
+    """
+    grad = lasso_gradient(beta, X, y)
+    nonzero = np.abs(beta) &gt; 1e-10
+    residual = np.maximum(np.abs(grad) - lam, 0.0)
+    residual[nonzero] = np.abs(grad[nonzero] + lam * np.sign(beta[nonzero]))
+    return float(np.max(residual))
+
+
+def proximal_gradient(X, y, lam=0.35, beta0=None, alpha=None,
+                      tol=1e-9, max_iter=2000):
+    """LASSO by gradient-then-threshold steps; all slopes are penalized.
+
+    Require 0 &lt; alpha &lt;= 1/L, L=lambda_max(X.T @ X/n), for the monotone
+    objective argument taught in class. Stop using the proximal-gradient
+    mapping, NOT the gradient of the smooth loss by itself.
+    """
+    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
+    if X.ndim != 2 or y.ndim != 1 or X.shape[0] != y.size:
+        raise ValueError("X must be n by p and y must be a one-dimensional n-vector.")
+    if y.size == 0 or lam &lt; 0 or max_iter &lt; 1:
+        raise ValueError("Need nonempty data, lam &gt;= 0, and max_iter &gt;= 1.")
+    L = float(np.linalg.eigvalsh(X.T @ X / y.size)[-1])
+    if L &lt;= 0:
+        raise ValueError("This teaching implementation assumes a nonzero design matrix.")
+    alpha = 1.0 / L if alpha is None else float(alpha)
+    if not (0 &lt; alpha &lt;= (1.0 / L) * (1 + 1e-12)):
+        raise ValueError("Use 0 &lt; alpha &lt;= 1/L for this implementation.")
+    beta = np.zeros(X.shape[1]) if beta0 is None else np.asarray(beta0, float).copy()
+    if beta.shape != (X.shape[1],):
+        raise ValueError("beta0 must have p entries.")
+    coefficients = [beta.copy()]
+    losses = [lasso_objective(beta, X, y, lam)]
+    status = "iteration limit reached"
+    for _ in range(max_iter):
+        new_beta = soft_threshold(beta - alpha * lasso_gradient(beta, X, y), alpha * lam)
+        mapping_norm = float(np.linalg.norm((beta - new_beta) / alpha))
+        if mapping_norm &lt;= tol:
+            status = "proximal-gradient mapping tolerance reached"
+            break
+        beta = new_beta
+        coefficients.append(beta.copy())
+        losses.append(lasso_objective(beta, X, y, lam))
+    next_beta = soft_threshold(beta - alpha * lasso_gradient(beta, X, y), alpha * lam)
+    mapping_norm = float(np.linalg.norm((beta - next_beta) / alpha))
+    return {"beta": beta, "coefficients": np.array(coefficients),
+            "losses": np.array(losses), "alpha": alpha, "L": L,
+            "mapping_norm": mapping_norm,
+            "kkt_residual": lasso_kkt_residual(beta, X, y, lam),
+            "status": status, "iterations": len(losses) - 1}
+
+
+class TeachingRNG:
+    """Small deterministic generator used only to match the offline HTML demo.
+
+    For ordinary statistical work prefer numpy.random.default_rng(seed).
+    This generator is not intended for cryptography or simulation research.
+    """
+    def __init__(self, seed):
+        self.state = int(seed) &amp; 0xffffffff
+
+    def index(self, n):
+        self.state = (1664525 * self.state + 1013904223) &amp; 0xffffffff
+        return int((self.state / 2**32) * n)
+
+
+def regression_data():
+    t = np.linspace(-2.0, 2.0, 48)
+    X = np.column_stack([np.ones(t.size), t])
+    y = 0.7 + 1.4 * t + 0.5 * np.sin(4 * t) + 0.25 * np.cos(7 * t)
+    return X, y
+
+
+def mean_loss(beta, X, y):
+    r = X @ beta - y
+    return float(0.5 * np.mean(r * r))
+
+
+def stochastic_fit(X, y, batch_size=1, alpha0=0.08, work_epochs=40,
+                   seed=22410, diminishing=False):
+    """Compare methods using equal observation-gradient evaluation budgets.
+
+    For b&lt;n, draw b indices independently and uniformly WITH replacement at
+    every update. Their average gradient is unbiased conditional on beta.
+    For b=n, compute the exact full gradient (do not draw n random indices).
+    One 'work epoch' uses n observation-gradient evaluations; it need not
+    visit every observation. Require b divides n for a transparent budget.
+    The optional schedule alpha_e=alpha0/(1+0.1*e) is constant within each
+    work epoch and decreases as e grows. Diagnostic full-loss evaluations
+    are not included in the reported TRAINING gradient budget.
+    """
+    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
+    if X.ndim != 2 or y.ndim != 1 or X.shape[0] != y.size:
+        raise ValueError("Use an n by p X and a one-dimensional y.")
+    n = y.size
+    if not (1 &lt;= batch_size &lt;= n) or n % batch_size:
+        raise ValueError("For this comparison, batch_size must divide n.")
+    if alpha0 &lt;= 0 or work_epochs &lt; 0:
+        raise ValueError("Need alpha0 &gt; 0 and work_epochs &gt;= 0.")
+    rng = TeachingRNG(seed)
+    beta = np.zeros(X.shape[1])
+    coefficients, losses = [beta.copy()], [mean_loss(beta, X, y)]
+    status = "fixed training budget completed"
+    updates = 0
+    for epoch in range(work_epochs):
+        alpha = alpha0 / (1 + 0.1 * epoch) if diminishing else alpha0
+        for _ in range(n // batch_size):
+            if batch_size == n:
+                grad = X.T @ (X @ beta - y) / n
+            else:
+                idx = np.array([rng.index(n) for _ in range(batch_size)])
+                Xb, yb = X[idx], y[idx]
+                grad = Xb.T @ (Xb @ beta - yb) / batch_size
+            beta -= alpha * grad
+            updates += 1
+            if not np.all(np.isfinite(beta)) or np.linalg.norm(beta) &gt; 1e8:
+                status = "stopped: numerical divergence"
+                break
+        coefficients.append(beta.copy())
+        losses.append(mean_loss(beta, X, y))
+        if status != "fixed training budget completed":
+            break
+    return {"beta": beta, "coefficients": np.array(coefficients),
+            "losses": np.array(losses), "updates": updates,
+            "gradient_evaluations": updates * batch_size, "status": status}
+
+
+def run_examples(save_dir=None, no_show=False):
+    import matplotlib
+    if no_show:
+        matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    np.set_printoptions(precision=6, suppress=True)
+    print("Soft threshold, v=(3,-0.4,1), threshold=0.6:",
+          soft_threshold([3, -0.4, 1], 0.6))
+    fixed = subgradient_absolute(diminishing=False)
+    decreasing = subgradient_absolute(diminishing=True)
+    fig1, ax = plt.subplots(figsize=(8, 4.5))
+    ax.plot(np.abs(fixed), label="constant step 0.3")
+    ax.plot(np.abs(decreasing), label="step 0.3/(k+1)")
+    ax.set(xlabel="Update k", ylabel="Objective |x_k|", title="Subgradient values need not decrease every step")
+    ax.legend(); ax.grid(alpha=.25); fig1.tight_layout()
+
+    X, y = lasso_data()
+    print("\nLASSO data: mean X =", X.mean(axis=0), "; mean y =", y.mean())
+    print("Hessian X.T@X/n =\n", X.T @ X / y.size)
+    print("OLS reference =", np.linalg.lstsq(X, y, rcond=None)[0])
+    first = soft_threshold(X.T @ y / y.size / 2.5, .35 / 2.5)
+    print("First prox-GD step, lambda=0.35, alpha=0.4 =", first)
+    lasso = proximal_gradient(X, y, lam=.35)
+    print("LASSO beta =", lasso["beta"], "; iterations =", lasso["iterations"])
+    print("Mapping norm =", lasso["mapping_norm"], "; KKT residual =", lasso["kkt_residual"])
+    print("Status:", lasso["status"])
+    fig2, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+    axes[0].plot(lasso["coefficients"][:, 0], label="beta_1")
+    axes[0].plot(lasso["coefficients"][:, 1], label="beta_2")
+    axes[0].axhline(0, color="black", lw=.7)
+    axes[0].set(xlabel="Update k", ylabel="Coefficient", title="Proximal GD: lambda=0.35")
+    axes[0].legend()
+    axes[1].plot(lasso["losses"])
+    axes[1].set(xlabel="Update k", ylabel="Complete penalized objective F", title="Smooth loss plus L1 penalty")
+    for ax in axes: ax.grid(alpha=.25)
+    fig2.tight_layout()
+
+    penalties = np.linspace(0, 3.0, 101)
+    path = np.array([proximal_gradient(X, y, lam=z)["beta"] for z in penalties])
+    fig3, ax = plt.subplots(figsize=(8, 4.5))
+    ax.plot(penalties, path[:, 0], label="beta_1")
+    ax.plot(penalties, path[:, 1], label="beta_2")
+    ax.set(xlabel="Penalty lambda", ylabel="Converged coefficient", title="LASSO coefficient path")
+    ax.legend(); ax.grid(alpha=.25); fig3.tight_layout()
+
+    X, y = regression_data()
+    reference = np.linalg.lstsq(X, y, rcond=None)[0]
+    print("\nRegression least-squares reference =", reference)
+    print("Minimum mean loss =", mean_loss(reference, X, y))
+    fig4, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+    for batch, label, color in [(48, "Full batch", "#1855a6"), (1, "SGD", "#d46912"),
+                                (8, "Mini-batch (8)", "#7651b6")]:
+        fit = stochastic_fit(X, y, batch_size=batch)
+        print(label, ": beta =", fit["beta"], "; loss =", fit["losses"][-1],
+              "; updates =", fit["updates"], "; observation-gradients =", fit["gradient_evaluations"])
+        axes[0].plot(fit["losses"], label=label, color=color)
+        axes[1].plot(fit["coefficients"][:, 1], label=label, color=color)
+    axes[0].axhline(mean_loss(reference, X, y), color="black", ls="--", label="LS minimum")
+    axes[1].axhline(reference[1], color="black", ls="--", label="LS slope")
+    axes[0].set(xlabel="Work epoch (48 observation-gradients)", ylabel="Full mean loss", title="Equal training-gradient budgets")
+    axes[1].set(xlabel="Work epoch", ylabel="Slope beta_1", title="Constant step alpha=0.08")
+    for ax in axes: ax.legend(); ax.grid(alpha=.25)
+    fig4.tight_layout()
+
+    if save_dir is not None:
+        folder = Path(save_dir); folder.mkdir(parents=True, exist_ok=True)
+        for name, fig in [("subgradient_steps", fig1), ("lasso_iterations", fig2),
+                          ("lasso_path", fig3), ("stochastic_comparison", fig4)]:
+            fig.savefig(folder / f"lecture10_{name}.png", dpi=160)
+    if no_show:
+        plt.close("all")
+    else:
+        plt.show()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save-dir", default=None, help="Optional directory for PNG plots")
+    parser.add_argument("--no-show", action="store_true", help="Do not open plot windows")
+    args = parser.parse_args()
+    run_examples(save_dir=args.save_dir, no_show=args.no_show)
+</code></pre></details>
+</section>
+<script src="../assets/late/beyond-smooth-optimization.js" defer></script></article>
